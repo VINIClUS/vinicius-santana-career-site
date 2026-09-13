@@ -1,0 +1,70 @@
+- main [ref=f4e2]:
+  - text: FATIA 1 · CAPTURAS REAIS · 12 SET 2026
+  - heading "Systems Atlas Visual Language V2" [level=1] [ref=f4e3]: Systems AtlasVisual Language V2
+  - paragraph [ref=f4e4]: "Checkpoint do blockout: avaliar a continuidade do terreno, as três silhuetas e a leitura dos nomes. Acabamento, contornos de seleção e paridade de ativação canvas/HTML ficam para as próximas fatias, após aprovação."
+  - paragraph [ref=f4e5]: As imagens abaixo vêm do build local e dos quatro GLBs exportados e recarregados. A Home mantém seu conteúdo, caption e CTA. Clique em qualquer imagem para abrir a captura no tamanho original.
+  - generic [ref=f4e6]:
+    - generic [ref=f4e7]:
+      - text: Versão
+      - combobox "Versão" [ref=f4e8]:
+        - option "Blockout V2" [selected]
+        - text: Base 773022d
+    - generic [ref=f4e9]:
+      - text: Apresentação
+      - combobox "Apresentação" [ref=f4e10]:
+        - option "3D inicial" [selected]
+        - option "2D / sem JavaScript"
+        - option "3D · CnesData selecionado"
+        - option "View 2D · seleção preservada"
+  - heading "Atlas · desktop 1440 × 900" [level=2] [ref=f4e11]
+  - figure [ref=f4e12]:
+    - link [ref=f4e13] [cursor=pointer]:
+      - /url: candidate/atlas-3d-panel-1440x900.png
+      - 'img "Atlas desktop em 3D: camadas CnesData, bacia LimnoPulse e três nós Infrastructure em um terreno comum" [ref=f4e14]'
+    - generic [ref=f4e15]:
+      - text: Painel completo, recortado de uma visita a 1440 × 900.
+      - link "Viewport com o mapa à vista" [ref=f4e16] [cursor=pointer]:
+        - /url: candidate/atlas-3d-panel-viewport-1440x900.png
+      - text: ·
+      - link "Topo da página" [ref=f4e17] [cursor=pointer]:
+        - /url: candidate/atlas-3d-viewport-1440x900.png
+      - text: .
+  - generic [ref=f4e18]:
+    - generic [ref=f4e19]:
+      - heading "Atlas · mobile 390 × 844" [level=2] [ref=f4e20]
+      - figure [ref=f4e21]:
+        - link [ref=f4e22] [cursor=pointer]:
+          - /url: candidate/atlas-3d-panel-390x844.png
+          - img "Atlas mobile com composição vertical e os três nomes em HTML" [ref=f4e23]
+        - generic [ref=f4e24]:
+          - link "Viewport com os três nomes" [ref=f4e25] [cursor=pointer]:
+            - /url: candidate/atlas-3d-panel-viewport-390x844.png
+          - text: ·
+          - link "Página completa" [ref=f4e26] [cursor=pointer]:
+            - /url: candidate/atlas-3d-page-390x844.png
+          - text: .
+    - generic [ref=f4e27]:
+      - heading "Home · mobile" [level=2] [ref=f4e28]
+      - figure [ref=f4e29]:
+        - link [ref=f4e30] [cursor=pointer]:
+          - /url: candidate/home-3d-panel-390x844.png
+          - img "A mesma maquete decorativa na Home mobile com caption existente" [ref=f4e31]
+        - generic [ref=f4e32]:
+          - link "Hero e CTA a 390 × 844" [ref=f4e33] [cursor=pointer]:
+            - /url: candidate/home-3d-viewport-390x844.png
+          - text: .
+  - heading "Home · desktop 1440 × 900" [level=2] [ref=f4e34]
+  - figure [ref=f4e35]:
+    - link [ref=f4e36] [cursor=pointer]:
+      - /url: candidate/home-3d-viewport-1440x900.png
+      - img "Hero da Home com o novo Atlas à direita e o CTA Explore my work preservado" [ref=f4e37]
+  - paragraph [ref=f4e38]:
+    - link "Resultados e limites conhecidos" [ref=f4e39] [cursor=pointer]:
+      - /url: validation.md
+    - link "Métricas brutas do candidato" [ref=f4e40] [cursor=pointer]:
+      - /url: candidate/metrics.json
+    - link "Baseline" [ref=f4e41] [cursor=pointer]:
+      - /url: baseline/metrics.json
+    - link "Verificação da geração" [ref=f4e42] [cursor=pointer]:
+      - /url: generation.json
+  - paragraph [ref=f4e43]: Documento local de revisão. Nenhum PR, merge ou deploy foi realizado.
