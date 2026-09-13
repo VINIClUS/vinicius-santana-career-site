@@ -1,0 +1,85 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f1e3]:
+    - navigation "Primary navigation" [ref=f1e4]:
+      - link "Vinicius Santana home" [ref=f1e5] [cursor=pointer]:
+        - /url: /
+        - generic [aria-hidden] [ref=f1e6]: VS
+      - button "Open navigation menu" [ref=f1e7] [cursor=pointer]
+      - link "Resume" [ref=f1e11] [cursor=pointer]:
+        - /url: /resume/
+  - main [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - paragraph [ref=f1e15]: Systems Atlas
+        - heading "Systems Atlas." [level=1] [ref=f1e16]
+        - paragraph [ref=f1e17]: Three projects. From data contracts to environmental telemetry and repeatable infrastructure. Choose a project to explore its architecture.
+        - paragraph [ref=f1e18]: Conceptual portfolio map — not a deployed network.
+      - navigation "Select a project" [ref=f1e19]:
+        - img "CnesData layers, an irregular LimnoPulse basin and three Infrastructure nodes share one continuous conceptual terrain." [ref=f1e21]
+        - generic [aria-hidden]: "00"
+        - link "CnesData" [ref=f1e22] [cursor=pointer]:
+          - /url: "#district-cnesdata"
+          - generic [aria-hidden] [ref=f1e23]: "01"
+        - link "LimnoPulse" [ref=f1e25] [cursor=pointer]:
+          - /url: "#district-limnopulse"
+          - generic [aria-hidden] [ref=f1e26]: "02"
+        - link "Infrastructure" [ref=f1e28] [cursor=pointer]:
+          - /url: "#district-infrastructure"
+          - generic [aria-hidden] [ref=f1e29]: "03"
+      - paragraph [ref=f1e31]: Select a project on the map or browse the summaries below. Every project stays available in both 2D and 3D.
+      - generic [ref=f1e32]:
+        - article [ref=f1e33]:
+          - paragraph [ref=f1e34]: Project
+          - heading "CnesData" [level=2] [ref=f1e35]
+          - paragraph [ref=f1e36]: Follow the contracts, ingestion boundaries and processing architecture of a public-health data platform.
+          - link "Explore CnesData" [ref=f1e37] [cursor=pointer]:
+            - /url: /explore/cnesdata/
+        - article [ref=f1e38]:
+          - paragraph [ref=f1e39]: Project
+          - heading "LimnoPulse" [level=2] [ref=f1e40]
+          - paragraph [ref=f1e41]: Trace environmental telemetry through authorized readings, alert evaluation and notification delivery.
+          - link "Explore LimnoPulse" [ref=f1e42] [cursor=pointer]:
+            - /url: /explore/limnopulse/
+        - article [ref=f1e43]:
+          - paragraph [ref=f1e44]: Project
+          - heading "Infrastructure" [level=2] [ref=f1e45]
+          - paragraph [ref=f1e46]: Explore repeatable infrastructure and a synthetic three-node failure and workload-transfer scenario.
+          - link "Explore Infrastructure" [ref=f1e47] [cursor=pointer]:
+            - /url: /explore/infrastructure/
+      - complementary "Context and capabilities" [ref=f1e48]:
+        - paragraph [ref=f1e49]:
+          - strong [ref=f1e50]: Public Health
+          - text: · Domain experience connecting services, information systems and their users.
+          - link "View experience" [ref=f1e51] [cursor=pointer]:
+            - /url: /#experience
+        - paragraph [ref=f1e52]:
+          - strong [ref=f1e53]: Observability
+          - text: · A capability across monitoring, diagnostics and operations.
+          - link "View stack" [ref=f1e54] [cursor=pointer]:
+            - /url: /#stack
+  - contentinfo [ref=f1e55]:
+    - generic [ref=f1e56]:
+      - paragraph [ref=f1e57]: © 2026 Vinicius Santana. Built as a static Astro site and hosted on GitHub Pages.
+      - list "Footer links" [ref=f1e58]:
+        - listitem [ref=f1e59]:
+          - link "GitHub" [ref=f1e60] [cursor=pointer]:
+            - /url: https://github.com/VINIClUS
+        - listitem [ref=f1e61]:
+          - link "LinkedIn" [ref=f1e62] [cursor=pointer]:
+            - /url: https://linkedin.com/in/vinsantana
+        - listitem [ref=f1e63]:
+          - link "Email" [ref=f1e64] [cursor=pointer]:
+            - /url: mailto:me@vinisantana.com?subject=Interview%20conversation%20-%20Data%20Engineering%20%2F%20Software%20Engineering&body=Hi%20Vinicius%2C%20I%20found%20your%20career%20site%20and%20would%20like%20to%20schedule%20a%20conversation.
+        - listitem [ref=f1e65]:
+          - link "Resume" [ref=f1e66] [cursor=pointer]:
+            - /url: /resume/
+        - listitem [ref=f1e67]:
+          - link "Privacy" [ref=f1e68] [cursor=pointer]:
+            - /url: /privacy/
+  - generic [ref=f1e71]:
+    - button [ref=f1e72]
+    - button [ref=f1e78]
+    - button [ref=f1e82]
+    - button [ref=f1e90]

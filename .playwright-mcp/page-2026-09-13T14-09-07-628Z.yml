@@ -1,0 +1,48 @@
+- main [ref=e2]:
+  - paragraph [ref=e3]: Systems Atlas / V3 / Codex handoff
+  - heading "Uma operação compreensível por vez." [level=1] [ref=e4]
+  - paragraph [ref=e5]: Os ciclos completos da V2 continuam. A nova apresentação identifica serviços, destaca a etapa atual e mostra causa, ação e resultado sem obrigar o visitante a decifrar um diagrama inteiro.
+  - generic [ref=e6]:
+    - strong [ref=e7]: Galeria de briefing, não implementação.
+    - text: Os PNGs são direção visual; contratos e correções controlam a semântica. Ícones oficiais devem ser adquiridos de suas fontes, não extraídos destes desenhos. As imagens estão embutidas neste HTML e abrem offline; os links de documentos e recortes requerem a pasta completa.
+  - generic [ref=e8]:
+    - link "Tech Spec V3" [ref=e9] [cursor=pointer]:
+      - /url: ../TECH-SPEC-V3.md
+    - link "Handoff Codex" [ref=e10] [cursor=pointer]:
+      - /url: ../CODEX-HANDOFF.md
+    - link "Correções das imagens" [ref=e11] [cursor=pointer]:
+      - /url: ../design/REFERENCE-CORRECTIONS.md
+    - link "Catálogo de ícones" [ref=e12] [cursor=pointer]:
+      - /url: ../design/service-assets.json
+  - navigation "Referências por projeto" [ref=e13]:
+    - button "Limnopulse" [pressed] [ref=e14] [cursor=pointer]
+    - button "Infrastructure" [ref=e15] [cursor=pointer]
+    - button "CnesData" [ref=e16] [cursor=pointer]
+  - generic [ref=e17]:
+    - heading "Limnopulse" [level=2] [ref=e18]
+    - paragraph [ref=e19]: Referência aprovada de direção visual · seis quadros de storyboard, não seis players simultâneos
+    - img "Storyboard aprovado de limnopulse; corrigir a semântica conforme a Spec V3" [ref=e20]
+    - generic [ref=e21]:
+      - heading "Correções obrigatórias na implementação" [level=3] [ref=e22]
+      - list [ref=e23]:
+        - listitem [ref=e24]: MQTT e Telegraf separados; InfluxDB antes da avaliação.
+        - listitem [ref=e25]: Outbox, relay, fila e worker são entidades distintas; uma fila/worker por canal.
+        - listitem [ref=e26]: O usuário reconhece pela API; recovery reutiliza o caminho durável.
+      - paragraph [ref=e27]:
+        - link "Registro completo de correções →" [ref=e28] [cursor=pointer]:
+          - /url: ../design/REFERENCE-CORRECTIONS.md
+    - generic [ref=e29]:
+      - text: "Recortes para contexto:"
+      - link "Quadro 1" [ref=e30] [cursor=pointer]:
+        - /url: crops/limnopulse-01.png
+      - link "Quadro 2" [ref=e31] [cursor=pointer]:
+        - /url: crops/limnopulse-02.png
+      - link "Quadro 3" [ref=e32] [cursor=pointer]:
+        - /url: crops/limnopulse-03.png
+      - link "Quadro 4" [ref=e33] [cursor=pointer]:
+        - /url: crops/limnopulse-04.png
+      - link "Quadro 5" [ref=e34] [cursor=pointer]:
+        - /url: crops/limnopulse-05.png
+      - link "Quadro 6" [ref=e35] [cursor=pointer]:
+        - /url: crops/limnopulse-06.png
+  - generic [ref=e36]: Contém 3 pranchas aprovadas e 18 recortes. As 42 seleções de assets têm fonte e política de aquisição; os SVGs dos fornecedores não estão incluídos. Nenhuma imagem deste documento comprova implementação, uptime ou entrega real de mensagens.
