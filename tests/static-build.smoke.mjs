@@ -131,14 +131,18 @@ assert.match(html, /Software &amp; Data Engineer/, 'home must show the professio
 assert.match(html, /reliable systems where software, data and infrastructure meet/, 'home must explain systems positioning');
 for (const pillar of ['Data Systems', 'Distributed Infrastructure', 'Backend Engineering', 'Public Health']) assert.ok(html.includes(pillar));
 const hero = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/)[0];
-assert.equal((hero.match(/<a /g) || []).length, 1, 'hero must have exactly one work discovery action');
+const heroLinks = hero.match(/<a [^>]*>/g) || [];
+assert.equal(heroLinks.length, 2, 'hero must have the Explore button and the atlas preview link');
+for (const link of heroLinks) assert.match(link, /href="\/explore\/"/, 'both hero actions must lead to the Explorer');
+assert.match(hero, /aria-label="Explore CnesData, Esusdata, Infrastructure and LimnoPulse in the Systems Atlas"/);
+assert.match(hero, /Explore the atlas/);
 
 assert.match(hero, /href="\/explore\/"[^>]*>Explore my work/);
 assert.match(hero, /overview-desktop\.webp/);
 assert.match(hero, /overview-mobile\.webp/);
 assert.match(hero, /data-home-preview/);
 assert.doesNotMatch(html, /home-globe|project-grid|Selected work|Browse all selected work/);
-for (const name of ['CnesData', 'LimnoPulse', 'Infrastructure']) assert.ok(hero.includes(name));
+for (const name of ['CnesData', 'Esusdata', 'LimnoPulse', 'Infrastructure']) assert.ok(hero.includes(name));
 assert.match(hero, /fetchpriority="high"/);
 assert.doesNotMatch(html, /<link[^>]*rel="preload"[^>]*vinicius-(?:hero|portrait)/);
 assert.doesNotMatch(html, /<link[^>]+(?:preload|modulepreload)[^>]+(?:preview\.|renderer\.|\.glb)/i, 'graphics must not preload');
@@ -268,11 +272,23 @@ function assertExperienceSection(pageHtml, pageName, headingId) {
   assert.match(section, /Java\/Spring/, `${pageName} must identify Java and Spring as current-role technologies`);
 }
 
-assertExperienceSection(html, 'home', 'experience-title');
 assertExperienceSection(editorialPages.about, 'about', 'experience-heading');
+assert.match(editorialPages.about, /<section[^>]*id="experience"[^>]*aria-labelledby="experience-heading"/, 'about must expose #experience for the home trajectory link');
 
+const homeExperience = html.match(/<section[^>]*id="experience"[\s\S]*?<\/section>/i)?.[0];
+assert.ok(homeExperience, 'home must render a compact experience section');
+assert.equal((homeExperience.match(/<li\b/g) || []).length, 4, 'home experience must show exactly four curated highlights');
+for (const evidence of ['Java/Spring', '12%+', 'below 1%', '240+', 'N+1']) {
+  assert.ok(homeExperience.includes(evidence), `home experience must include ${evidence}`);
+}
+assert.match(homeExperience, /href="\/about\/#experience"/, 'home experience must link to the full trajectory');
+for (const aboutOnly of ['timeline-card', '9 GB', 'Nginx', 'Irmãos Santana', 'Windows Registry']) {
+  assert.ok(!homeExperience.includes(aboutOnly), `home experience must leave ${aboutOnly} to the About page`);
+}
+assert.doesNotMatch(html, /class="stack-grid"|Platform &amp; Reliability/, 'home must leave the full stack list to the About page');
+
+for (const item of ['Java', 'Spring', 'AWS', 'Redis', 'Platform &amp; Reliability']) assert.ok(editorialPages.about.includes(item));
 for (const pageHtml of [html, editorialPages.about]) {
-  for (const item of ['Java', 'Spring', 'AWS', 'Redis', 'Platform &amp; Reliability']) assert.ok(pageHtml.includes(item));
   for (const retiredItem of ['Firebird', 'DevOps / Infra', 'Observability']) assert.doesNotMatch(pageHtml, new RegExp(`>${escapeRegExp(retiredItem)}<`));
 }
 
@@ -387,7 +403,7 @@ for (const caseStudy of caseStudies) {
     'Problem',
     'Context',
     'Contribution',
-    'Decisions',
+    'Engineering decisions',
     'Reliability',
     'Outcomes',
     'Public evidence'
@@ -523,7 +539,9 @@ for (const [id, href] of Object.entries(districtDestinations)) {
     return offset;
   });
   assert.deepEqual(offsets, [...offsets].sort((left, right) => left - right), `${project.title} must preserve technology order`);
-  assert.ok(article.includes(`>Explore ${escapeHtmlText(project.title)}</a>`), `${id} must use the canonical CTA label`);
+  assert.ok(article.includes(`aria-label="${escapeHtmlText(project.title)} case study">Case study</a>`), `${id} must use the canonical CTA label`);
+  assert.ok(article.includes(`href="${project.preview.code}"`), `${id} preview must link to its code`);
+  assert.ok(article.includes(`<p class="district-status">Built: ${escapeHtmlText(project.preview.built)}`), `${id} preview must state what is built`);
   const technologyOffset = article.indexOf(technologyList);
   assert.ok(
     (article.slice(0, technologyOffset).match(/<\/p>/g) || []).length === 2
@@ -619,7 +637,7 @@ for (const id of ['overview', 'system', 'engineering', 'simulation', 'results', 
 assert.match(canonicalCnes, /<title>CnesData — Vinicius Santana<\/title>/);
 assert.match(canonicalCnes, /System View/);
 assert.match(canonicalCnes, /id="system-title"/, 'canonical System View fragment remains a target');
-for (const text of [cnes.eyebrow, cnes.summary, cnes.problem, cnes.context, ...cnes.contribution, ...cnes.decisions, ...cnes.reliability, ...cnes.outcomes, ...cnes.limitations]) {
+for (const text of [cnes.eyebrow, cnes.summary, cnes.problem, cnes.context, ...cnes.contribution, ...cnes.decisions.flatMap(item => [item.problem, item.decision]), ...cnes.reliability, ...cnes.outcomes, ...cnes.limitations]) {
   assert.ok(canonicalCnes.includes(escapeHtml(text)), `canonical HTML retains: ${text}`);
 }
 for (const component of cnes.architecture) {
@@ -644,7 +662,7 @@ const infra = yaml.load(await readFile(fromRoot('src/content/case-studies.yaml')
 for (const id of ['overview', 'system', 'system-title', 'engineering', 'simulation', 'results', 'evidence', 'limitations', 'details-title']) {
   assert.equal([...canonicalInfra.matchAll(new RegExp(`id="${id}"`, 'g'))].length, 1, `unique Infrastructure #${id}`);
 }
-for (const text of [infra.eyebrow, infra.summary, infra.problem, infra.context, ...infra.contribution, ...infra.decisions, ...infra.reliability, ...infra.outcomes, ...infra.limitations]) {
+for (const text of [infra.eyebrow, infra.summary, infra.problem, infra.context, ...infra.contribution, ...infra.decisions.flatMap(item => [item.problem, item.decision]), ...infra.reliability, ...infra.outcomes, ...infra.limitations]) {
   assert.ok(canonicalInfra.includes(escapeHtml(text)), `Infrastructure retains: ${text}`);
 }
 for (const component of infra.architecture) {
@@ -660,7 +678,7 @@ for (const evidence of infra.evidence) {
 }
 assert.equal([...canonicalInfra.matchAll(/id="([^" ]+)"/g)].length, new Set([...canonicalInfra.matchAll(/id="([^" ]+)"/g)].map(match => match[1])).size);
 assert.match(canonicalInfra, /data-visual-mode="cluster"/);
-assert.ok(canonicalInfra.indexOf('id="simulation"') < canonicalInfra.indexOf('id="engineering"'));
+assert.ok(canonicalInfra.indexOf('id="evidence"') < canonicalInfra.indexOf('id="simulation"'));
 console.log('Canonical Infrastructure content equivalence passed.');
 
 // SA-03: all public facts remain available in the canonical HTML without a runtime.
@@ -673,11 +691,11 @@ for (const id of ['overview', 'system', 'engineering', 'results', 'evidence', 'l
   assert.ok(canonicalLimno.includes(`href="#${id}"`));
 }
 assert.match(canonicalLimno, /id="system-title"/);
-for (const heading of ['Operational map', 'Component details', 'Problem', 'Context', 'Contribution', 'Decisions', 'Reliability', 'Outcomes', 'Public evidence']) {
+for (const heading of ['Operational map', 'Component details', 'Problem', 'Context', 'Contribution', 'Engineering decisions', 'Reliability', 'Outcomes', 'Public evidence']) {
   assert.match(canonicalLimno, new RegExp(`<h[234][^>]*>${heading}</h[234]>`));
 }
 assert.doesNotMatch(canonicalLimno, />Relationships</, 'Limnopulse has no standalone Relationships heading');
-for (const value of [limno.eyebrow, limno.summary, limno.problem, limno.context, ...limno.technologies, ...limno.contribution, ...limno.decisions, ...limno.reliability, ...limno.outcomes, ...limno.limitations]) {
+for (const value of [limno.eyebrow, limno.summary, limno.problem, limno.context, ...limno.technologies, ...limno.contribution, ...limno.decisions.flatMap(item => [item.problem, item.decision]), ...limno.reliability, ...limno.outcomes, ...limno.limitations]) {
   assert.ok(canonicalLimno.includes(escapeHtml(value)), `canonical Limnopulse retains: ${value}`);
 }
 assert.equal(limno.architecture.length, 7);
