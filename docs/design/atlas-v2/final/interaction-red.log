@@ -1,0 +1,257 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory-3d.spec.ts --workers=1 --retries=0 --grep canvas activation|regional hover|monotonic 15-second|Atlas suspends
+
+Running 6 tests using 1 worker
+
+(node:263755) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/observatory-3d.spec.ts:167:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests (5.9s)
+(node:263904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/browser/observatory-3d.spec.ts:234:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection (5.9s)
+(node:263988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection (5.9s)
+(node:264069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/browser/observatory-3d.spec.ts:276:3 › rejects renderer completion after the monotonic 15-second deadline (5.4s)
+(node:264168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/browser/observatory-3d.spec.ts:276:3 › rejects model completion after the monotonic 15-second deadline (5.4s)
+(node:264297) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 tests/browser/observatory-3d.spec.ts:296:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing (1.1s)
+
+
+  1) tests/browser/observatory-3d.spec.ts:167:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('#district-cnesdata')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('#district-cnesdata') with timeout 5000ms
+      - waiting for locator('#district-cnesdata')
+        14 × locator resolved to <article tabindex="-1" data-selected="true" id="district-cnesdata" data-district-detail="cnesdata" class="explorer-area area-cnesdata" aria-labelledby="district-title-cnesdata">…</article>
+           - unexpected value "inactive"
+
+
+      178 |     await expect(page).toHaveURL(new RegExp(`#district-${id}$`));
+      179 |     await expect(page.locator(`#district-${id}`)).toHaveAttribute('data-selected', 'true');
+    > 180 |     await expect(page.locator(`#district-${id}`)).toBeFocused();
+          |                                                   ^
+      181 |     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scroll);
+      182 |   }
+      183 |   const historyLength = await page.evaluate(() => history.length);
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:180:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-canvas-acti-02812-ory-without-detail-requests/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-canvas-acti-02812-ory-without-detail-requests/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-canvas-acti-02812-ory-without-detail-requests/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-canvas-acti-02812-ory-without-detail-requests/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/observatory-3d.spec.ts:234:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('#district-cnesdata')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('#district-cnesdata') with timeout 5000ms
+      - waiting for locator('#district-cnesdata')
+        14 × locator resolved to <article tabindex="-1" data-selected="true" id="district-cnesdata" data-district-detail="cnesdata" class="explorer-area area-cnesdata" aria-labelledby="district-title-cnesdata">…</article>
+           - unexpected value "inactive"
+
+
+      237 |   await canvas(page).evaluate(element => { (element as HTMLCanvasElement).tabIndex = 0; (element as HTMLCanvasElement).focus(); });
+      238 |   await clickMaquette(page, 'cnesdata');
+    > 239 |   await expect(page.locator('#district-cnesdata')).toBeFocused();
+          |                                                    ^
+      240 |   await page.evaluate(() => { location.hash = '#district-unknown'; });
+      241 |   await expect(page.locator('[data-district-link][aria-current]')).toHaveCount(0);
+      242 | });
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:239:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-canvas-acti-34fd7-n-fragments-clear-selection/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-canvas-acti-34fd7-n-fragments-clear-selection/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-canvas-acti-34fd7-n-fragments-clear-selection/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-canvas-acti-34fd7-n-fragments-clear-selection/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator: locator('[data-region="cnesdata"] .region-selection')
+    Expected: "1"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveCSS" locator('[data-region="cnesdata"] .region-selection') with timeout 5000ms
+      - waiting for locator('[data-region="cnesdata"] .region-selection')
+
+
+      252 |   const { x, y } = await maquettePoint(page, 'limnopulse');
+      253 |   await page.mouse.move(x, y);
+    > 254 |   await expect(selection).toHaveCSS('opacity', '1');
+          |                           ^
+      255 |   await expect(hover).toHaveCSS('opacity', '1');
+      256 |   await selected(page, 'infrastructure').focus();
+      257 |   await expect(focus).toHaveCSS('stroke', 'rgb(244, 229, 166)');
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:254:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/browser/observatory-3d.spec.ts:276:3 › rejects renderer completion after the monotonic 15-second deadline 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('[data-observatory]')
+    Expected: "fallback"
+    Received: "ready"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('[data-observatory]') with timeout 5000ms
+      - waiting for locator('[data-observatory]')
+        2 × locator resolved to <div data-observatory="" class="shell explorer" data-scene-state="loading" data-controller-ready="true">…</div>
+          - unexpected value "loading"
+        11 × locator resolved to <div data-observatory="" class="shell explorer" data-scene-state="ready" data-controller-ready="true">…</div>
+           - unexpected value "ready"
+
+
+      288 |     await page.evaluate(() => (window as typeof window & { advanceAtlasNow: () => void }).advanceAtlasNow());
+      289 |     held.release();
+    > 290 |     await expect(stage(page)).toHaveAttribute('data-scene-state', 'fallback');
+          |                               ^
+      291 |     await expect(canvas(page)).toHaveCount(0);
+      292 |     await expect(page.locator('.observatory-map picture')).toBeVisible();
+      293 |   });
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:290:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-rejects-ren-e4816-onotonic-15-second-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-rejects-ren-e4816-onotonic-15-second-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-rejects-ren-e4816-onotonic-15-second-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-rejects-ren-e4816-onotonic-15-second-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/browser/observatory-3d.spec.ts:276:3 › rejects model completion after the monotonic 15-second deadline 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('[data-observatory]')
+    Expected: "fallback"
+    Received: "ready"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('[data-observatory]') with timeout 5000ms
+      - waiting for locator('[data-observatory]')
+        13 × locator resolved to <div data-observatory="" class="shell explorer" data-scene-state="ready" data-controller-ready="true">…</div>
+           - unexpected value "ready"
+
+
+      288 |     await page.evaluate(() => (window as typeof window & { advanceAtlasNow: () => void }).advanceAtlasNow());
+      289 |     held.release();
+    > 290 |     await expect(stage(page)).toHaveAttribute('data-scene-state', 'fallback');
+          |                               ^
+      291 |     await expect(canvas(page)).toHaveCount(0);
+      292 |     await expect(page.locator('.observatory-map picture')).toBeVisible();
+      293 |   });
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:290:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-rejects-mod-62e29-onotonic-15-second-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-rejects-mod-62e29-onotonic-15-second-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-rejects-mod-62e29-onotonic-15-second-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-rejects-mod-62e29-onotonic-15-second-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests/browser/observatory-3d.spec.ts:296:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 59
+    Received: 118
+
+      314 |   await page.setViewportSize({ width: 1210, height: 800 });
+      315 |   await frames(page, 10);
+    > 316 |   expect(await draws()).toBe(initial);
+          |                         ^
+      317 |   await page.evaluate(() => (window as typeof window & { atlasVisibility: (value: DocumentVisibilityState) => void }).atlasVisibility('visible'));
+      318 |   await expect.poll(draws).toBeGreaterThan(initial);
+      319 |   await page.setViewportSize({ width: 390, height: 844 });
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:316:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-Atlas-suspe-1681c-esumes-with-current-framing/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-Atlas-suspe-1681c-esumes-with-current-framing/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-Atlas-suspe-1681c-esumes-with-current-framing/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-Atlas-suspe-1681c-esumes-with-current-framing/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    tests/browser/observatory-3d.spec.ts:167:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests 
+    tests/browser/observatory-3d.spec.ts:234:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection 
+    tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection 
+    tests/browser/observatory-3d.spec.ts:276:3 › rejects renderer completion after the monotonic 15-second deadline 
+    tests/browser/observatory-3d.spec.ts:276:3 › rejects model completion after the monotonic 15-second deadline 
+    tests/browser/observatory-3d.spec.ts:296:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing 

@@ -1,0 +1,30 @@
+Static build smoke checks passed.
+Explorer static routes and transcripts passed.
+Canonical CnesData content equivalence passed.
+Canonical Infrastructure content equivalence passed.
+Canonical Limnopulse content and relationship checks passed.
+SA-06 compatibility, canonical navigation and sitemap contracts passed.
+✔ scene contract covers the three routable projects and preserves system detail artwork (2.125651ms)
+✔ partial generation retains supported detail metadata and purges obsolete districts (6.590137ms)
+✔ partial generation sanitizer removes obsolete metadata and placements (0.478277ms)
+✔ scene authoring rejects unknown and retired district identities (0.488586ms)
+✔ the cartographic origin is low, decorative and has no project identity (2.602364ms)
+✔ label anchors include placement rotation, scale and translation (55.85308ms)
+✔ exported overview GLBs reproduce the generated HTML anchors in both layouts (74.543447ms)
+✔ asset generator rejects obsolete and unknown scene IDs before launching Chromium (1304.13157ms)
+✔ every responsive fallback exists with its declared dimensions and alternative text (5.186177ms)
+✔ district-cnesdata: self-contained GLB loads with finite geometry, bounds, and identifiers (4.99489ms)
+✔ district-limnopulse: self-contained GLB loads with finite geometry, bounds, and identifiers (7.50578ms)
+✔ district-infrastructure: self-contained GLB loads with finite geometry, bounds, and identifiers (5.142599ms)
+✔ hub: self-contained GLB loads with finite geometry, bounds, and identifiers (3.459493ms)
+✔ detail-cnesdata: self-contained GLB loads with finite geometry, bounds, and identifiers (15.692585ms)
+✔ detail-infrastructure: self-contained GLB loads with finite geometry, bounds, and identifiers (9.326988ms)
+✔ built output publishes every referenced asset byte-for-byte when requested (10.310722ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1662.683177

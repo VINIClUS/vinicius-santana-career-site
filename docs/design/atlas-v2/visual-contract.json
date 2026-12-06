@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "title": "Systems Atlas — Visual Language V2",
+  "status": "proposed_not_implemented",
+  "date": "2026-09-12",
+  "repository": "VINIClUS/vinicius-santana-career-site",
+  "baselineCommit": "773022dee346f9e614b4b227aaf1b38fa721ec1c",
+  "precedence": [
+    "verified_content_and_existing_behavior",
+    "TECH-SPEC.md",
+    "design/visual-contract.json",
+    "annotated_references",
+    "concept_image"
+  ],
+  "purpose": "Contrato de design; não importar diretamente como um modelo Three.js de produção.",
+  "coordinateSystem": {
+    "kind": "normalized_screen_frame",
+    "range": [
+      0,
+      1
+    ],
+    "origin": "top_left",
+    "notWorldCoordinates": true,
+    "calibrationRequiredInRenderer": true,
+    "note": "Centros são alvos iniciais de composição, não posições calibradas, anchors finais ou áreas de hit test."
+  },
+  "palette": {
+    "background": "#050A11",
+    "terrain": "#101E2B",
+    "terrainRaised": "#203445",
+    "contour": "#365165",
+    "textPrimary": "#EAF2F8",
+    "textSecondary": "#B8C8D8",
+    "cnesdataAccent": "#78DCCE",
+    "limnopulseAccent": "#8DCAFF",
+    "infrastructureAccent": "#C4B8F7",
+    "focus": "#F4E5A6"
+  },
+  "districts": [
+    {
+      "id": "cnesdata",
+      "ordinal": "01",
+      "label": "CnesData",
+      "href": "/explore/cnesdata/",
+      "fragment": "#district-cnesdata",
+      "silhouette": "stepped_horizontal_layers_and_gateway",
+      "reference": "references/crops/03-cnesdata-study.png",
+      "prohibitedInference": "stages_or_cloud_services_deployed"
+    },
+    {
+      "id": "limnopulse",
+      "ordinal": "02",
+      "label": "LimnoPulse",
+      "href": "/explore/limnopulse/",
+      "fragment": "#district-limnopulse",
+      "silhouette": "irregular_water_basin_and_sparse_observation_instruments",
+      "reference": "references/crops/04-limnopulse-study.png",
+      "prohibitedInference": "deployed_sensor_fleet_or_live_telemetry"
+    },
+    {
+      "id": "infrastructure",
+      "ordinal": "03",
+      "label": "Infrastructure",
+      "href": "/explore/infrastructure/",
+      "fragment": "#district-infrastructure",
+      "silhouette": "three_nodes_with_lower_shared_layer",
+      "reference": "references/crops/05-infrastructure-study.png",
+      "prohibitedInference": "real_municipal_topology_or_measured_recovery"
+    }
+  ],
+  "origin": {
+    "ordinal": "00",
+    "role": "decorative_cartographic_origin",
+    "selectable": false,
+    "tabStop": false,
+    "radialNetwork": false
+  },
+  "compositions": {
+    "desktop": {
+      "containerAspectRatio": [
+        3,
+        2
+      ],
+      "posterDimensionsPx": [
+        1200,
+        800
+      ],
+      "initialTargetCenters": {
+        "cnesdata": [
+          0.35,
+          0.29
+        ],
+        "limnopulse": [
+          0.77,
+          0.5
+        ],
+        "infrastructure": [
+          0.36,
+          0.73
+        ],
+        "origin": [
+          0.53,
+          0.47
+        ]
+      },
+      "reference": "references/crops/01-desktop-concept.png"
+    },
+    "mobile": {
+      "containerAspectRatio": [
+        4,
+        5
+      ],
+      "posterDimensionsPx": [
+        720,
+        900
+      ],
+      "initialTargetCenters": {
+        "cnesdata": [
+          0.38,
+          0.23
+        ],
+        "limnopulse": [
+          0.65,
+          0.51
+        ],
+        "infrastructure": [
+          0.36,
+          0.79
+        ],
+        "origin": [
+          0.37,
+          0.43
+        ]
+      },
+      "reference": "references/crops/02-mobile-concept.png"
+    },
+    "home": {
+      "reuseOverviewAssets": true,
+      "districtSelection": false,
+      "orbit": false,
+      "zoom": false,
+      "primaryWorkCTA": {
+        "label": "Explore my work",
+        "href": "/explore/"
+      },
+      "copyAndNavigationFromImage": false,
+      "reference": "references/crops/06-home-concept.png"
+    }
+  },
+  "breakpoints": {
+    "atlasMobileMaxWidthCssPx": 700,
+    "homeDesktopMinWidthCssPx": 780,
+    "policy": "Preservar os limiares atuais e testar a coerência entre CSS, picture e renderer."
+  },
+  "terrain": {
+    "visualContinuity": true,
+    "singleMeshRequired": false,
+    "realGeography": false,
+    "interProjectTraffic": false,
+    "dominantInfiniteGrid": false,
+    "vegetation": "sparse_secondary",
+    "source": "authored_deterministic",
+    "runtimeFrameGeneration": false
+  },
+  "labels": {
+    "renderer": "html",
+    "mobileNameMinCssPx": 14,
+    "targetMinCssPx": [
+      44,
+      44
+    ],
+    "minimumNormalTextContrast": 4.5,
+    "anchors": "local_to_world_to_camera_projection",
+    "initialPosterRuntimeAnchorToleranceCssPx": 2,
+    "hoverChangesURL": false,
+    "ordinalsStable": true,
+    "threeDTextRequired": false
+  },
+  "motion": {
+    "hoverMsRange": [
+      120,
+      180
+    ],
+    "selectionMaxMs": 220,
+    "reducedMotionMs": 0,
+    "idleContinuousMotion": false,
+    "permanentWavesOrParticles": false,
+    "moveLandmarkOnSelection": false
+  },
+  "visualParity": {
+    "sharedComposition": true,
+    "sharedInitialCamera": true,
+    "sameLightingAndContactTreatment": true,
+    "generatedAIImageAsRuntimePoster": false,
+    "dynamicShadowsRequired": false,
+    "postProcessingRequired": false
+  },
+  "budgets": {
+    "status": "proposed_design_budgets_not_measured_results",
+    "desktopPosterTargetBytes": 220000,
+    "mobilePosterTargetBytes": 150000,
+    "overviewModelsAndExternalTexturesMaxRawBytes": 700000,
+    "visibleTrianglesTarget": 100000,
+    "drawCallsPerFrameTarget": 150,
+    "idleDrawsRequired": 0,
+    "detailAssetRequestsAllowed": 0,
+    "startupFailureDeadlineMs": 15000,
+    "repeatablePerformanceReviewThresholdPercent": 20
+  },
+  "outOfScope": [
+    "new_simulation_behaviors",
+    "project_detail_asset_redesign",
+    "hosting_changes",
+    "navigation_rearchitecture",
+    "new_engine",
+    "new_projects_or_districts",
+    "live_backend_or_telemetry"
+  ]
+}

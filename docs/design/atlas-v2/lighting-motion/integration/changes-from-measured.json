@@ -1,0 +1,118 @@
+{
+  "comparedAt": "2026-09-12T19:16:04.626Z",
+  "measuredInventory": "candidate/inventory-after.json",
+  "integrationInventory": "integration/inventory-before.json",
+  "measuredSourceManifest": "9586cb654dbb715e353f2c44aa76b16546887eb60f1e792940606a9950a6fea7",
+  "integrationSourceManifest": "6f97a306a744194d5f5bb1c8c2edb792b672fa91930c54a1fb9d421d7d3e8258",
+  "measuredBuildManifest": "907b9ba9ffce0932baf40a97f0e00c4f00171d10f0bf3d336dd9461a716f3519",
+  "integrationBuildManifest": "166bf1b3e3f253a65f2a9e610600186d36a236a9930b63e69f93f64bb2b8fc99",
+  "source": [
+    {
+      "path": "src/features/explorer/CnesDataSystemView.astro",
+      "before": {
+        "path": "src/features/explorer/CnesDataSystemView.astro",
+        "bytes": 5566,
+        "sha256": "1aef1288bfa20fa9811c7c872b90eef1acfed91b91210d71089dc4bb1750b4cb"
+      },
+      "after": {
+        "path": "src/features/explorer/CnesDataSystemView.astro",
+        "bytes": 5177,
+        "sha256": "7ea745b3c83a78e1a364ce85c1151946b04bed9d9310e86e598646c94cbda7ae"
+      }
+    },
+    {
+      "path": "src/features/explorer/InfrastructureSystemView.astro",
+      "before": {
+        "path": "src/features/explorer/InfrastructureSystemView.astro",
+        "bytes": 5321,
+        "sha256": "8ab521163b69463940f9fa985f9a9fbac0b6598a533d93ffffc5011bc62d0d5d"
+      },
+      "after": {
+        "path": "src/features/explorer/InfrastructureSystemView.astro",
+        "bytes": 4165,
+        "sha256": "233de83fc2c56a9e235d89a1a1eedf29c785cb88431e63ad7bb3beb61772478f"
+      }
+    },
+    {
+      "path": "src/features/explorer/LimnopulseSystemView.astro",
+      "before": {
+        "path": "src/features/explorer/LimnopulseSystemView.astro",
+        "bytes": 5348,
+        "sha256": "53bdd869588f312fae8e4b5c6f20449440495c87852b682fda65272751b60285"
+      },
+      "after": {
+        "path": "src/features/explorer/LimnopulseSystemView.astro",
+        "bytes": 5029,
+        "sha256": "786040b70b5d46bd03bdb8e8f7d1b844b609a82a1b10c36a8c90816be0e2931b"
+      }
+    },
+    {
+      "path": "src/features/explorer/SystemGraphConnectors.astro",
+      "before": null,
+      "after": {
+        "path": "src/features/explorer/SystemGraphConnectors.astro",
+        "bytes": 2896,
+        "sha256": "a4d4cac179e541b400686a22254edc30933a20047a80c3fc727bc8a021003ba0"
+      }
+    }
+  ],
+  "built": [
+    {
+      "path": "_astro/_project_.CEEYJqWu.css",
+      "before": null,
+      "after": {
+        "path": "_astro/_project_.CEEYJqWu.css",
+        "bytes": 17886,
+        "sha256": "f49c4be15d99bb683779309e764aea72e476fe414510de07bb6310531db69c31"
+      }
+    },
+    {
+      "path": "_astro/_project_.y9U5fmRu.css",
+      "before": {
+        "path": "_astro/_project_.y9U5fmRu.css",
+        "bytes": 19103,
+        "sha256": "83e9e27d1a6786bd02db33e1e08fd096267aba2a12520d70a89c476b02f3f7fc"
+      },
+      "after": null
+    },
+    {
+      "path": "explore/cnesdata/index.html",
+      "before": {
+        "path": "explore/cnesdata/index.html",
+        "bytes": 34912,
+        "sha256": "5e2372873b987ce0d953dfc9c22957542d89a5697e020d6f2c27f7ac3a91708a"
+      },
+      "after": {
+        "path": "explore/cnesdata/index.html",
+        "bytes": 39524,
+        "sha256": "96b85cf1bf3687ac391741e898ed682fff8db3beb00288661f7dadff290760f7"
+      }
+    },
+    {
+      "path": "explore/infrastructure/index.html",
+      "before": {
+        "path": "explore/infrastructure/index.html",
+        "bytes": 30073,
+        "sha256": "5e1ab0e2ca33c2fcb9e8ad419958451f0b99c0f7b37760e0dcc9d7d621728ac3"
+      },
+      "after": {
+        "path": "explore/infrastructure/index.html",
+        "bytes": 31850,
+        "sha256": "a3a2de8ece1a2bccd67abdaa956512477bd25c55961f7e8aa21478d89fe19158"
+      }
+    },
+    {
+      "path": "explore/limnopulse/index.html",
+      "before": {
+        "path": "explore/limnopulse/index.html",
+        "bytes": 34306,
+        "sha256": "07c1b2395f17ae59289d2ad8f42613f9a2bff017ecb44d5cd788c9498f15b72e"
+      },
+      "after": {
+        "path": "explore/limnopulse/index.html",
+        "bytes": 38929,
+        "sha256": "010f3c6ea7e9904c87009f91f457023d1c5c449cfd93984445e0160840d89325"
+      }
+    }
+  ]
+}

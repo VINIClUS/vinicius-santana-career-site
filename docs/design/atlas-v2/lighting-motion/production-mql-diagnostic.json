@@ -1,0 +1,4336 @@
+{
+  "startedAt": "2026-09-12T18:42:49.607Z",
+  "browser": "153.0.8010.12",
+  "method": "Fresh native no-preference contexts; Pause→Resume→reduce without style/locator polling during the reduced window. Native matchMedia is wrapped only to retain objects and log trusted change events. Renderer-patched variants also retain scene references for read-only transform snapshots.",
+  "results": [
+    {
+      "config": {
+        "name": "unpatched-unthrottled",
+        "patched": false,
+        "cpu": 1,
+        "network": false
+      },
+      "injections": [],
+      "initial": {
+        "at": 3965,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 49,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "paused": {
+        "at": 6726.699999999255,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Resume motion",
+          "state": "paused",
+          "disabled": false
+        },
+        "draws": 52,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "resumed": {
+        "at": 9391.099999997765,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 89,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "reducedStart": {
+        "at": 9896.199999999255,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 89,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "reducedEnd": {
+        "at": 11903.699999999255,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 89,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "afterNativeStyleRead": {
+        "at": 12161.099999997765,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 89,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      }
+    },
+    {
+      "config": {
+        "name": "unpatched-profile",
+        "patched": false,
+        "cpu": 4,
+        "network": true
+      },
+      "injections": [],
+      "initial": {
+        "at": 4766.699999999255,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 39,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "paused": {
+        "at": 7499.900000002235,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Resume motion",
+          "state": "paused",
+          "disabled": false
+        },
+        "draws": 41,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "resumed": {
+        "at": 10112.10000000149,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 71,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "reducedStart": {
+        "at": 10616.900000002235,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 71,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "reducedEnd": {
+        "at": 12620.900000002235,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 71,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      },
+      "afterNativeStyleRead": {
+        "at": 12876,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 71,
+        "renders": 0,
+        "firstPose": null,
+        "currentPose": [],
+        "matchesAuthored": null
+      }
+    },
+    {
+      "config": {
+        "name": "patched-unthrottled",
+        "patched": true,
+        "cpu": 1,
+        "network": false
+      },
+      "injections": [
+        "http://127.0.0.1:4324/_astro/resources.DUSlKkDL.js"
+      ],
+      "initial": {
+        "at": 3606,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 44,
+        "renders": 44,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              4.789439999997613,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -4.041089999997986,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.18870959632475312,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.013410173003677231,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.848102167058101,
+              1,
+              0.848102167058101
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.15698957101325012,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.027004469565749954,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7484496495403,
+              1,
+              0.7484496495403
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.15490433501932743,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.027898142134573957,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7671051924263459,
+              1,
+              0.7671051924263459
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "paused": {
+        "at": 6496.300000000745,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Resume motion",
+          "state": "paused",
+          "disabled": false
+        },
+        "draws": 49,
+        "renders": 49,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              5.326719999998805,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -4.494419999998992,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.17901866669568361,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.017563428558992737,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.8154284378938478,
+              1,
+              0.8154284378938478
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.1522434319627711,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.029038529158812387,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7419099043436137,
+              1,
+              0.7419099043436137
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.15733516990334753,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.0268563557557082,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7897751755495657,
+              1,
+              0.7897751755495657
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "resumed": {
+        "at": 9148.900000002235,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 86,
+        "renders": 86,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.420159999996425,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -7.948259999996984,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.18763386218443082,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.01387120192095822,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9552172286022018,
+              1,
+              0.9552172286022018
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.19964187319102286,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.008724911489561633,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9815917810623791,
+              1,
+              0.9815917810623791
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.2212246293403831,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0005248411458784636,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.016624006525275,
+              1,
+              1.016624006525275
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "reducedStart": {
+        "at": 9655.20000000298,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 86,
+        "renders": 86,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.420159999996425,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -7.948259999996984,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.18763386218443082,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.01387120192095822,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9552172286022018,
+              1,
+              0.9552172286022018
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.19964187319102286,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.008724911489561633,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9815917810623791,
+              1,
+              0.9815917810623791
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.2212246293403831,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0005248411458784636,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.016624006525275,
+              1,
+              1.016624006525275
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "reducedEnd": {
+        "at": 11671,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 86,
+        "renders": 86,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.420159999996425,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -7.948259999996984,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.18763386218443082,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.01387120192095822,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9552172286022018,
+              1,
+              0.9552172286022018
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.19964187319102286,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.008724911489561633,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9815917810623791,
+              1,
+              0.9815917810623791
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.2212246293403831,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0005248411458784636,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.016624006525275,
+              1,
+              1.016624006525275
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "afterNativeStyleRead": {
+        "at": 11935.5,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 86,
+        "renders": 86,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.420159999996425,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -7.948259999996984,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.18763386218443082,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.01387120192095822,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9552172286022018,
+              1,
+              0.9552172286022018
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.19964187319102286,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.008724911489561633,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9815917810623791,
+              1,
+              0.9815917810623791
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.2212246293403831,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0005248411458784636,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.016624006525275,
+              1,
+              1.016624006525275
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      }
+    },
+    {
+      "config": {
+        "name": "patched-profile",
+        "patched": true,
+        "cpu": 4,
+        "network": true
+      },
+      "injections": [
+        "http://127.0.0.1:4324/_astro/resources.DUSlKkDL.js"
+      ],
+      "initial": {
+        "at": 4660,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 38,
+        "renders": 38,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              5.124640000003577,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -4.3239150000030175,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.1825122917846607,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.01606616066371684,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.8265687998370002,
+              1,
+              0.8265687998370002
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.15369223420697314,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.028417613911297226,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7426699663865346,
+              1,
+              0.7426699663865346
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.1560577549691668,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.02740381929892851,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.779797468637172,
+              1,
+              0.779797468637172
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "paused": {
+        "at": 7492.89999999851,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Resume motion",
+          "state": "paused",
+          "disabled": false
+        },
+        "draws": 41,
+        "renders": 41,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              5.548960000002385,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -4.681935000002012,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.17545286284493145,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.019091630209315095,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.8050372622555634,
+              1,
+              0.8050372622555634
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.1511463963029718,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.029508687298726365,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.7434643383126494,
+              1,
+              0.7434643383126494
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.1592228554469598,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.02604734766558866,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.8025441445415831,
+              1,
+              0.8025441445415831
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "resumed": {
+        "at": 10163,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 73,
+        "renders": 73,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.648800000000001,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -8.141175000000002,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.19202365171547886,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.011989863550509058,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9724826795811883,
+              1,
+              0.9724826795811883
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.20363188037158267,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.007014908412178861,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9904078208347777,
+              1,
+              0.9904078208347777
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22293829144785537,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0012592677633665905,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.0128443138317051,
+              1,
+              1.0128443138317051
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "reducedStart": {
+        "at": 10671.599999997765,
+        "events": [],
+        "queryCount": 1,
+        "queries": null,
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 73,
+        "renders": 73,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.648800000000001,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -8.141175000000002,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.19202365171547886,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.011989863550509058,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9724826795811883,
+              1,
+              0.9724826795811883
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.20363188037158267,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.007014908412178861,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9904078208347777,
+              1,
+              0.9904078208347777
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22293829144785537,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0012592677633665905,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.0128443138317051,
+              1,
+              1.0128443138317051
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "reducedEnd": {
+        "at": 12678.79999999702,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 73,
+        "renders": 73,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.648800000000001,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -8.141175000000002,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.19202365171547886,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.011989863550509058,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9724826795811883,
+              1,
+              0.9724826795811883
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.20363188037158267,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.007014908412178861,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9904078208347777,
+              1,
+              0.9904078208347777
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22293829144785537,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0012592677633665905,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.0128443138317051,
+              1,
+              1.0128443138317051
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      },
+      "afterNativeStyleRead": {
+        "at": 12938.89999999851,
+        "events": [],
+        "queryCount": 1,
+        "queries": [
+          {
+            "id": 0,
+            "matches": true
+          }
+        ],
+        "control": {
+          "text": "Pause motion",
+          "state": "running",
+          "disabled": false
+        },
+        "draws": 73,
+        "renders": 73,
+        "firstPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.22,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.22,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "currentPose": [
+          {
+            "name": "roof-fan-01",
+            "kind": "rotate",
+            "position": [
+              -1.44,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              9.648800000000001,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "roof-fan-02",
+            "kind": "rotate",
+            "position": [
+              -1.06,
+              2.068,
+              -0.6
+            ],
+            "rotation": [
+              0,
+              -8.141175000000002,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "buoy-01",
+            "kind": "bob",
+            "position": [
+              -0.9,
+              0.19202365171547886,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.011989863550509058,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-1",
+            "kind": "ripple",
+            "position": [
+              -0.9,
+              0.226,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9724826795811883,
+              1,
+              0.9724826795811883
+            ]
+          },
+          {
+            "name": "buoy-02",
+            "kind": "bob",
+            "position": [
+              1.5,
+              0.20363188037158267,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              -0.007014908412178861,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-2",
+            "kind": "ripple",
+            "position": [
+              1.5,
+              0.226,
+              0.05
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              0.9904078208347777,
+              1,
+              0.9904078208347777
+            ]
+          },
+          {
+            "name": "buoy-03",
+            "kind": "bob",
+            "position": [
+              0.2,
+              0.22293829144785537,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0012592677633665905,
+              "XYZ"
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "water-ripple-3",
+            "kind": "ripple",
+            "position": [
+              0.2,
+              0.226,
+              1.45
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              "XYZ"
+            ],
+            "scale": [
+              1.0128443138317051,
+              1,
+              1.0128443138317051
+            ]
+          }
+        ],
+        "matchesAuthored": false
+      }
+    }
+  ],
+  "finishedAt": "2026-09-12T18:43:39.757Z"
+}

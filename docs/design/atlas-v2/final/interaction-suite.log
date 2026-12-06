@@ -1,0 +1,574 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory-3d.spec.ts tests/browser/observatory.spec.ts --workers=1 --retries=0
+
+Running 32 tests using 1 worker
+
+(node:273497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/observatory-3d.spec.ts:82:1 › readiness waits for the hub and all three project models, then renders on demand (1.1s)
+  ✓   2 tests/browser/observatory-3d.spec.ts:109:1 › readable labels match the poster and stay inside the map at the camera limits (24.9s)
+  ✘   3 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px (1.3s)
+(node:274189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 390px (1.0s)
+  ✓   5 tests/browser/observatory-3d.spec.ts:210:1 › View 2D and the poster remain visible while models load, with 3D controls disabled (648ms)
+  ✓   6 tests/browser/observatory-3d.spec.ts:227:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests (1.6s)
+  ✓   7 tests/browser/observatory-3d.spec.ts:259:1 › native and mesh selection clear the previous target styling (839ms)
+  ✓   8 tests/browser/observatory-3d.spec.ts:270:1 › late fragment focus does not override a reader who moved to the next selector (663ms)
+  ✓   9 tests/browser/observatory-3d.spec.ts:294:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection (715ms)
+  ✓  10 tests/browser/observatory-3d.spec.ts:304:1 › regional hover and keyboard focus remain transient beside a persistent selection (1.2s)
+  ✓  11 tests/browser/observatory-3d.spec.ts:337:3 › rejects renderer completion after the monotonic 15-second deadline (365ms)
+  ✓  12 tests/browser/observatory-3d.spec.ts:337:3 › rejects model completion after the monotonic 15-second deadline (521ms)
+  ✓  13 tests/browser/observatory-3d.spec.ts:357:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing (1.5s)
+  ✓  14 tests/browser/observatory-3d.spec.ts:392:1 › the single 15 second deadline includes renderer import and model completion (638ms)
+  ✓  15 tests/browser/observatory-3d.spec.ts:414:1 › context loss restores focus only when the focused 3D control disappears (1.2s)
+  ✓  16 tests/browser/observatory-3d.spec.ts:432:1 › View 2D restores poster labels while preserving selection, focus and history (837ms)
+  ✓  17 tests/browser/observatory-3d.spec.ts:449:1 › View 2D aborts essential downloads and ignores late arrivals (582ms)
+  ✓  18 tests/browser/observatory-3d.spec.ts:464:1 › pagehide aborts essential downloads and a persisted pageshow reconnects navigation once (363ms)
+  ✓  19 tests/browser/observatory-3d.spec.ts:493:3 › save-data retains 2D without downloading the renderer or models (269ms)
+  ✓  20 tests/browser/observatory-3d.spec.ts:493:3 › no-webgl retains 2D without downloading the renderer or models (277ms)
+  ✓  21 tests/browser/observatory-3d.spec.ts:510:3 › import failure returns to 2D with working project links (323ms)
+  ✓  22 tests/browser/observatory-3d.spec.ts:510:3 › initialization failure returns to 2D with working project links (380ms)
+  ✓  23 tests/browser/observatory-3d.spec.ts:510:3 › overview failure returns to 2D with working project links (339ms)
+  ✓  24 tests/browser/observatory-3d.spec.ts:510:3 › context failure returns to 2D with working project links (615ms)
+  ✓  25 tests/browser/observatory-3d.spec.ts:539:3 › camera, resize and touch-scroll contracts work at 1440px (4.0s)
+  ✓  26 tests/browser/observatory-3d.spec.ts:539:3 › camera, resize and touch-scroll contracts work at 390px (3.1s)
+  ✓  27 tests/browser/observatory.spec.ts:10:1 › the three projects support keyboard selection, canonical links, fragments and history (925ms)
+  ✓  28 tests/browser/observatory.spec.ts:33:1 › unknown fragments clear selection and legacy domain fragments replace the route (1.1s)
+  ✓  29 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 390px without WebGL and with reduced motion (715ms)
+  ✓  30 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 390px (731ms)
+  ✓  31 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 1440px without WebGL and with reduced motion (995ms)
+  ✓  32 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 1440px (837ms)
+
+
+  1) tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 83
+    + Received  + 83
+
+    @@ -12,135 +12,135 @@
+            "x": 415.1834716796875,
+            "y": 156.674072265625,
+          },
+          Object {
+            "x": 428.61968994140625,
+    -       "y": 159.17138671875,
+    +       "y": 159.17140197753906,
+          },
+          Object {
+            "x": 441.85107421875,
+    -       "y": 162.7823486328125,
+    +       "y": 162.78233337402344,
+          },
+          Object {
+            "x": 454.77850341796875,
+            "y": 167.1844482421875,
+          },
+          Object {
+            "x": 467.3026123046875,
+    -       "y": 172.05523681640625,
+    +       "y": 172.0552520751953,
+          },
+          Object {
+            "x": 482.82635498046875,
+            "y": 179.34548950195312,
+          },
+          Object {
+            "x": 498.3507080078125,
+    -       "y": 188.38079833984375,
+    +       "y": 188.3808135986328,
+          },
+          Object {
+            "x": 513.3999633789062,
+    -       "y": 198.65277099609375,
+    +       "y": 198.6527862548828,
+          },
+          Object {
+            "x": 527.498046875,
+    -       "y": 209.6529541015625,
+    +       "y": 209.65296936035156,
+          },
+          Object {
+            "x": 540.169189453125,
+            "y": 220.87295532226562,
+          },
+          Object {
+            "x": 550.9373779296875,
+    -       "y": 231.80429077148438,
+    +       "y": 231.8042984008789,
+          },
+          Object {
+            "x": 559.9263305664062,
+    -       "y": 241.69638061523438,
+    +       "y": 241.6963653564453,
+          },
+          Object {
+            "x": 568.7523803710938,
+    -       "y": 252.00689697265625,
+    +       "y": 252.00690460205078,
+          },
+          Object {
+            "x": 576.4111328125,
+    -       "y": 262.49725341796875,
+    +       "y": 262.4972610473633,
+          },
+          Object {
+            "x": 581.8978881835938,
+    -       "y": 272.9287414550781,
+    +       "y": 272.9287567138672,
+          },
+          Object {
+            "x": 584.208251953125,
+    -       "y": 283.062744140625,
+    +       "y": 283.06272888183594,
+          },
+          Object {
+            "x": 582.3375854492188,
+    -       "y": 292.6605529785156,
+    +       "y": 292.6605453491211,
+          },
+          Object {
+            "x": 573.49658203125,
+    -       "y": 303.8970947265625,
+    +       "y": 303.89710998535156,
+          },
+          Object {
+            "x": 558.3134765625,
+    -       "y": 315.59759521484375,
+    +       "y": 315.59758949279785,
+          },
+          Object {
+            "x": 538.8667602539062,
+    -       "y": 326.89874267578125,
+    +       "y": 326.89874172210693,
+          },
+          Object {
+            "x": 517.2349243164062,
+    -       "y": 336.93731689453125,
+    +       "y": 336.93731993436813,
+          },
+          Object {
+            "x": 495.49652099609375,
+    -       "y": 344.8500671386719,
+    +       "y": 344.8500566482544,
+          },
+          Object {
+            "x": 475.72991943359375,
+    -       "y": 349.7737121582031,
+    +       "y": 349.7737054824829,
+          },
+          Object {
+            "x": 461.465576171875,
+    -       "y": 351.4269104003906,
+    +       "y": 351.42690563201904,
+          },
+          Object {
+            "x": 446.95184326171875,
+    -       "y": 351.6148376464844,
+    +       "y": 351.6148462295532,
+          },
+          Object {
+            "x": 432.37353515625,
+    -       "y": 350.5150146484375,
+    +       "y": 350.51501274108887,
+          },
+          Object {
+            "x": 417.9154052734375,
+    -       "y": 348.3048400878906,
+    +       "y": 348.3048391342163,
+          },
+          Object {
+            "x": 403.7623291015625,
+    -       "y": 345.1618347167969,
+    +       "y": 345.1618366241455,
+          },
+          Object {
+            "x": 390.0992126464844,
+    -       "y": 341.26348876953125,
+    +       "y": 341.2634882926941,
+          },
+          Object {
+            "x": 373.4048156738281,
+    -       "y": 335.00286865234375,
+    +       "y": 335.00285506248474,
+          },
+          Object {
+            "x": 356.4903259277344,
+    -       "y": 326.86724853515625,
+    +       "y": 326.8672513961792,
+          },
+          Object {
+            "x": 340.033447265625,
+    -       "y": 317.3324279785156,
+    +       "y": 317.3324146270752,
+          },
+          Object {
+            "x": 324.7118225097656,
+    -       "y": 306.8740234375,
+    +       "y": 306.8740348815918,
+          },
+          Object {
+            "x": 311.2030944824219,
+            "y": 295.9677734375,
+          },
+    @@ -148,181 +148,181 @@
+            "x": 300.1850280761719,
+            "y": 285.0893249511719,
+          },
+          Object {
+            "x": 291.29132080078125,
+    -       "y": 274.41741943359375,
+    +       "y": 274.4174118041992,
+          },
+          Object {
+            "x": 283.2294006347656,
+            "y": 262.94952392578125,
+          },
+          Object {
+            "x": 276.7946472167969,
+    -       "y": 251.07968139648438,
+    +       "y": 251.07967376708984,
+          },
+          Object {
+            "x": 272.7824401855469,
+    -       "y": 239.20184326171875,
+    +       "y": 239.20183563232422,
+          },
+          Object {
+            "x": 271.9880065917969,
+    -       "y": 227.71002197265625,
+    +       "y": 227.7100372314453,
+          },
+          Object {
+            "x": 275.206787109375,
+    -       "y": 216.99826049804688,
+    +       "y": 216.99827575683594,
+          },
+          Object {
+            "x": 285.3836975097656,
+    -       "y": 204.74853515625,
+    +       "y": 204.74855041503906,
+          },
+          Object {
+            "x": 301.9333190917969,
+    -       "y": 191.94476318359375,
+    +       "y": 191.9447479248047,
+          },
+          Object {
+            "x": 322.66741943359375,
+    -       "y": 179.64291381835938,
+    +       "y": 179.64292907714844,
+          },
+          Object {
+            "x": 345.3977355957031,
+    -       "y": 168.899169921875,
+    +       "y": 168.89918518066406,
+          },
+          Object {
+            "x": 367.93597412109375,
+            "y": 160.76959228515625,
+          },
+        ],
+        Array [
+          Object {
+            "x": 764.7033081054688,
+    -       "y": 313.19183349609375,
+    +       "y": 313.19182205200195,
+          },
+          Object {
+            "x": 782.831787109375,
+    -       "y": 307.2539978027344,
+    +       "y": 307.2539863586426,
+          },
+          Object {
+            "x": 803.5892944335938,
+            "y": 303.43377685546875,
+          },
+          Object {
+            "x": 825.0713500976562,
+    -       "y": 301.62823486328125,
+    +       "y": 301.62824630737305,
+          },
+          Object {
+            "x": 845.3738403320312,
+    -       "y": 301.73443603515625,
+    +       "y": 301.7344398498535,
+          },
+          Object {
+            "x": 864.35498046875,
+    -       "y": 303.8236083984375,
+    +       "y": 303.82360076904297,
+          },
+          Object {
+            "x": 883.5719604492188,
+    -       "y": 307.8265075683594,
+    +       "y": 307.826509475708,
+          },
+          Object {
+            "x": 900.8402099609375,
+    -       "y": 313.27703857421875,
+    +       "y": 313.2770309448242,
+          },
+          Object {
+            "x": 913.97509765625,
+    -       "y": 319.7090148925781,
+    +       "y": 319.7090072631836,
+          },
+          Object {
+            "x": 919.5130615234375,
+    -       "y": 326.0763244628906,
+    +       "y": 326.0763216018677,
+          },
+          Object {
+            "x": 921.6414794921875,
+    -       "y": 333.52252197265625,
+    +       "y": 333.5225086212158,
+          },
+          Object {
+            "x": 923.8419189453125,
+    -       "y": 341.0635681152344,
+    +       "y": 341.0635561943054,
+          },
+          Object {
+            "x": 929.5960693359375,
+    -       "y": 347.7153625488281,
+    +       "y": 347.71535301208496,
+          },
+          Object {
+            "x": 947.662841796875,
+    -       "y": 354.15960693359375,
+    +       "y": 354.15961265563965,
+          },
+          Object {
+            "x": 972.8389892578125,
+    -       "y": 358.85784912109375,
+    +       "y": 358.8578357696533,
+          },
+          Object {
+            "x": 997.154052734375,
+    -       "y": 363.91571044921875,
+    +       "y": 363.9157085418701,
+          },
+          Object {
+            "x": 1012.6375732421875,
+    -       "y": 371.4389953613281,
+    +       "y": 371.4389877319336,
+          },
+          Object {
+            "x": 1016.9873046875,
+            "y": 382.3034973144531,
+          },
+          Object {
+            "x": 1015.3140869140625,
+    -       "y": 395.5183410644531,
+    +       "y": 395.5183448791504,
+          },
+          Object {
+            "x": 1009.2802734375,
+    -       "y": 408.71826171875,
+    +       "y": 408.71825408935547,
+          },
+          Object {
+            "x": 1000.5487060546875,
+    -       "y": 419.5379638671875,
+    +       "y": 419.5379409790039,
+          },
+          Object {
+            "x": 989.04541015625,
+    -       "y": 426.046142578125,
+    +       "y": 426.04613494873047,
+          },
+          Object {
+            "x": 973.8338623046875,
+    -       "y": 430.72576904296875,
+    +       "y": 430.7257614135742,
+          },
+          Object {
+            "x": 958.129638671875,
+            "y": 435.19110107421875,
+          },
+          Object {
+            "x": 945.1485595703125,
+    -       "y": 441.05621337890625,
+    +       "y": 441.0562286376953,
+          },
+          Object {
+            "x": 937.0123291015625,
+    -       "y": 449.79443359375,
+    +       "y": 449.7944564819336,
+          },
+          Object {
+            "x": 931.554443359375,
+    -       "y": 460.20892333984375,
+    +       "y": 460.2089157104492,
+          },
+          Object {
+            "x": 925.6612548828125,
+    -       "y": 469.83941650390625,
+    +       "y": 469.8394012451172,
+          },
+          Object {
+            "x": 916.21923828125,
+    -       "y": 476.22564697265625,
+    +       "y": 476.2256164550781,
+          },
+          Object {
+            "x": 899.8800048828125,
+            "y": 478.6685791015625,
+          },
+          Object {
+            "x": 879.5515747070312,
+    -       "y": 477.97100830078125,
+    +       "y": 477.9710235595703,
+          },
+          Object {
+            "x": 858.2967529296875,
+    -       "y": 474.95770263671875,
+    +       "y": 474.9576873779297,
+          },
+          Object {
+            "x": 839.1781616210938,
+            "y": 470.4532470703125,
+          },
+    @@ -330,69 +330,69 @@
+            "x": 822.1759033203125,
+            "y": 462.63623046875,
+          },
+          Object {
+            "x": 806.809326171875,
+    -       "y": 451.8070068359375,
+    +       "y": 451.80699157714844,
+          },
+          Object {
+            "x": 791.9867553710938,
+    -       "y": 440.9615478515625,
+    +       "y": 440.96156311035156,
+          },
+          Object {
+            "x": 776.616455078125,
+    -       "y": 433.095947265625,
+    +       "y": 433.09593963623047,
+          },
+          Object {
+            "x": 763.6402587890625,
+    -       "y": 430.70770263671875,
+    +       "y": 430.70772552490234,
+          },
+          Object {
+            "x": 750.02734375,
+    -       "y": 430.20086669921875,
+    +       "y": 430.2008590698242,
+          },
+          Object {
+            "x": 737.371337890625,
+    -       "y": 429.342041015625,
+    +       "y": 429.34205627441406,
+          },
+          Object {
+            "x": 727.2656860351562,
+    -       "y": 425.89801025390625,
+    +       "y": 425.8979949951172,
+          },
+          Object {
+            "x": 717.3992309570312,
+    -       "y": 414.49322509765625,
+    +       "y": 414.4932098388672,
+          },
+          Object {
+            "x": 711.661376953125,
+            "y": 398.20172119140625,
+          },
+          Object {
+            "x": 710.1302490234375,
+    -       "y": 380.3208312988281,
+    +       "y": 380.3208465576172,
+          },
+          Object {
+            "x": 712.8839111328125,
+    -       "y": 364.14788818359375,
+    +       "y": 364.1478862762451,
+          },
+          Object {
+            "x": 720.357666015625,
+    -       "y": 349.8127136230469,
+    +       "y": 349.8127031326294,
+          },
+          Object {
+            "x": 732.319580078125,
+    -       "y": 335.5774230957031,
+    +       "y": 335.5774254798889,
+          },
+          Object {
+            "x": 747.5184326171875,
+    -       "y": 322.8883361816406,
+    +       "y": 322.88835048675537,
+          },
+        ],
+        Array [
+          Object {
+            "x": 414.4599609375,
+    -       "y": 441.91107177734375,
+    +       "y": 441.9110412597656,
+          },
+          Object {
+            "x": 497.1807861328125,
+            "y": 469.5272216796875,
+          },
+    @@ -400,25 +400,25 @@
+            "x": 610.3164672851562,
+            "y": 548.454833984375,
+          },
+          Object {
+            "x": 588.6039428710938,
+    -       "y": 590.513671875,
+    +       "y": 590.5136566162109,
+          },
+          Object {
+            "x": 487.0714111328125,
+            "y": 636.0797119140625,
+          },
+          Object {
+            "x": 407.40997314453125,
+    -       "y": 610.2998657226562,
+    +       "y": 610.2998962402344,
+          },
+          Object {
+            "x": 303.4720153808594,
+            "y": 533.2203979492188,
+          },
+          Object {
+            "x": 322.1450500488281,
+    -       "y": 485.66436767578125,
+    +       "y": 485.6643829345703,
+          },
+        ],
+      ]
+
+      202 |     await page.getByRole('button', { name: 'View 2D', exact: true }).click();
+      203 |     const fallback = await regionOutlines(page);
+    > 204 |     expect(fallback).toEqual(poster);
+          |                      ^
+      205 |     await expect(outline).toHaveCSS('opacity', '1');
+      206 |     await testInfo.attach('region-parity.json', { body: JSON.stringify({ viewport, poster, runtime, fallback }), contentType: 'application/json' });
+      207 |   });
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:204:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-selected-fr-3d7dc--outlines-aligned-at-1440px/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-selected-fr-3d7dc--outlines-aligned-at-1440px/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-selected-fr-3d7dc--outlines-aligned-at-1440px/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-selected-fr-3d7dc--outlines-aligned-at-1440px/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px 
+  31 passed (56.8s)

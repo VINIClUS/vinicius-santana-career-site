@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-09-12T17:43:39.137Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 8.069563012,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 3.505799539,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 3.295225791999999,
+      "log": "smoke.log"
+    },
+    {
+      "name": "browser",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 1,
+      "seconds": 477.881938957,
+      "log": "browser.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T17:51:51.895Z",
+  "passed": false
+}

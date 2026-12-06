@@ -1,0 +1,11 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory-3d.spec.ts --workers=1 --retries=0 --grep selected fragment keeps
+
+Running 2 tests using 1 worker
+
+(node:277011) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px (1.4s)
+  ✓  2 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 390px (919ms)
+
+  2 passed (3.2s)

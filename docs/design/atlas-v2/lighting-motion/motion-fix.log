@@ -1,0 +1,95 @@
+Task B validation transcript summary (all commands executed from .worktrees/atlas-v2)
+
+UNIT RED
+rtk proxy node --experimental-strip-types --test tests/ambient-motion.test.mjs
+ERR_MODULE_NOT_FOUND: missing new ambient-motion.ts sampler
+exit 1
+
+BROWSER RED, coordinated rich checkpoint at4324
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion.spec.ts -g 'Home ambient motion runs' --reporter=line
+1 failed: Pause motion button not found within15000ms
+exit 1
+
+UNIT GREEN
+rtk proxy node --experimental-strip-types --test tests/ambient-motion.test.mjs
+2 tests,2 pass,0 fail
+exit 0
+
+TYPECHECK
+rtk npm run typecheck
+ok
+exit 0
+
+FOCUS ROUND2, HISTORY TRAVERSAL
+Observed pre-fix event order with record-focus-order.mjs:
+Click: popstate(selector focused) -> native target article focus -> hashchange
+Back: popstate(Infrastructure focused) -> native LimnoPulse focus -> hashchange
+Forward: popstate(LimnoPulse focused) -> hashchange(LimnoPulse still focused), no Infrastructure focus
+
+RED/GREEN command:
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/observatory.spec.ts tests/browser/observatory-3d.spec.ts tests/browser/ambient-motion.spec.ts -g 'the three projects support keyboard|fragment synchronization preserves|context loss restores focus only|late fragment focus|canvas activation uses native|canvas activation focuses|View 2D restores poster|persisted pageshow reconnects|removes the focused motion utility' --reporter=line
+RED: 9passed, unchanged history test failed (34.9s), exit1
+Scoped correction distinguishes pending district-link navigation from popstate traversal; traversal target focuses once, its hashchange does not override later focus. Original assertions preserved.
+rtk npm run build: 13pages complete15:14:45, exit0
+GREEN: 10passed (32.7s), exit0
+rtk npm run typecheck: ok, exit0
+Immutable before-round2 source and round2diff saved alongside report.
+
+MOTION ROUND3, NATIVE PREFERENCE TRANSITION
+Read supplied actual production probes and Chromium media_query_list source.
+Initial traced tests showed timing-sensitive reproduction. Matching3s/2.5s/2.5s sequence passed under tracing; dedicated trace-off native-observation file then failed both Home and Atlas twice on unchanged production build.
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion-preference.spec.ts --reporter=line
+RED: 2failed, repeated2failed, exit1
+Both pages: events=[], Pause motion/running/enabled, authored=false, settled2s draws=0 and RAF requests=0.
+Evidence preserved in mql-red-normal-first.json.
+
+Source correction: one initial preference.matches sample; subsequent state from trusted change event.matches; no native getter reads in timer/RAF/control paths.
+Exact diff motion-playback.mql-fix.diff and immutable before-source saved.
+rtk npm run build: 13pages complete15:51:27, exit0
+
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion-preference.spec.ts tests/browser/ambient-motion.spec.ts tests/browser/home-preview.spec.ts tests/browser/observatory-3d.spec.ts -g 'normal-first pause resume|ambient motion|reduced motion stays authored|focused motion utility|pagehide removes motion|loads exactly the four|readiness waits for all|does not draw while hidden|suspends hidden and offscreen|bounds-suspends redraws' --max-failures=1 --reporter=line
+GREEN: 15passed (1.8m), exit0
+Both quiet production probes: events=[{matches:true,trusted:true}], reduced control disabled, authored=true, settled2s draws=0 and RAF requests=0.
+Evidence preserved in mql-green-normal-first.json.
+rtk npm run typecheck: ok, exit0
+
+PRODUCTION FOCUSED RUN, root's generated motion models/build at4324
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion.spec.ts tests/browser/home-preview.spec.ts tests/browser/observatory-3d.spec.ts -g 'ambient motion|reduced motion stays authored|focused motion utility|pagehide removes motion|loads exactly the four|readiness waits for all|does not draw while hidden|suspends hidden and offscreen|bounds-suspends redraws' --reporter=line
+11 passed,2 failed (1.2m)
+Atlas paused baseline: expected20 frames, received21
+Atlas reduced baseline: expected1 frame, received2
+Diagnosis: canvas screenshot occurs after frame baseline, scrolls tall Atlas canvas, causing one legitimate view update. Move baseline after screenshot settles. No runtime change.
+exit 1
+
+TARGETED CORRECTION RUN, same production build
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion.spec.ts -g 'Atlas ambient motion runs|Atlas reduced motion stays' --reporter=line
+2 passed (18.0s)
+exit 0
+
+All13 scoped browser cases passed across the production run and targeted correction. Only existing NO_COLOR/FORCE_COLOR runner warnings appeared.
+
+FOLLOW-UP, ROOT FULL REGRESSION TIMEOUT
+Read-only trace inspection: framing matrix collected92 measurements through1440px zoom-out/-1/1, then overall120s deadline expired at mouse.move. No geometry assertion failed. Added reduced-motion emulation only to that static camera/framing matrix, retaining all10 widths, all camera combinations,2px/44px/bounds checks and120s budget. No browser/build run; root will validate in its final rebuilt regression.
+
+FOCUS RACE RED, root rebuilt production at4324
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/observatory-3d.spec.ts -g 'fragment synchronization preserves|context loss restores focus only' --reporter=line
+2 failed
+Recorded deterministic focus events:
+["focus:infrastructure","focus:district-infrastructure","hashchange:reader-moved","focus:zoom-in","focus:district-infrastructure"]
+exit 1
+
+SCOPED CLIENT CORRECTION + BUILD
+Preserve explicit later focus when syncFragment is delivered after native target focus. use2D lifetime focus rules unchanged.
+Immutable source and diff saved alongside this log.
+rtk npm run build
+13 pages built, complete14:55:57
+exit 0
+
+FOCUS RACE GREEN
+rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/observatory-3d.spec.ts tests/browser/ambient-motion.spec.ts -g 'fragment synchronization preserves|context loss restores focus only|late fragment focus|canvas activation uses native|canvas activation focuses|View 2D restores poster|persisted pageshow reconnects|removes the focused motion utility' --reporter=line
+9 passed (31.2s)
+exit 0
+
+rtk npm run typecheck
+ok
+exit 0

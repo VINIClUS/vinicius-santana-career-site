@@ -1,0 +1,1465 @@
+{
+  "capturedAt": "2026-09-12T15:46:41.340045+00:00",
+  "baseCommit": "773022dee346f9e614b4b227aaf1b38fa721ec1c",
+  "candidate": "uncommitted feat/atlas-v2-blockout",
+  "source": [
+    {
+      "path": ".github/workflows/deploy-site.yml",
+      "bytes": 1655,
+      "sha256": "6cc4d70ff9592994a12d1b1f23fca84bd038d3827418e803fce63703f84f1bf5"
+    },
+    {
+      "path": "astro.config.mjs",
+      "bytes": 469,
+      "sha256": "0dd1ba3ae55f8125e4c6f32e753df5e7ade00c81208a2ddef6476c764fa0a0bb"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 188310,
+      "sha256": "d6d150a52a5873082b526d309173df5d5d9603a5a3d00510572b823e4f1dc93b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1630,
+      "sha256": "b912654e1bd610eb799b15625fcc478cff6101e7c3214950bba6597a69425c64"
+    },
+    {
+      "path": "public/CNAME",
+      "bytes": 20,
+      "sha256": "50ea872cd8828a877db512188d9ef5789bfef1ebe863d58e345eeb23f983fb7d"
+    },
+    {
+      "path": "public/assets/images/og-image.jpg",
+      "bytes": 96285,
+      "sha256": "d8ca91636838100b6f56346583bfeb5a5b10f46a3d4a587f63e6c1bac7284df4"
+    },
+    {
+      "path": "public/assets/images/og-image.png",
+      "bytes": 439306,
+      "sha256": "4c8acaffc735e5b98e9eeaea849f14d02fb33b2e6a03be00addfa1d91291d420"
+    },
+    {
+      "path": "public/assets/images/og-image.webp",
+      "bytes": 38070,
+      "sha256": "aae0d87c00c46ffc61eb9a2464cb26a586608e49ca7689da1187a11d3fc28be8"
+    },
+    {
+      "path": "public/assets/images/vinicius-about.avif",
+      "bytes": 33345,
+      "sha256": "9c5c061740ed95991ee57ab83735b48992a8c6c10c400ac91a3298cb8c4ea834"
+    },
+    {
+      "path": "public/assets/images/vinicius-about.jpg",
+      "bytes": 113575,
+      "sha256": "36fc937be8b42ef85e58f9a3d23a1949dd1c9526d5499477f8f590320dbd4336"
+    },
+    {
+      "path": "public/assets/images/vinicius-about.webp",
+      "bytes": 39158,
+      "sha256": "ceb926c17889307408a06b78189275336952455915002760e4c530e81c5467c1"
+    },
+    {
+      "path": "public/assets/images/vinicius-avatar.avif",
+      "bytes": 14733,
+      "sha256": "ba0e6f8ba88e21214cf694760747e3ba79843731b685fde920504d59cc187450"
+    },
+    {
+      "path": "public/assets/images/vinicius-avatar.jpg",
+      "bytes": 46091,
+      "sha256": "33b6f23d586c5f28b96a7ad9f399d2c7ce2c086d542bdb7b5b9196d20bfb3573"
+    },
+    {
+      "path": "public/assets/images/vinicius-avatar.webp",
+      "bytes": 18264,
+      "sha256": "7b433916c868fdeb93a53fedbd895874ef5266d69a3692850e69b3c387d9b07a"
+    },
+    {
+      "path": "public/assets/images/vinicius-hero-desktop.avif",
+      "bytes": 22494,
+      "sha256": "849917eb1020bbc6ea96407df5128477e7bf7ca435af2d9880c435ee8cc53ecb"
+    },
+    {
+      "path": "public/assets/images/vinicius-hero-desktop.jpg",
+      "bytes": 98529,
+      "sha256": "aef4a25f1b08bca37613b2291fe08048ebd6091532c9454d23069769ecb78412"
+    },
+    {
+      "path": "public/assets/images/vinicius-hero-desktop.webp",
+      "bytes": 29314,
+      "sha256": "a54e25ddd749ff644e5c9ba98aadbaa0088032890013da2a801276abb70f92b1"
+    },
+    {
+      "path": "public/assets/images/vinicius-portrait-mobile.avif",
+      "bytes": 35676,
+      "sha256": "4e95620ec11e282c4e180ca1b9f39c90a34146e7a4a415cf6d3c01081a127bbf"
+    },
+    {
+      "path": "public/assets/images/vinicius-portrait-mobile.jpg",
+      "bytes": 120161,
+      "sha256": "92eca8c69de08ac97d45194f72b82e6689bf1554260a4ebd42fb878ae7d77594"
+    },
+    {
+      "path": "public/assets/images/vinicius-portrait-mobile.webp",
+      "bytes": 43336,
+      "sha256": "23fd58ff7abb1d87d843bc209086b4fb2128fe8a5571ea64e163fb2439fb4d53"
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+      "bytes": 40252,
+      "sha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d"
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+      "bytes": 21088,
+      "sha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+      "bytes": 26528,
+      "sha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+      "bytes": 25812,
+      "sha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+      "bytes": 17456,
+      "sha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+      "bytes": 17864,
+      "sha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e"
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-desktop.webp",
+      "bytes": 22130,
+      "sha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a"
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-mobile.webp",
+      "bytes": 14372,
+      "sha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122"
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-desktop.webp",
+      "bytes": 19306,
+      "sha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41"
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-mobile.webp",
+      "bytes": 11488,
+      "sha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81"
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-desktop.webp",
+      "bytes": 11874,
+      "sha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e"
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-mobile.webp",
+      "bytes": 7674,
+      "sha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e"
+    },
+    {
+      "path": "public/assets/posters/hub-desktop.webp",
+      "bytes": 11688,
+      "sha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5"
+    },
+    {
+      "path": "public/assets/posters/hub-mobile.webp",
+      "bytes": 6964,
+      "sha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266"
+    },
+    {
+      "path": "public/assets/posters/overview-desktop.webp",
+      "bytes": 55612,
+      "sha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe"
+    },
+    {
+      "path": "public/assets/posters/overview-mobile.webp",
+      "bytes": 44236,
+      "sha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1"
+    },
+    {
+      "path": "public/assets/scenes/detail-cnesdata.glb",
+      "bytes": 58936,
+      "sha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2"
+    },
+    {
+      "path": "public/assets/scenes/detail-infrastructure.glb",
+      "bytes": 22112,
+      "sha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894"
+    },
+    {
+      "path": "public/assets/scenes/district-cnesdata.glb",
+      "bytes": 54512,
+      "sha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6"
+    },
+    {
+      "path": "public/assets/scenes/district-infrastructure.glb",
+      "bytes": 9356,
+      "sha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b"
+    },
+    {
+      "path": "public/assets/scenes/district-limnopulse.glb",
+      "bytes": 108528,
+      "sha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78"
+    },
+    {
+      "path": "public/assets/scenes/hub.glb",
+      "bytes": 7000,
+      "sha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e"
+    },
+    {
+      "path": "public/assets/vinicius-santana-resume.pdf",
+      "bytes": 470921,
+      "sha256": "b2cca4eac1313462b8ff44eb0c42a3143e5bd1a3ac02a2d756b1b38bc16b769e"
+    },
+    {
+      "path": "public/favicon.svg",
+      "bytes": 570,
+      "sha256": "4706296e237b8275616218d0ee096c263d6bba85d2ac223c98e7af0d48fc2c78"
+    },
+    {
+      "path": "public/site.webmanifest",
+      "bytes": 388,
+      "sha256": "795feea3dbbb5bb2cde8dc4be7d7446f81b99362e4c632608acd81a10fdabcdb"
+    },
+    {
+      "path": "scripts/assets/atlas-landmarks.mjs",
+      "bytes": 4756,
+      "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+    },
+    {
+      "path": "scripts/assets/generate.mjs",
+      "bytes": 4592,
+      "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+    },
+    {
+      "path": "scripts/assets/harness.html",
+      "bytes": 8528,
+      "sha256": "502de687bf1a6cd4875a87986125cc0cf45b14b5a4602836211e9389861ed385"
+    },
+    {
+      "path": "scripts/assets/infrastructure-state.mjs",
+      "bytes": 1595,
+      "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+    },
+    {
+      "path": "scripts/assets/scenes.mjs",
+      "bytes": 10312,
+      "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+    },
+    {
+      "path": "scripts/gallery/README.md",
+      "bytes": 1636,
+      "sha256": "b448e10e91095149412938a61450da84c9d17af1d55e67f04148028028385a02"
+    },
+    {
+      "path": "scripts/gallery/server.mjs",
+      "bytes": 3908,
+      "sha256": "d9a9f47048582d3eb1ac3fc4db180190a4e1d085347882e8c445dd81b5f19399"
+    },
+    {
+      "path": "scripts/gallery/verify.mjs",
+      "bytes": 3476,
+      "sha256": "f91fceb4d5f2ddd88a95f1d7458ff631f08bde68bac5db81cbfecd45b6523053"
+    },
+    {
+      "path": "scripts/gallery/viewer.mjs",
+      "bytes": 3113,
+      "sha256": "c7347a80abeec2345eb562d286f2a57fedbb2360c70ac94841614b7e1cfa1093"
+    },
+    {
+      "path": "scripts/illustrations/README.md",
+      "bytes": 459,
+      "sha256": "af0ce914bb95cee3d567d40d6d6bd87211fb3b5f1cbc526dda844eab7d54443b"
+    },
+    {
+      "path": "scripts/illustrations/prompts.json",
+      "bytes": 4813,
+      "sha256": "259f1ea2b6ca514e45f2bb76c9f11e28486e9f313f698d19bb0ebd2aea39552a"
+    },
+    {
+      "path": "scripts/measure-home.mjs",
+      "bytes": 8884,
+      "sha256": "fdb793990b58c4de125d4abe83ea5f704b0b6c350e26946686d7701d0cdf5198"
+    },
+    {
+      "path": "src/components/ExternalLink.astro",
+      "bytes": 260,
+      "sha256": "f258e9be356137cd2f122d7eda759ec1662d23d7e01165f24a0efecce7852424"
+    },
+    {
+      "path": "src/components/Footer.astro",
+      "bytes": 612,
+      "sha256": "17dcdb5106c832c26e333a8c51a776a54786842dabb0c2d9d2ca4b8352cc52fa"
+    },
+    {
+      "path": "src/components/Header.astro",
+      "bytes": 3474,
+      "sha256": "0d64b65e12bb2396780fcf6490ca36e04c535e4750fcd9273b7c57473fdce935"
+    },
+    {
+      "path": "src/components/LegacyRedirect.astro",
+      "bytes": 956,
+      "sha256": "6bf4787f59d0a058a397ac13bf44477611588fa2217b94ee2f106b413cbc85a0"
+    },
+    {
+      "path": "src/components/PracticeCards.astro",
+      "bytes": 255,
+      "sha256": "fba9aac835ee2c3defbf88fa19c6516ad1e4260c453b84e9bc93935d33f2f65c"
+    },
+    {
+      "path": "src/components/ProjectDetail.astro",
+      "bytes": 10284,
+      "sha256": "48662c5408eafd1346fe98da4c2f20dc1ac5f96b26e60d99c3291307d6b9d2eb"
+    },
+    {
+      "path": "src/components/ResponsivePoster.astro",
+      "bytes": 618,
+      "sha256": "a6ab7bc277d45456b6669ed06aaf8ad933a52aa47688a9258aa4da49f4a440b3"
+    },
+    {
+      "path": "src/components/StackGrid.astro",
+      "bytes": 266,
+      "sha256": "428852f084ec5c27f77ef8f3ae5b56c1f039aa92d45c16f3278a6b4fd6a1d3b4"
+    },
+    {
+      "path": "src/config/siteMetadata.ts",
+      "bytes": 1580,
+      "sha256": "2946f5bbd7a3bd5c47655e11abda858a4685ecff3100cfc06147305492deb592"
+    },
+    {
+      "path": "src/content.config.ts",
+      "bytes": 1423,
+      "sha256": "71e3a39477db47f6be1848777c11aefb99c219d78f7aeb1890a56cfc34dfa90a"
+    },
+    {
+      "path": "src/content/case-studies.yaml",
+      "bytes": 14752,
+      "sha256": "4a92132f1fc270907ddf1b6843329e9a686c73dbb31e9dc08e2b7ccee48ab7c8"
+    },
+    {
+      "path": "src/content/publicEvidenceUrl.js",
+      "bytes": 216,
+      "sha256": "5d27eef51865b09417a0032598e0c34f7131c3e516ec01a41518d19aac4d9b33"
+    },
+    {
+      "path": "src/content/scenarios/cnesdata.ts",
+      "bytes": 1357,
+      "sha256": "78c36b12f4b96010943f876297a00ce1353b512b44f60fa4d9bb3fdec192f4b2"
+    },
+    {
+      "path": "src/content/scenes/atlas-authoring.json",
+      "bytes": 6903,
+      "sha256": "013de59f007be91c8e2b3e12aa0f2f5e4f0e1551e0449aa4cd401bee8f82d391"
+    },
+    {
+      "path": "src/content/scenes/generated.json",
+      "bytes": 26334,
+      "sha256": "199594c918148605e796f15218023647b6ec1dee2b0ffb7ef22210e0c3e2e6bf"
+    },
+    {
+      "path": "src/content/scenes/index.ts",
+      "bytes": 5422,
+      "sha256": "a52886aace91b633dbdb54b94cb1368258a1159af38f0902631c153bc637ea13"
+    },
+    {
+      "path": "src/content/scenes/types.ts",
+      "bytes": 1689,
+      "sha256": "ae6644a64d631e52789972801eb4d59e258aabca1e1b2cc185d81a8b0885fbe2"
+    },
+    {
+      "path": "src/data/content.js",
+      "bytes": 2771,
+      "sha256": "d31639bd1f15a993302f89a1f83652eebeb6bc8ff11e69fb06992c48effad6ca"
+    },
+    {
+      "path": "src/features/explorer/CnesDataSystemView.astro",
+      "bytes": 5663,
+      "sha256": "6b9cb8c99caab7fcb89047e96421e6bc3be4e4cdc041197b287f5af8e9437ef0"
+    },
+    {
+      "path": "src/features/explorer/Infrastructure.astro",
+      "bytes": 4306,
+      "sha256": "b672e5c108a51b9c74601ff7826247b574303f64992e31c071dcb4817feeaf87"
+    },
+    {
+      "path": "src/features/explorer/InfrastructureSystemView.astro",
+      "bytes": 4912,
+      "sha256": "d52d547d48abecc4c275aa1664fb1bdd6eeadac933dd194eded2d2be6b629d31"
+    },
+    {
+      "path": "src/features/explorer/LimnopulseSystemView.astro",
+      "bytes": 6966,
+      "sha256": "ae6f42589bc3ba0dd09ff6d72741b98fed2597456e9b68e8723b665157d56afa"
+    },
+    {
+      "path": "src/features/explorer/Walkthrough.astro",
+      "bytes": 2269,
+      "sha256": "d93d2f264abb3ee6cd89e70cdc36292ac712f6814c01b04ecd6a3a64d953dc33"
+    },
+    {
+      "path": "src/features/explorer/client.ts",
+      "bytes": 6470,
+      "sha256": "c14ae4dc7f5bd3d6462c67921f1c740b44f5e6bc749554c13e1d1599f3abc728"
+    },
+    {
+      "path": "src/features/explorer/controller.ts",
+      "bytes": 2647,
+      "sha256": "8dfd9df93f43e06bf8ecd031403ddadb6883e3a536aa336d22245fa1dc64899c"
+    },
+    {
+      "path": "src/features/explorer/districts.ts",
+      "bytes": 1191,
+      "sha256": "53ab2ae1da1f6a3e28199f4e05e73a2a7e5d8bcfcb8925866b5adfd026c324d9"
+    },
+    {
+      "path": "src/features/explorer/explorer.css",
+      "bytes": 2723,
+      "sha256": "197f58f21332d10575eff1aa222092f8ec4cb404066fc5058a6d12c622f6fa8c"
+    },
+    {
+      "path": "src/features/explorer/home-preview-client.ts",
+      "bytes": 4904,
+      "sha256": "10bd7b71f3b3cfe6aabfce84947d59745d54d918da001d6cd723d6d2e5131978"
+    },
+    {
+      "path": "src/features/explorer/infrastructure-client.ts",
+      "bytes": 4143,
+      "sha256": "8fd469d7ccee2a0ee1d911e67bff83724fe18e1c3334cbe4b03dfbadbc2810d9"
+    },
+    {
+      "path": "src/features/explorer/observatory-client.ts",
+      "bytes": 5744,
+      "sha256": "9a40f45e6f8c5252465aee8668ed152cc1b7b1d2e45dfc6a9a8918f53f008747"
+    },
+    {
+      "path": "src/features/explorer/observatory-controller.ts",
+      "bytes": 1075,
+      "sha256": "71a1594372bc50c4f109fd2f05ee8ad4e908919cf099f333333576a13f088423"
+    },
+    {
+      "path": "src/features/explorer/observatory-projection.ts",
+      "bytes": 1254,
+      "sha256": "2246e6191361777904eb5f5508cb2b9ed2ca21d11055e78570b94a49ef0f07d5"
+    },
+    {
+      "path": "src/features/explorer/observatory.css",
+      "bytes": 4234,
+      "sha256": "5495fe86452a6cdc44debd38c44bd16e4a2ea84f02320ed1548e6e12129468fa"
+    },
+    {
+      "path": "src/features/explorer/presentation.ts",
+      "bytes": 984,
+      "sha256": "10d46338fde0c1f9e1e70b0c0117a3725dc6b7e66a4e60222663cf4035d6eafc"
+    },
+    {
+      "path": "src/features/explorer/projects.ts",
+      "bytes": 2928,
+      "sha256": "295c7b040923c867fe3c8de2fb68da30fb3ccc56472143104b0bbd7ecd6cc053"
+    },
+    {
+      "path": "src/features/explorer/scene/atlas-world.mjs",
+      "bytes": 6279,
+      "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+    },
+    {
+      "path": "src/features/explorer/scene/composition.ts",
+      "bytes": 1710,
+      "sha256": "4c4e1d8576b3e8c7589b27a6b445929974283edb47db4ac9a5a3d58040a0d076"
+    },
+    {
+      "path": "src/features/explorer/scene/infrastructure-projection.ts",
+      "bytes": 3196,
+      "sha256": "a67aebabf808b02801f4026fdc75873d188b019882c23f4df9f05bb171044a5b"
+    },
+    {
+      "path": "src/features/explorer/scene/infrastructure-renderer.ts",
+      "bytes": 5705,
+      "sha256": "813581f1087d00cbe1bd090ecd519de4cf80414897e0c2b57405d8ab3176677c"
+    },
+    {
+      "path": "src/features/explorer/scene/preview.ts",
+      "bytes": 4006,
+      "sha256": "eb8775fbe0453ed13f42ed30690bdd9260226d6b80372f79c6c0f86f617ef340"
+    },
+    {
+      "path": "src/features/explorer/scene/renderer.tsx",
+      "bytes": 9451,
+      "sha256": "21c9e92f966069a887d20c5f31f545aee2f21e0180d1f7c54bd3d415cbecd9be"
+    },
+    {
+      "path": "src/features/explorer/scene/resources.ts",
+      "bytes": 2516,
+      "sha256": "eb92d4e35dd0627ea9657fbcbcc6bd3454a26b9ca1b2f46803ba8b706c5150c4"
+    },
+    {
+      "path": "src/features/explorer/simulation/cnesdata.ts",
+      "bytes": 3758,
+      "sha256": "e51c090da15f9473d986e9ce9e9a32f0295643330b4d8d494c06bfd80db6bafb"
+    },
+    {
+      "path": "src/features/explorer/simulation/infrastructure.ts",
+      "bytes": 1626,
+      "sha256": "ec49a3170ebe9d1810c8720b80be6f56d858ba42cc49615e4df6ad0fe22ea097"
+    },
+    {
+      "path": "src/features/explorer/walkthrough.css",
+      "bytes": 1392,
+      "sha256": "3e43ace921803738bf75d0d6655c3fdd7ef8715ffb20b0e95c389525df93d7b7"
+    },
+    {
+      "path": "src/features/navigation/legacy-routes.ts",
+      "bytes": 618,
+      "sha256": "0ee003bf3f11f8fa6a205bbef565e0c7765d22b2f7e81246578729c292d4af80"
+    },
+    {
+      "path": "src/layouts/BaseLayout.astro",
+      "bytes": 3037,
+      "sha256": "752d293ff141a732aeda000fbc8a3b2099e14cc43b161045b80e83a1e64de26e"
+    },
+    {
+      "path": "src/layouts/EditorialLayout.astro",
+      "bytes": 881,
+      "sha256": "d63a9b19f795fa1d77e18cca4d5bf675f2e0708e28e12390c9ba3baa9b9b7037"
+    },
+    {
+      "path": "src/pages/404.astro",
+      "bytes": 732,
+      "sha256": "e46070ab143beab16446c9e2dc9cd124cbd0011afb4e0c5188d2d8481b809fde"
+    },
+    {
+      "path": "src/pages/about.astro",
+      "bytes": 3586,
+      "sha256": "146d357c1d145d66c56eebefad3d0d3a994a2d53b69ec7ff606fca005b18c2af"
+    },
+    {
+      "path": "src/pages/explore/[project].astro",
+      "bytes": 2182,
+      "sha256": "35146565c58e70df3d48cc22e6cd958f321f5ad50cb390ad029c1257cb1dd634"
+    },
+    {
+      "path": "src/pages/explore/index.astro",
+      "bytes": 4225,
+      "sha256": "376283e8c5945bbe85314d0c3da33a46174014c2fc7493cce2448a183b8a7a2e"
+    },
+    {
+      "path": "src/pages/index.astro",
+      "bytes": 6591,
+      "sha256": "014b245bb073c58da1062d20fc0f92403812e5a7c9764d62c1386dbabc427970"
+    },
+    {
+      "path": "src/pages/privacy.astro",
+      "bytes": 907,
+      "sha256": "650275c5dcedb23dbe5415ccca51c07d004f3a6226360d9f94553ccd5eb586a1"
+    },
+    {
+      "path": "src/pages/resume.astro",
+      "bytes": 2035,
+      "sha256": "be9953b54377f57f949357f99c73bfc82a592fefbf8a178c8cf8557b4fe86c92"
+    },
+    {
+      "path": "src/pages/robots.txt.ts",
+      "bytes": 397,
+      "sha256": "081efb4f2d9795889b9658ce654a1bb4bb1aa59aea3af152455dc9bee51e3b75"
+    },
+    {
+      "path": "src/pages/work/[...path].astro",
+      "bytes": 464,
+      "sha256": "071c4dc9baf744566d3996a6980a25b03fa43ddefaa3d43a6d91f36beb2c4f31"
+    },
+    {
+      "path": "src/styles/global.css",
+      "bytes": 19431,
+      "sha256": "62a10ffef84ce8e114ecded3e7c35d999f9ffc4ab3fe9cdc4b33ae7a56adcc2a"
+    },
+    {
+      "path": "src/styles/observatory.css",
+      "bytes": 5844,
+      "sha256": "adc93c1d1c3c186b2873273bad511ba4a772e0816d6066b67baa2e32badca357"
+    },
+    {
+      "path": "tests/browser/compatibility.spec.ts",
+      "bytes": 4417,
+      "sha256": "9b0b9c13e56cc8934d7c065a37aebb45b0bc4f61f6696b1f1766be4bfa3f9cf7"
+    },
+    {
+      "path": "tests/browser/explorer.spec.ts",
+      "bytes": 9179,
+      "sha256": "3abc5ea398b7e681e7f283190a6f0ac72713604de9547576dddab7b13c2530d9"
+    },
+    {
+      "path": "tests/browser/home-preview.spec.ts",
+      "bytes": 21753,
+      "sha256": "aac4dd346e1df771d52f41323286b35f42465753ebd7dfba45a6e29b258fef27"
+    },
+    {
+      "path": "tests/browser/infrastructure-3d.spec.ts",
+      "bytes": 12022,
+      "sha256": "08c744060cd32b65f6d25436a703c5e136b30b29eb0fa12f8d2e34598c3e2df8"
+    },
+    {
+      "path": "tests/browser/infrastructure.spec.ts",
+      "bytes": 4578,
+      "sha256": "caf65c4fbd0eb9046533cca2e316a650b986ae325e58118263be952e6231b183"
+    },
+    {
+      "path": "tests/browser/limnopulse.spec.ts",
+      "bytes": 3968,
+      "sha256": "2579710170cde07a1e6ae322212e5e19a8b6e1f22646685f531b4cd47039483f"
+    },
+    {
+      "path": "tests/browser/observatory-3d.spec.ts",
+      "bytes": 24364,
+      "sha256": "7154eb8b13a00b8eb7dd65476ada3e355708b66cc614a8d14b4a44c31dbcca2c"
+    },
+    {
+      "path": "tests/browser/observatory.spec.ts",
+      "bytes": 5585,
+      "sha256": "d2e7de10047349922891bcc2ac0c3e73be8e07208ff370444a0e1332b7082664"
+    },
+    {
+      "path": "tests/browser/release-integration.spec.ts",
+      "bytes": 5673,
+      "sha256": "6902f59159c838cd40c57863c1cbecf6aea9c887c61c110d868dbdf688a58478"
+    },
+    {
+      "path": "tests/browser/visual-alignment.spec.ts",
+      "bytes": 5345,
+      "sha256": "9cc3acb9ea1dab77979906012037875d5e58f22c37276320882fb2c0bbe1d02e"
+    },
+    {
+      "path": "tests/case-study-schema.test.mjs",
+      "bytes": 493,
+      "sha256": "0f381c69eb6f153347860a2ebddda59bd0486b79a7f488fa28e4d23a473d36f4"
+    },
+    {
+      "path": "tests/cnesdata-simulation.test.mjs",
+      "bytes": 4046,
+      "sha256": "aa045f82631d77642d9d9f402e6ae950143dca1ea6b09b4d53843f168afeaa67"
+    },
+    {
+      "path": "tests/explorer-controller.test.mjs",
+      "bytes": 5900,
+      "sha256": "98caad0051a53c3279895b5dbab9a1fe4aaed6a025d8106a510c44a559f14372"
+    },
+    {
+      "path": "tests/infrastructure-projection.test.mjs",
+      "bytes": 5387,
+      "sha256": "b33343039ae095a5d9626a5d522137b8dea721af9750c7b0eaa2d5f31bcfecfe"
+    },
+    {
+      "path": "tests/infrastructure-simulation.test.mjs",
+      "bytes": 3327,
+      "sha256": "5b012e918014a45cbf27c2d1aaf24731106d12e1acf5d7381a98682a60ef7c7f"
+    },
+    {
+      "path": "tests/legacy-routes.test.mjs",
+      "bytes": 1510,
+      "sha256": "7d31db0adc52d1332fc4a3fc495916d95aaecf6ed1beb10ea8f22312568dbbd3"
+    },
+    {
+      "path": "tests/observatory-controller.test.mjs",
+      "bytes": 3120,
+      "sha256": "81b349d3f4d3f429c06459fce49ee458d4446a498086750447c799b953975d50"
+    },
+    {
+      "path": "tests/scene-assets.test.mjs",
+      "bytes": 15737,
+      "sha256": "27a97b70b0df26d4e2fc3c2d88cfd13fe873a4a5124dc61d25fcb853137cc031"
+    },
+    {
+      "path": "tests/static-build.smoke.mjs",
+      "bytes": 29648,
+      "sha256": "28e164fb7c2f8ffd411aa889d73de457194e27975059af5400c25f87f106e233"
+    }
+  ],
+  "built": [
+    {
+      "path": "404.html",
+      "bytes": 5900,
+      "sha256": "4fe6e83968b99d5087df59d41154d690aee9a29bd5ac0e51b82e6b18c909e63e"
+    },
+    {
+      "path": "CNAME",
+      "bytes": 20,
+      "sha256": "50ea872cd8828a877db512188d9ef5789bfef1ebe863d58e345eeb23f983fb7d"
+    },
+    {
+      "path": "_astro/BaseLayout.y_MDQ6sz.css",
+      "bytes": 14751,
+      "sha256": "a899cc1bde5d6dda2c26044c63f822983f074e121bbefd4b9cd0c524f3de6d80"
+    },
+    {
+      "path": "_astro/EditorialLayout.J1dYlSsd.css",
+      "bytes": 4916,
+      "sha256": "6fe6166c09844e8b879c34caf9809fc904e32f31175fb7c523972e8820b13993"
+    },
+    {
+      "path": "_astro/_project_.DOnxjV1b.css",
+      "bytes": 16501,
+      "sha256": "5240854dce17a22064d60216f62e8bd61a0b9641566814a4ee555d7b5dac155d"
+    },
+    {
+      "path": "_astro/_project_.astro_astro_type_script_index_0_lang.BslkCBJQ.js",
+      "bytes": 8937,
+      "sha256": "b275f2daabe2244494ab135c227cfdf118dade25724d32380ccb6106727568a0"
+    },
+    {
+      "path": "_astro/client.fx05C6nO.js",
+      "bytes": 180538,
+      "sha256": "2d703c72d4447abefd7b81c3a3e674824309365e4d8f7679b37afb10dfd37dac"
+    },
+    {
+      "path": "_astro/composition.B2BkDU3d.js",
+      "bytes": 7782,
+      "sha256": "f571e85ab4b77fb2d4843428d036d4c5cf1e70632d08c854f3f562741ebf3d50"
+    },
+    {
+      "path": "_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+      "bytes": 2587,
+      "sha256": "87c120ca6d4db114e85bc4e1ef76a466a6302fd9255ec6b9d9cf828c02d5788f"
+    },
+    {
+      "path": "_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+      "bytes": 3517,
+      "sha256": "b8ba3015622db311d5829dff00bc71c6a1c9d82508db5a3b79048b50d0f28c0a"
+    },
+    {
+      "path": "_astro/infrastructure-renderer.C8qOBTLV.js",
+      "bytes": 3882,
+      "sha256": "4c875ddfeb9197d722990d3f8968d887d59b2a8f049d2269e7ba5317d1c3ec81"
+    },
+    {
+      "path": "_astro/preload-helper.CxFQXtKk.js",
+      "bytes": 1342,
+      "sha256": "b39ea8a0a9ff7dd6b08f09d4cc161bbfc41f2039d1606fecbaed8f165af4070d"
+    },
+    {
+      "path": "_astro/preview.Dxn8ZpT5.js",
+      "bytes": 1691,
+      "sha256": "f33985df3785e66ceea9ff4601b07d76331d3a9979ff35c1feee632148f5456f"
+    },
+    {
+      "path": "_astro/projects.q_jrk2kO.js",
+      "bytes": 2177,
+      "sha256": "730e1bd2df3907f0f93dd3932ddec3795faedf5a58e15b88b3b0d7c4daa46bbe"
+    },
+    {
+      "path": "_astro/renderer.BGnm5_pg.js",
+      "bytes": 173195,
+      "sha256": "9e7e26d4d4098ce11226e813abef40193fe2ca9d135bf585b1a66d0a3956329d"
+    },
+    {
+      "path": "_astro/resources.Hp3WgvWT.js",
+      "bytes": 626541,
+      "sha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d"
+    },
+    {
+      "path": "_astro/scheduler.B4IZwwFr.js",
+      "bytes": 11561,
+      "sha256": "3129a47ec24a73ceb63c69a438293df714292044d12319e40d638ad70b1de1dc"
+    },
+    {
+      "path": "about/index.html",
+      "bytes": 10260,
+      "sha256": "e9ab6d8b9964492e12e61722888f34a35f190f99dadfca2a55c158c8ec693a29"
+    },
+    {
+      "path": "assets/images/og-image.jpg",
+      "bytes": 96285,
+      "sha256": "d8ca91636838100b6f56346583bfeb5a5b10f46a3d4a587f63e6c1bac7284df4"
+    },
+    {
+      "path": "assets/images/og-image.png",
+      "bytes": 439306,
+      "sha256": "4c8acaffc735e5b98e9eeaea849f14d02fb33b2e6a03be00addfa1d91291d420"
+    },
+    {
+      "path": "assets/images/og-image.webp",
+      "bytes": 38070,
+      "sha256": "aae0d87c00c46ffc61eb9a2464cb26a586608e49ca7689da1187a11d3fc28be8"
+    },
+    {
+      "path": "assets/images/vinicius-about.avif",
+      "bytes": 33345,
+      "sha256": "9c5c061740ed95991ee57ab83735b48992a8c6c10c400ac91a3298cb8c4ea834"
+    },
+    {
+      "path": "assets/images/vinicius-about.jpg",
+      "bytes": 113575,
+      "sha256": "36fc937be8b42ef85e58f9a3d23a1949dd1c9526d5499477f8f590320dbd4336"
+    },
+    {
+      "path": "assets/images/vinicius-about.webp",
+      "bytes": 39158,
+      "sha256": "ceb926c17889307408a06b78189275336952455915002760e4c530e81c5467c1"
+    },
+    {
+      "path": "assets/images/vinicius-avatar.avif",
+      "bytes": 14733,
+      "sha256": "ba0e6f8ba88e21214cf694760747e3ba79843731b685fde920504d59cc187450"
+    },
+    {
+      "path": "assets/images/vinicius-avatar.jpg",
+      "bytes": 46091,
+      "sha256": "33b6f23d586c5f28b96a7ad9f399d2c7ce2c086d542bdb7b5b9196d20bfb3573"
+    },
+    {
+      "path": "assets/images/vinicius-avatar.webp",
+      "bytes": 18264,
+      "sha256": "7b433916c868fdeb93a53fedbd895874ef5266d69a3692850e69b3c387d9b07a"
+    },
+    {
+      "path": "assets/images/vinicius-hero-desktop.avif",
+      "bytes": 22494,
+      "sha256": "849917eb1020bbc6ea96407df5128477e7bf7ca435af2d9880c435ee8cc53ecb"
+    },
+    {
+      "path": "assets/images/vinicius-hero-desktop.jpg",
+      "bytes": 98529,
+      "sha256": "aef4a25f1b08bca37613b2291fe08048ebd6091532c9454d23069769ecb78412"
+    },
+    {
+      "path": "assets/images/vinicius-hero-desktop.webp",
+      "bytes": 29314,
+      "sha256": "a54e25ddd749ff644e5c9ba98aadbaa0088032890013da2a801276abb70f92b1"
+    },
+    {
+      "path": "assets/images/vinicius-portrait-mobile.avif",
+      "bytes": 35676,
+      "sha256": "4e95620ec11e282c4e180ca1b9f39c90a34146e7a4a415cf6d3c01081a127bbf"
+    },
+    {
+      "path": "assets/images/vinicius-portrait-mobile.jpg",
+      "bytes": 120161,
+      "sha256": "92eca8c69de08ac97d45194f72b82e6689bf1554260a4ebd42fb878ae7d77594"
+    },
+    {
+      "path": "assets/images/vinicius-portrait-mobile.webp",
+      "bytes": 43336,
+      "sha256": "23fd58ff7abb1d87d843bc209086b4fb2128fe8a5571ea64e163fb2439fb4d53"
+    },
+    {
+      "path": "assets/posters/detail-cnesdata-desktop.webp",
+      "bytes": 40252,
+      "sha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d"
+    },
+    {
+      "path": "assets/posters/detail-cnesdata-mobile.webp",
+      "bytes": 21088,
+      "sha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22"
+    },
+    {
+      "path": "assets/posters/detail-infrastructure-desktop.webp",
+      "bytes": 26528,
+      "sha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf"
+    },
+    {
+      "path": "assets/posters/detail-infrastructure-failed-desktop.webp",
+      "bytes": 25812,
+      "sha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841"
+    },
+    {
+      "path": "assets/posters/detail-infrastructure-failed-mobile.webp",
+      "bytes": 17456,
+      "sha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec"
+    },
+    {
+      "path": "assets/posters/detail-infrastructure-mobile.webp",
+      "bytes": 17864,
+      "sha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e"
+    },
+    {
+      "path": "assets/posters/district-cnesdata-desktop.webp",
+      "bytes": 22130,
+      "sha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a"
+    },
+    {
+      "path": "assets/posters/district-cnesdata-mobile.webp",
+      "bytes": 14372,
+      "sha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122"
+    },
+    {
+      "path": "assets/posters/district-infrastructure-desktop.webp",
+      "bytes": 19306,
+      "sha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41"
+    },
+    {
+      "path": "assets/posters/district-infrastructure-mobile.webp",
+      "bytes": 11488,
+      "sha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81"
+    },
+    {
+      "path": "assets/posters/district-limnopulse-desktop.webp",
+      "bytes": 11874,
+      "sha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e"
+    },
+    {
+      "path": "assets/posters/district-limnopulse-mobile.webp",
+      "bytes": 7674,
+      "sha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e"
+    },
+    {
+      "path": "assets/posters/hub-desktop.webp",
+      "bytes": 11688,
+      "sha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5"
+    },
+    {
+      "path": "assets/posters/hub-mobile.webp",
+      "bytes": 6964,
+      "sha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266"
+    },
+    {
+      "path": "assets/posters/overview-desktop.webp",
+      "bytes": 55612,
+      "sha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe"
+    },
+    {
+      "path": "assets/posters/overview-mobile.webp",
+      "bytes": 44236,
+      "sha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1"
+    },
+    {
+      "path": "assets/scenes/detail-cnesdata.glb",
+      "bytes": 58936,
+      "sha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2"
+    },
+    {
+      "path": "assets/scenes/detail-infrastructure.glb",
+      "bytes": 22112,
+      "sha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894"
+    },
+    {
+      "path": "assets/scenes/district-cnesdata.glb",
+      "bytes": 54512,
+      "sha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6"
+    },
+    {
+      "path": "assets/scenes/district-infrastructure.glb",
+      "bytes": 9356,
+      "sha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b"
+    },
+    {
+      "path": "assets/scenes/district-limnopulse.glb",
+      "bytes": 108528,
+      "sha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78"
+    },
+    {
+      "path": "assets/scenes/hub.glb",
+      "bytes": 7000,
+      "sha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e"
+    },
+    {
+      "path": "assets/vinicius-santana-resume.pdf",
+      "bytes": 470921,
+      "sha256": "b2cca4eac1313462b8ff44eb0c42a3143e5bd1a3ac02a2d756b1b38bc16b769e"
+    },
+    {
+      "path": "explore/cnesdata/index.html",
+      "bytes": 37282,
+      "sha256": "bbbd8241c9f7e75c68aa960158b1be395814f24bf1d2c6f69976dbf8123bea8c"
+    },
+    {
+      "path": "explore/index.html",
+      "bytes": 15956,
+      "sha256": "abc2dbe4445ef372c0fae2fcd855b7a8326007da4918a37b4df328a7e67ab4f9"
+    },
+    {
+      "path": "explore/infrastructure/index.html",
+      "bytes": 30862,
+      "sha256": "328a8429d0ee0fa802a4a6ea095f152d0443b9e012c081f9f9a013002f14f396"
+    },
+    {
+      "path": "explore/limnopulse/index.html",
+      "bytes": 38057,
+      "sha256": "f073a4b1680e2292ae4998d3cb7f1dc66fb54b1cdd006317c531ed07fc703215"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 570,
+      "sha256": "4706296e237b8275616218d0ee096c263d6bba85d2ac223c98e7af0d48fc2c78"
+    },
+    {
+      "path": "index.html",
+      "bytes": 16051,
+      "sha256": "168a81abe42171228f59cb5be6ff812e9c8e9b2f73a158e9176c91e1fec6c478"
+    },
+    {
+      "path": "privacy/index.html",
+      "bytes": 6100,
+      "sha256": "e4417782f88723626e07ce4284b64dade380290623346345a08c847a7146489e"
+    },
+    {
+      "path": "resume/index.html",
+      "bytes": 7062,
+      "sha256": "a252a71b6a1c714855e97e12216f3a5b05c669e5d87633ffbe8360a5eda097c1"
+    },
+    {
+      "path": "robots.txt",
+      "bytes": 79,
+      "sha256": "181b19cc1bbeabbd4621eb2d140df6306aa7fd397e4141d2e4e10eebd28c0e6e"
+    },
+    {
+      "path": "site.webmanifest",
+      "bytes": 388,
+      "sha256": "795feea3dbbb5bb2cde8dc4be7d7446f81b99362e4c632608acd81a10fdabcdb"
+    },
+    {
+      "path": "sitemap-0.xml",
+      "bytes": 822,
+      "sha256": "3146d100d48494e0d41beb11b8737be1c78577b61fcc49ccee0bbbd168f43ca6"
+    },
+    {
+      "path": "sitemap-index.xml",
+      "bytes": 190,
+      "sha256": "747a39d366c91a0d46bfd94e0a70c7fba173846a67e6cf86a5d028c90667d9e0"
+    },
+    {
+      "path": "work/cnesdata/index.html",
+      "bytes": 3156,
+      "sha256": "6e4604900041a6e3ea1a741e9b02c6c8ffb79013ed4340ab2c5e6ce75117e48f"
+    },
+    {
+      "path": "work/index.html",
+      "bytes": 3135,
+      "sha256": "b72b38483eca2eb8383890a9485e6eb1bc50701efd9052d41d9565462588e927"
+    },
+    {
+      "path": "work/infrastructure/index.html",
+      "bytes": 3174,
+      "sha256": "b1b9d24fb5c7894ab93604ed5cfb2aa24db471934f0e61e6451937067b50e6c9"
+    },
+    {
+      "path": "work/limnopulse/index.html",
+      "bytes": 3162,
+      "sha256": "13764b4c73aba31c0356a8c86fbe0d1f7a7a41cdede307527bae322e399099b6"
+    }
+  ],
+  "changedSourceFiles": [
+    "public/assets/posters/district-cnesdata-desktop.webp",
+    "public/assets/posters/district-cnesdata-mobile.webp",
+    "public/assets/posters/district-infrastructure-desktop.webp",
+    "public/assets/posters/district-infrastructure-mobile.webp",
+    "public/assets/posters/district-limnopulse-desktop.webp",
+    "public/assets/posters/district-limnopulse-mobile.webp",
+    "public/assets/posters/hub-desktop.webp",
+    "public/assets/posters/hub-mobile.webp",
+    "public/assets/posters/overview-desktop.webp",
+    "public/assets/posters/overview-mobile.webp",
+    "public/assets/scenes/district-cnesdata.glb",
+    "public/assets/scenes/district-infrastructure.glb",
+    "public/assets/scenes/district-limnopulse.glb",
+    "public/assets/scenes/hub.glb",
+    "scripts/assets/atlas-landmarks.mjs",
+    "scripts/assets/generate.mjs",
+    "scripts/assets/harness.html",
+    "scripts/assets/scenes.mjs",
+    "src/content/scenes/atlas-authoring.json",
+    "src/content/scenes/generated.json",
+    "src/content/scenes/index.ts",
+    "src/content/scenes/types.ts",
+    "src/features/explorer/observatory.css",
+    "src/features/explorer/scene/atlas-world.mjs",
+    "src/features/explorer/scene/composition.ts",
+    "src/features/explorer/scene/preview.ts",
+    "src/features/explorer/scene/renderer.tsx",
+    "src/pages/explore/index.astro",
+    "tests/browser/observatory-3d.spec.ts",
+    "tests/scene-assets.test.mjs"
+  ],
+  "metadata": {
+    "posters": {
+      "desktop": {
+        "src": "/assets/posters/overview-desktop.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 55612
+      },
+      "mobile": {
+        "src": "/assets/posters/overview-mobile.webp",
+        "width": 720,
+        "height": 900,
+        "bytes": 44236
+      }
+    },
+    "cameras": {
+      "desktop": {
+        "position": [
+          24,
+          28,
+          28
+        ],
+        "target": [
+          0,
+          0.6,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "projection": "orthographic",
+        "frustum": {
+          "left": -13.8,
+          "right": 13.8,
+          "top": 8.5,
+          "bottom": -9.9,
+          "near": 0.1,
+          "far": 200
+        },
+        "zoom": 1
+      },
+      "mobile": {
+        "position": [
+          24,
+          28,
+          28
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "projection": "orthographic",
+        "frustum": {
+          "left": -7.68,
+          "right": 7.68,
+          "top": 9.6,
+          "bottom": -9.6,
+          "near": 0.1,
+          "far": 200
+        },
+        "zoom": 1
+      }
+    },
+    "layouts": {
+      "desktop": {
+        "districtPositions": {
+          "cnesdata": [
+            -6.2,
+            0,
+            -1
+          ],
+          "limnopulse": [
+            4.6,
+            0,
+            -3.7
+          ],
+          "infrastructure": [
+            1.3,
+            0,
+            6.8
+          ]
+        },
+        "rotations": {
+          "cnesdata": [
+            0,
+            -0.1,
+            0
+          ],
+          "limnopulse": [
+            0,
+            0.12,
+            0
+          ],
+          "infrastructure": [
+            0,
+            -0.08,
+            0
+          ]
+        },
+        "interaction": {
+          "horizontalDegrees": 10,
+          "verticalDegrees": 3,
+          "minZoom": 0.9,
+          "maxZoom": 1.1
+        },
+        "districtScale": 1,
+        "hubPosition": [
+          -0.2,
+          0,
+          1
+        ],
+        "terrainOutline": [
+          [
+            -10.9,
+            -3.5
+          ],
+          [
+            -8.5,
+            -6.2
+          ],
+          [
+            -4,
+            -6
+          ],
+          [
+            -1.2,
+            -5.2
+          ],
+          [
+            2.1,
+            -7.4
+          ],
+          [
+            6.6,
+            -7.1
+          ],
+          [
+            9,
+            -4.3
+          ],
+          [
+            8.6,
+            -0.7
+          ],
+          [
+            6.8,
+            2.3
+          ],
+          [
+            6.5,
+            7.3
+          ],
+          [
+            3.5,
+            10.1
+          ],
+          [
+            -0.4,
+            10.5
+          ],
+          [
+            -3.6,
+            8.4
+          ],
+          [
+            -4.9,
+            4.5
+          ],
+          [
+            -8.7,
+            2.9
+          ],
+          [
+            -11.1,
+            -0.2
+          ]
+        ],
+        "labelPositions": {
+          "cnesdata": [
+            -6.300832417003905,
+            0.06,
+            3.009966686106152
+          ],
+          "limnopulse": [
+            1.5229284716749882,
+            0.06,
+            -9.170980790459017
+          ],
+          "infrastructure": [
+            2.455778306916149,
+            0.06,
+            9.9022856904647
+          ]
+        }
+      },
+      "mobile": {
+        "districtPositions": {
+          "cnesdata": [
+            -6.3,
+            0,
+            -5.1
+          ],
+          "limnopulse": [
+            1.9,
+            0,
+            -1
+          ],
+          "infrastructure": [
+            3.8,
+            0,
+            6.7
+          ]
+        },
+        "rotations": {
+          "cnesdata": [
+            0,
+            -0.1,
+            0
+          ],
+          "limnopulse": [
+            0,
+            0.12,
+            0
+          ],
+          "infrastructure": [
+            0,
+            -0.08,
+            0
+          ]
+        },
+        "interaction": {
+          "horizontalDegrees": 5,
+          "verticalDegrees": 2.5,
+          "minZoom": 0.9,
+          "maxZoom": 1.05
+        },
+        "districtScale": 0.82,
+        "hubPosition": [
+          -3,
+          0,
+          -0.9
+        ],
+        "terrainOutline": [
+          [
+            -10.1,
+            -5.7
+          ],
+          [
+            -8.6,
+            -8.6
+          ],
+          [
+            -5.5,
+            -8.8
+          ],
+          [
+            -2.8,
+            -7
+          ],
+          [
+            -1.4,
+            -4.5
+          ],
+          [
+            2.5,
+            -4.2
+          ],
+          [
+            5.2,
+            -2.3
+          ],
+          [
+            5.4,
+            0.8
+          ],
+          [
+            4.8,
+            3.2
+          ],
+          [
+            7.3,
+            6
+          ],
+          [
+            6.8,
+            9.1
+          ],
+          [
+            3.7,
+            10.5
+          ],
+          [
+            0.4,
+            8.1
+          ],
+          [
+            -0.2,
+            5
+          ],
+          [
+            -2,
+            2.7
+          ],
+          [
+            -3.8,
+            0.8
+          ],
+          [
+            -7,
+            -0.2
+          ],
+          [
+            -9.1,
+            -2.8
+          ]
+        ],
+        "labelPositions": {
+          "cnesdata": [
+            -6.382682581943202,
+            0.049199999999999994,
+            -1.811827317392955
+          ],
+          "limnopulse": [
+            -0.6231986532265092,
+            0.049199999999999994,
+            -5.486204248176394
+          ],
+          "infrastructure": [
+            4.747738211671242,
+            0.049199999999999994,
+            9.243874266181054
+          ]
+        }
+      }
+    },
+    "districtPositions": {
+      "cnesdata": [
+        -6.2,
+        0,
+        -1
+      ],
+      "limnopulse": [
+        4.6,
+        0,
+        -3.7
+      ],
+      "infrastructure": [
+        1.3,
+        0,
+        6.8
+      ]
+    },
+    "districtScale": 1,
+    "camera": {
+      "position": [
+        24,
+        28,
+        28
+      ],
+      "target": [
+        0,
+        0.6,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "projection": "orthographic",
+      "frustum": {
+        "left": -13.8,
+        "right": 13.8,
+        "top": 8.5,
+        "bottom": -9.9,
+        "near": 0.1,
+        "far": 200
+      },
+      "zoom": 1
+    }
+  }
+}

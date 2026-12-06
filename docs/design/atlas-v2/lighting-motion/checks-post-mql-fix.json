@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-09-12T18:58:15.933986+00:00",
+  "source": "lighting-motion-native-preference",
+  "scope": "Only motion-playback.ts changed in production after the complete106-test run. Fifteen covering browser tests reverified motion, preference, disposal and suspension; the two added native preference regressions run with tracing off to avoid masking event ordering. Build and all configured typechecks passed. Unchanged geometry/assets retain the prior full-suite framing results.",
+  "productionFile": "src/features/explorer/scene/motion-playback.ts",
+  "productionSha256": "ac7d41d44973f61e849385b9ed1a13796f81d8f770e39f0d716318b90225fae0",
+  "browserPassed": 15,
+  "browserFailed": 0,
+  "buildPages": 13,
+  "typecheckPassed": true,
+  "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npx playwright test tests/browser/ambient-motion-preference.spec.ts tests/browser/ambient-motion.spec.ts tests/browser/home-preview.spec.ts tests/browser/observatory-3d.spec.ts -g 'normal-first pause resume|ambient motion|reduced motion stays authored|focused motion utility|pagehide removes motion|loads exactly the four|readiness waits for all|does not draw while hidden|suspends hidden and offscreen|bounds-suspends redraws' --max-failures=1 --reporter=line",
+  "evidence": [
+    "motion-fix.log",
+    "motion-fix-red.json",
+    "motion-fix-green.json",
+    "motion-fix-review.md"
+  ],
+  "passed": true
+}

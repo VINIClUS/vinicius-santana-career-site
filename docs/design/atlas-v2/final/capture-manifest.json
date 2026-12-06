@@ -1,0 +1,317 @@
+{
+  "captureHelperSha256": "d13db5107c8eb5c08bc7cd1e3b55869b9d2b85698d5db8b49cb9935f55f43a0b",
+  "images": [
+    {
+      "path": "atlas-3d-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 313501,
+      "sha256": "428ab77a3cc36cebc83266fc6b904033a9e9210b14fda1f70b679ecc2d737b00"
+    },
+    {
+      "path": "atlas-3d-page-1440x900.png",
+      "role": "page",
+      "bytes": 484548,
+      "sha256": "cb19c987ebc4655815c0809877a7dc58f21e9768479633f8850296fc1ba9a888"
+    },
+    {
+      "path": "atlas-3d-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 132897,
+      "sha256": "3eee5522c1dfbafc4aec22dd5e21f44877d589f079083e139ca5a26924a6015e"
+    },
+    {
+      "path": "atlas-3d-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 205875,
+      "sha256": "8e6a4763bb32d678a46239eb44eaaa307af80a1044f049bc4f6e327d4d4b779b"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 319654,
+      "sha256": "0ed70bf7b1f5a3570d05cb433b258e9937c5cf1329d3151112c0b54a46744dbf"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-page-1440x900.png",
+      "role": "page",
+      "bytes": 491921,
+      "sha256": "40b6585ac514addb274437cbaa848a5a3db28ef2d8e6ecccd02bb0f22b472a05"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 139472,
+      "sha256": "0a53e0a343464a20409d7dc6a34f9ffbe56d834f9697952a91b1225c89ac6162"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 211837,
+      "sha256": "d91fac20792fdcaebaf570552d4cbcdbc64548efd8bbaf0feff2891b0e29706f"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 533338,
+      "sha256": "f0e86ef9b17c318f106c3310c7272855904df1aea5f16ea7190aa47293f38ac7"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-page-1440x900.png",
+      "role": "page",
+      "bytes": 813538,
+      "sha256": "3bf2ca66368e08c83e3becb99593f64379bd83a4384003cb7ab9453ee9b6d819"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 488933,
+      "sha256": "eeef4cf663a2226042e57a3d1face4e54c687d75107e1e2987db0733d3c9800e"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 560588,
+      "sha256": "9f4bc920cd311bef92d1c1f350b3d070c0ed1f3eb747d88894e0c5f124e72931"
+    },
+    {
+      "path": "home-3d-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 354633,
+      "sha256": "013376a0975d951a6d2cbfc01f4c5f274c13757f824bdaf5e1cf95784e236578"
+    },
+    {
+      "path": "home-3d-page-1440x900.png",
+      "role": "page",
+      "bytes": 873759,
+      "sha256": "c398342a2866643c3c3926e4784e8e6a3b6ab9306ba919d0c4e37c691435d440"
+    },
+    {
+      "path": "home-3d-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 70525,
+      "sha256": "b67523b02715d17f861b38aa4a1c0c9c536d324f53916873e3e6355f9e1d5157"
+    },
+    {
+      "path": "home-3d-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 354633,
+      "sha256": "013376a0975d951a6d2cbfc01f4c5f274c13757f824bdaf5e1cf95784e236578"
+    },
+    {
+      "path": "home-poster-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 483703,
+      "sha256": "f0c9da6ab0f5ce4a248a2a6239e630fe59911c49dc84f31336f0201b8ead0ef1"
+    },
+    {
+      "path": "home-poster-page-1440x900.png",
+      "role": "page",
+      "bytes": 1005525,
+      "sha256": "cf99b75345c65d85b6437124c6f6a78e5709ef54cc3c451ba745c371ae758a69"
+    },
+    {
+      "path": "home-poster-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 195614,
+      "sha256": "fa3033281d28bcc249637ca1f75eea0763fd6aa341fd667782ad082deffd1a4a"
+    },
+    {
+      "path": "home-poster-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 483703,
+      "sha256": "f0c9da6ab0f5ce4a248a2a6239e630fe59911c49dc84f31336f0201b8ead0ef1"
+    },
+    {
+      "path": "atlas-2d-viewport-1440x900.png",
+      "role": "viewport",
+      "bytes": 526182,
+      "sha256": "7c8214cde198a76c2e76d60bc1311e2d4a18fe82978e26e3c043173a8adc1278"
+    },
+    {
+      "path": "atlas-2d-page-1440x900.png",
+      "role": "page",
+      "bytes": 805249,
+      "sha256": "de74e04f30efb102b0dece1390345a5b069bd4f545d3fe6d852fb83f2b2264e1"
+    },
+    {
+      "path": "atlas-2d-panel-1440x900.png",
+      "role": "panel",
+      "bytes": 481630,
+      "sha256": "2bf5f3f7c107835dac07b8feeb4a2167231beca0c6959a167c5d3995920ca4f5"
+    },
+    {
+      "path": "atlas-2d-panel-viewport-1440x900.png",
+      "role": "panelViewport",
+      "bytes": 553015,
+      "sha256": "ab52b82c119c5b2014bc988be36bb73607a5cd87d207bda55f8a4ca307752d04"
+    },
+    {
+      "path": "atlas-3d-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 158107,
+      "sha256": "a33386afb472ac6c3123d690470437cf7e11aa80c6fa24ef3a3b7449ff72c8de"
+    },
+    {
+      "path": "atlas-3d-page-390x844.png",
+      "role": "page",
+      "bytes": 307022,
+      "sha256": "f0c0b6695dbfd80a4541ec441d3ad36ddfd6bc5b614f363ac3a067b503ffeb19"
+    },
+    {
+      "path": "atlas-3d-panel-390x844.png",
+      "role": "panel",
+      "bytes": 63470,
+      "sha256": "210a324b56d827b5bfc6b1ad49770c72c03504561a412c304fa2e79b4ac8c1aa"
+    },
+    {
+      "path": "atlas-3d-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 158088,
+      "sha256": "f5ffd1a111684ede92edb8b15b8b10ae6dbbb0cd66cdabfecef7c185722c21bf"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 160807,
+      "sha256": "89268650970165ed21fdf6d0a1fe552ae8006c4020f8b2517a32780a5a1cdb37"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-page-390x844.png",
+      "role": "page",
+      "bytes": 311003,
+      "sha256": "7b84a654d28cb547138d9c89d9470bf9c454800676eb8fd0b8696b741fe3b701"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-panel-390x844.png",
+      "role": "panel",
+      "bytes": 66086,
+      "sha256": "12a96ef4e95468007ee3f02568c1b375ceead4e82333ea4cfbd45f6f71b03803"
+    },
+    {
+      "path": "atlas-3d-selected-cnesdata-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 161020,
+      "sha256": "df6f78efc8aaf1d02b5e69eddc0925f730911f3294e8734b6685621997f2de34"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 218150,
+      "sha256": "2368f0597f05a175d60efb1f44448675c6ad2de65df506ce1997a339f00a15e5"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-page-390x844.png",
+      "role": "page",
+      "bytes": 361180,
+      "sha256": "54f33bf7e3ea8d0825d1071b6b96ae11fb749fcba8302a2c2cbb17f7e67e7fe1"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-panel-390x844.png",
+      "role": "panel",
+      "bytes": 127869,
+      "sha256": "55f31f2d0dc0c611438264b8ed59e338b5d1827f3adaecc42040fdf580ef1fb1"
+    },
+    {
+      "path": "atlas-2d-selected-cnesdata-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 222342,
+      "sha256": "71ed691e243055cf3e9029ae4e6c7d5c121497ceae871dd60fb18227540d70a8"
+    },
+    {
+      "path": "home-3d-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 166910,
+      "sha256": "6b8954ea367460db1f6460354bc0ecf4df76fe6224d7d2ac6a55815e23d301d4"
+    },
+    {
+      "path": "home-3d-page-390x844.png",
+      "role": "page",
+      "bytes": 667073,
+      "sha256": "5d5701995aa1a77f6c1ed1786e565a9d8449038ddeeff44accbbabbb54937dc7"
+    },
+    {
+      "path": "home-3d-panel-390x844.png",
+      "role": "panel",
+      "bytes": 87479,
+      "sha256": "098fb17ffc0b8191a6ecf3911ba47df7ec8413a7d2224197fab38eaa53363519"
+    },
+    {
+      "path": "home-3d-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 158342,
+      "sha256": "51ba5cc06cbaeff9b8486418b38689fef580108faf5f8e737ae4194fd2197e6c"
+    },
+    {
+      "path": "home-poster-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 188280,
+      "sha256": "d884a4459ad00c5741cf6a12b244113c3f76ef2d4a6fc4ad9881cdf883065ff9"
+    },
+    {
+      "path": "home-poster-page-390x844.png",
+      "role": "page",
+      "bytes": 732403,
+      "sha256": "6705209f3204a90d5a76d9547bbf4a2f1f529d08dd42969926a62942d8029526"
+    },
+    {
+      "path": "home-poster-panel-390x844.png",
+      "role": "panel",
+      "bytes": 152200,
+      "sha256": "bb5292ab8d85b8ff38857fe9000729a90dd1d097d11636f31d62f783011bdbb7"
+    },
+    {
+      "path": "home-poster-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 222485,
+      "sha256": "27305f55d8a45dd8669972cbc18bce3f60bce1ec3f2f049bc373b4caa9ea4939"
+    },
+    {
+      "path": "atlas-2d-viewport-390x844.png",
+      "role": "viewport",
+      "bytes": 216180,
+      "sha256": "5dd8263b18e9844404b6d71fe7cd0a44fe260f6d4ef6b2a3ef8ecbb77eee5c3a"
+    },
+    {
+      "path": "atlas-2d-page-390x844.png",
+      "role": "page",
+      "bytes": 358231,
+      "sha256": "44e73a5478ca0a4ec5c9fb0427231fe7960122888a473047e9c1903210fd7611"
+    },
+    {
+      "path": "atlas-2d-panel-390x844.png",
+      "role": "panel",
+      "bytes": 125729,
+      "sha256": "52342437e57594d4e13db1fb581000f55f531fa8703c35974d6845a2255bd3b7"
+    },
+    {
+      "path": "atlas-2d-panel-viewport-390x844.png",
+      "role": "panelViewport",
+      "bytes": 220323,
+      "sha256": "37f6c94a093ac2babcccae4e3adb7fe012b64922684e9f2b289e19ecb322462c"
+    },
+    {
+      "path": "fragment-poster-1440.png",
+      "role": "initial-selected-fragment",
+      "bytes": 488964,
+      "sha256": "b6cff43a16e1dfbd7433f7bb5d1cec2af0fcf7c41137426478080deb38fc2312"
+    },
+    {
+      "path": "fragment-first-3d-1440.png",
+      "role": "initial-selected-fragment",
+      "bytes": 139498,
+      "sha256": "281c713cfef68bd36051dbdea2eae1fba6d12c680d0de70a10be5eee5cde9fbc"
+    },
+    {
+      "path": "fragment-poster-390.png",
+      "role": "initial-selected-fragment",
+      "bytes": 127944,
+      "sha256": "f87257cb0b53f1889b5dd0b0c4c151dfa9a2ea330338087d8c869991dc27c053"
+    },
+    {
+      "path": "fragment-first-3d-390.png",
+      "role": "initial-selected-fragment",
+      "bytes": 66163,
+      "sha256": "369aebf6d0bd2feaced76c122974599c77922ac5fc87865993d55b0ec7551a2d"
+    }
+  ]
+}

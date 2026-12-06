@@ -1,0 +1,212 @@
+{
+  "baseCommit": "773022dee346f9e614b4b227aaf1b38fa721ec1c",
+  "checkedAt": "2026-09-12T16:31:19.246447+00:00",
+  "files": [
+    {
+      "path": ".github/workflows/deploy-site.yml",
+      "sha256": "6cc4d70ff9592994a12d1b1f23fca84bd038d3827418e803fce63703f84f1bf5",
+      "identicalToBase": true,
+      "currentSha256": "6cc4d70ff9592994a12d1b1f23fca84bd038d3827418e803fce63703f84f1bf5"
+    },
+    {
+      "path": "astro.config.mjs",
+      "sha256": "0dd1ba3ae55f8125e4c6f32e753df5e7ade00c81208a2ddef6476c764fa0a0bb",
+      "identicalToBase": true,
+      "currentSha256": "0dd1ba3ae55f8125e4c6f32e753df5e7ade00c81208a2ddef6476c764fa0a0bb"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "d6d150a52a5873082b526d309173df5d5d9603a5a3d00510572b823e4f1dc93b",
+      "identicalToBase": true,
+      "currentSha256": "d6d150a52a5873082b526d309173df5d5d9603a5a3d00510572b823e4f1dc93b"
+    },
+    {
+      "path": "package.json",
+      "sha256": "b912654e1bd610eb799b15625fcc478cff6101e7c3214950bba6597a69425c64",
+      "identicalToBase": true,
+      "currentSha256": "b912654e1bd610eb799b15625fcc478cff6101e7c3214950bba6597a69425c64"
+    },
+    {
+      "path": "public/CNAME",
+      "sha256": "50ea872cd8828a877db512188d9ef5789bfef1ebe863d58e345eeb23f983fb7d",
+      "identicalToBase": true,
+      "currentSha256": "50ea872cd8828a877db512188d9ef5789bfef1ebe863d58e345eeb23f983fb7d"
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+      "sha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+      "identicalToBase": true,
+      "currentSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d"
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+      "sha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+      "identicalToBase": true,
+      "currentSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+      "sha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+      "identicalToBase": true,
+      "currentSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+      "sha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+      "identicalToBase": true,
+      "currentSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+      "sha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+      "identicalToBase": true,
+      "currentSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec"
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+      "sha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+      "identicalToBase": true,
+      "currentSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e"
+    },
+    {
+      "path": "public/assets/scenes/detail-cnesdata.glb",
+      "sha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+      "identicalToBase": true,
+      "currentSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2"
+    },
+    {
+      "path": "public/assets/scenes/detail-infrastructure.glb",
+      "sha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+      "identicalToBase": true,
+      "currentSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894"
+    },
+    {
+      "path": "public/assets/vinicius-santana-resume.pdf",
+      "sha256": "b2cca4eac1313462b8ff44eb0c42a3143e5bd1a3ac02a2d756b1b38bc16b769e",
+      "identicalToBase": true,
+      "currentSha256": "b2cca4eac1313462b8ff44eb0c42a3143e5bd1a3ac02a2d756b1b38bc16b769e"
+    },
+    {
+      "path": "src/content/case-studies.yaml",
+      "sha256": "4a92132f1fc270907ddf1b6843329e9a686c73dbb31e9dc08e2b7ccee48ab7c8",
+      "identicalToBase": true,
+      "currentSha256": "4a92132f1fc270907ddf1b6843329e9a686c73dbb31e9dc08e2b7ccee48ab7c8"
+    },
+    {
+      "path": "src/content/publicEvidenceUrl.js",
+      "sha256": "5d27eef51865b09417a0032598e0c34f7131c3e516ec01a41518d19aac4d9b33",
+      "identicalToBase": true,
+      "currentSha256": "5d27eef51865b09417a0032598e0c34f7131c3e516ec01a41518d19aac4d9b33"
+    },
+    {
+      "path": "src/content/scenarios/cnesdata.ts",
+      "sha256": "78c36b12f4b96010943f876297a00ce1353b512b44f60fa4d9bb3fdec192f4b2",
+      "identicalToBase": true,
+      "currentSha256": "78c36b12f4b96010943f876297a00ce1353b512b44f60fa4d9bb3fdec192f4b2"
+    },
+    {
+      "path": "src/features/explorer/controller.ts",
+      "sha256": "8dfd9df93f43e06bf8ecd031403ddadb6883e3a536aa336d22245fa1dc64899c",
+      "identicalToBase": true,
+      "currentSha256": "8dfd9df93f43e06bf8ecd031403ddadb6883e3a536aa336d22245fa1dc64899c"
+    },
+    {
+      "path": "src/features/explorer/districts.ts",
+      "sha256": "53ab2ae1da1f6a3e28199f4e05e73a2a7e5d8bcfcb8925866b5adfd026c324d9",
+      "identicalToBase": true,
+      "currentSha256": "53ab2ae1da1f6a3e28199f4e05e73a2a7e5d8bcfcb8925866b5adfd026c324d9"
+    },
+    {
+      "path": "src/features/explorer/home-preview-client.ts",
+      "sha256": "10bd7b71f3b3cfe6aabfce84947d59745d54d918da001d6cd723d6d2e5131978",
+      "identicalToBase": true,
+      "currentSha256": "10bd7b71f3b3cfe6aabfce84947d59745d54d918da001d6cd723d6d2e5131978"
+    },
+    {
+      "path": "src/features/explorer/observatory-controller.ts",
+      "sha256": "71a1594372bc50c4f109fd2f05ee8ad4e908919cf099f333333576a13f088423",
+      "identicalToBase": true,
+      "currentSha256": "71a1594372bc50c4f109fd2f05ee8ad4e908919cf099f333333576a13f088423"
+    },
+    {
+      "path": "src/features/explorer/projects.ts",
+      "sha256": "295c7b040923c867fe3c8de2fb68da30fb3ccc56472143104b0bbd7ecd6cc053",
+      "identicalToBase": true,
+      "currentSha256": "295c7b040923c867fe3c8de2fb68da30fb3ccc56472143104b0bbd7ecd6cc053"
+    },
+    {
+      "path": "src/features/explorer/simulation/cnesdata.ts",
+      "sha256": "e51c090da15f9473d986e9ce9e9a32f0295643330b4d8d494c06bfd80db6bafb",
+      "identicalToBase": true,
+      "currentSha256": "e51c090da15f9473d986e9ce9e9a32f0295643330b4d8d494c06bfd80db6bafb"
+    },
+    {
+      "path": "src/features/explorer/simulation/infrastructure.ts",
+      "sha256": "ec49a3170ebe9d1810c8720b80be6f56d858ba42cc49615e4df6ad0fe22ea097",
+      "identicalToBase": true,
+      "currentSha256": "ec49a3170ebe9d1810c8720b80be6f56d858ba42cc49615e4df6ad0fe22ea097"
+    },
+    {
+      "path": "src/pages/index.astro",
+      "sha256": "014b245bb073c58da1062d20fc0f92403812e5a7c9764d62c1386dbabc427970",
+      "identicalToBase": true,
+      "currentSha256": "014b245bb073c58da1062d20fc0f92403812e5a7c9764d62c1386dbabc427970"
+    }
+  ],
+  "intentionalChanges": [
+    {
+      "path": "src/features/explorer/observatory-client.ts",
+      "sha256": "9a40f45e6f8c5252465aee8668ed152cc1b7b1d2e45dfc6a9a8918f53f008747",
+      "identicalToBase": false,
+      "currentSha256": "c60955410cbc3d4fc04a8968c4453ccd8c2237d3f714131d5a54c65773d129a7",
+      "reason": "Authorized native canvas/link activation parity, SVG fallback restoration and monotonic deadline checks."
+    }
+  ],
+  "detailFactoriesAndSharedHelpers": [
+    {
+      "function": "base",
+      "identicalSource": true,
+      "sha256": "53b9e57c37a4ca637e78dd6c2665787f47bc4c9802e0c6888e12dc2b69f3d66e"
+    },
+    {
+      "function": "building",
+      "identicalSource": true,
+      "sha256": "53ec3f5bd8ec345c4ed1523565531ec6d79518dbc1ae5dc98a560e3b04bd29b8"
+    },
+    {
+      "function": "rack",
+      "identicalSource": true,
+      "sha256": "a0d4f10f3e4c5a1d923d592974e3e42b6185629f6c2623845eb2b9a2208cbd86"
+    },
+    {
+      "function": "link",
+      "identicalSource": true,
+      "sha256": "b269fce593dd212b3f81ffb997e8ab182c46d7e35d52db6d817bde7f65b9eeb1"
+    },
+    {
+      "function": "cnesDetail",
+      "identicalSource": true,
+      "sha256": "680466b32299cfe19009d4b0ac5487eedc85ce6958e943ffafa28ee770d041c7"
+    },
+    {
+      "function": "infrastructureDetail",
+      "identicalSource": true,
+      "sha256": "98fb76f5024afdd51fac0cca8429bf13217c78e52f7383c3d73fbe9e607c6d55"
+    }
+  ],
+  "detailMetadata": [
+    {
+      "id": "detail-cnesdata",
+      "identicalToBase": true
+    },
+    {
+      "id": "detail-infrastructure",
+      "identicalToBase": true
+    },
+    {
+      "id": "detail-infrastructure-failed",
+      "identicalToBase": true
+    }
+  ],
+  "passed": true
+}

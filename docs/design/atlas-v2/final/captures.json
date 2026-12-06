@@ -1,0 +1,784 @@
+{
+  "startedAt": "2026-09-12T16:54:49.044Z",
+  "baseUrl": "http://127.0.0.1:4324/",
+  "sourceCommit": "773022d+atlas-v2-final",
+  "method": "Unmodified production build; pointer parked outside the map so selection captures exclude transient hover. Real 3D requires ready state and canvas. Explicit View 2D captures preserve the native selected fragment and article. Static Home poster uses JavaScript disabled. Viewport images preserve 1440x900 and 390x844; full-page and panel images provide the complete names and surrounding content.",
+  "captures": [
+    {
+      "name": "atlas-3d",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "atlas-3d-viewport-1440x900.png",
+        "page": "atlas-3d-page-1440x900.png",
+        "panel": "atlas-3d-panel-1440x900.png",
+        "panelViewport": "atlas-3d-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 1200,
+        "height": 800.65625,
+        "labels": [
+          {
+            "text": "00",
+            "x": 554.2109375,
+            "y": 407.125,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 248.78125,
+            "y": 341.765625,
+            "width": 117.0625,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 843.1328125,
+            "y": 234.15625,
+            "width": 132.234375,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 326.5546875,
+            "y": 624.75,
+            "width": 149.296875,
+            "height": 48,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 314,
+        "hash": "",
+        "scene": "ready",
+        "preview": null,
+        "canvasCount": 1,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      }
+    },
+    {
+      "name": "atlas-3d-selected-cnesdata",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "atlas-3d-selected-cnesdata-viewport-1440x900.png",
+        "page": "atlas-3d-selected-cnesdata-page-1440x900.png",
+        "panel": "atlas-3d-selected-cnesdata-panel-1440x900.png",
+        "panelViewport": "atlas-3d-selected-cnesdata-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 1200,
+        "height": 800.65625,
+        "labels": [
+          {
+            "text": "00",
+            "x": 554.2109375,
+            "y": 407.125,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 248.78125,
+            "y": 341.765625,
+            "width": 117.0625,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 843.1328125,
+            "y": 234.15625,
+            "width": 132.234375,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 326.5546875,
+            "y": 624.75,
+            "width": 149.296875,
+            "height": 48,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 314,
+        "hash": "#district-cnesdata",
+        "scene": "ready",
+        "preview": null,
+        "canvasCount": 1,
+        "selected": [
+          "cnesdata"
+        ],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      }
+    },
+    {
+      "name": "atlas-2d-selected-cnesdata",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "atlas-2d-selected-cnesdata-viewport-1440x900.png",
+        "page": "atlas-2d-selected-cnesdata-page-1440x900.png",
+        "panel": "atlas-2d-selected-cnesdata-panel-1440x900.png",
+        "panelViewport": "atlas-2d-selected-cnesdata-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 1200,
+        "height": 800.65625,
+        "labels": [
+          {
+            "text": "00",
+            "x": 554.2109375,
+            "y": 407.125,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 248.78125,
+            "y": 341.765625,
+            "width": 117.0625,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 843.1328125,
+            "y": 234.15625,
+            "width": 132.234375,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 326.5546875,
+            "y": 624.75,
+            "width": 149.296875,
+            "height": 48,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 314,
+        "hash": "#district-cnesdata",
+        "scene": "fallback",
+        "preview": null,
+        "canvasCount": 0,
+        "selected": [
+          "cnesdata"
+        ],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      },
+      "transition": "Selected CnesData in 3D, then clicked View 2D; fragment and selected article remain."
+    },
+    {
+      "name": "home-3d",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "home-3d-viewport-1440x900.png",
+        "page": "home-3d-page-1440x900.png",
+        "panel": "home-3d-panel-1440x900.png",
+        "panelViewport": "home-3d-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 618.109375,
+        "height": 464.4375,
+        "labels": [
+          {
+            "text": "CnesData · LimnoPulse · InfrastructureThree systems. A conceptual map of the work, not a live network.",
+            "x": 0,
+            "y": 426.0625,
+            "width": 618.109375,
+            "height": 38.375,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 0,
+        "hash": "",
+        "scene": null,
+        "preview": "ready",
+        "canvasCount": 1,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      }
+    },
+    {
+      "name": "home-poster",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "home-poster-viewport-1440x900.png",
+        "page": "home-poster-page-1440x900.png",
+        "panel": "home-poster-panel-1440x900.png",
+        "panelViewport": "home-poster-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 618.109375,
+        "height": 464.4375,
+        "labels": [
+          {
+            "text": "CnesData · LimnoPulse · InfrastructureThree systems. A conceptual map of the work, not a live network.",
+            "x": 0,
+            "y": 426.0625,
+            "width": 618.109375,
+            "height": 38.375,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 0,
+        "hash": "",
+        "scene": null,
+        "preview": "poster",
+        "canvasCount": 0,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      },
+      "javaScriptEnabled": false
+    },
+    {
+      "name": "atlas-2d",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "files": {
+        "viewport": "atlas-2d-viewport-1440x900.png",
+        "page": "atlas-2d-page-1440x900.png",
+        "panel": "atlas-2d-panel-1440x900.png",
+        "panelViewport": "atlas-2d-panel-viewport-1440x900.png"
+      },
+      "geometry": {
+        "width": 1200,
+        "height": 800.65625,
+        "labels": [
+          {
+            "text": "00",
+            "x": 554.2109375,
+            "y": 407.125,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 248.78125,
+            "y": 341.765625,
+            "width": 117.0625,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 843.1328125,
+            "y": 234.15625,
+            "width": 132.234375,
+            "height": 48,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 326.5546875,
+            "y": 624.75,
+            "width": 149.296875,
+            "height": 48,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 314,
+        "hash": "",
+        "scene": "fallback",
+        "preview": null,
+        "canvasCount": 0,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+            "complete": true,
+            "naturalWidth": 1200,
+            "naturalHeight": 800
+          }
+        ]
+      },
+      "javaScriptEnabled": false
+    },
+    {
+      "name": "atlas-3d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "atlas-3d-viewport-390x844.png",
+        "page": "atlas-3d-page-390x844.png",
+        "panel": "atlas-3d-panel-390x844.png",
+        "panelViewport": "atlas-3d-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 452,
+        "labels": [
+          {
+            "text": "00",
+            "x": 130.3828125,
+            "y": 196.484375,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 44.5546875,
+            "y": 154.921875,
+            "width": 100.984375,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 196.3828125,
+            "y": 168.375,
+            "width": 114.390625,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 59.7421875,
+            "y": 374.53125,
+            "width": 129.484375,
+            "height": 44,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 56,
+        "hash": "",
+        "scene": "ready",
+        "preview": null,
+        "canvasCount": 1,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      }
+    },
+    {
+      "name": "atlas-3d-selected-cnesdata",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "atlas-3d-selected-cnesdata-viewport-390x844.png",
+        "page": "atlas-3d-selected-cnesdata-page-390x844.png",
+        "panel": "atlas-3d-selected-cnesdata-panel-390x844.png",
+        "panelViewport": "atlas-3d-selected-cnesdata-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 452,
+        "labels": [
+          {
+            "text": "00",
+            "x": 130.3828125,
+            "y": 196.484375,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 44.5546875,
+            "y": 154.921875,
+            "width": 100.984375,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 196.3828125,
+            "y": 168.375,
+            "width": 114.390625,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 59.7421875,
+            "y": 374.53125,
+            "width": 129.484375,
+            "height": 44,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 56,
+        "hash": "#district-cnesdata",
+        "scene": "ready",
+        "preview": null,
+        "canvasCount": 1,
+        "selected": [
+          "cnesdata"
+        ],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      }
+    },
+    {
+      "name": "atlas-2d-selected-cnesdata",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "atlas-2d-selected-cnesdata-viewport-390x844.png",
+        "page": "atlas-2d-selected-cnesdata-page-390x844.png",
+        "panel": "atlas-2d-selected-cnesdata-panel-390x844.png",
+        "panelViewport": "atlas-2d-selected-cnesdata-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 452,
+        "labels": [
+          {
+            "text": "00",
+            "x": 130.3828125,
+            "y": 196.484375,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 44.5546875,
+            "y": 154.921875,
+            "width": 100.984375,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 196.3828125,
+            "y": 168.375,
+            "width": 114.390625,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 59.7421875,
+            "y": 374.53125,
+            "width": 129.484375,
+            "height": 44,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 56,
+        "hash": "#district-cnesdata",
+        "scene": "fallback",
+        "preview": null,
+        "canvasCount": 0,
+        "selected": [
+          "cnesdata"
+        ],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      },
+      "transition": "Selected CnesData in 3D, then clicked View 2D; fragment and selected article remain."
+    },
+    {
+      "name": "home-3d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "home-3d-viewport-390x844.png",
+        "page": "home-3d-page-390x844.png",
+        "panel": "home-3d-panel-390x844.png",
+        "panelViewport": "home-3d-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 524.0625,
+        "labels": [
+          {
+            "text": "CnesData · LimnoPulse · InfrastructureThree systems. A conceptual map of the work, not a live network.",
+            "x": 0,
+            "y": 466.5,
+            "width": 362,
+            "height": 57.5625,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 371,
+        "hash": "",
+        "scene": null,
+        "preview": "ready",
+        "canvasCount": 1,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      }
+    },
+    {
+      "name": "home-poster",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "home-poster-viewport-390x844.png",
+        "page": "home-poster-page-390x844.png",
+        "panel": "home-poster-panel-390x844.png",
+        "panelViewport": "home-poster-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 524.0625,
+        "labels": [
+          {
+            "text": "CnesData · LimnoPulse · InfrastructureThree systems. A conceptual map of the work, not a live network.",
+            "x": 0,
+            "y": 466.5,
+            "width": 362,
+            "height": 57.5625,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 371,
+        "hash": "",
+        "scene": null,
+        "preview": "poster",
+        "canvasCount": 0,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      },
+      "javaScriptEnabled": false
+    },
+    {
+      "name": "atlas-2d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "files": {
+        "viewport": "atlas-2d-viewport-390x844.png",
+        "page": "atlas-2d-page-390x844.png",
+        "panel": "atlas-2d-panel-390x844.png",
+        "panelViewport": "atlas-2d-panel-viewport-390x844.png"
+      },
+      "geometry": {
+        "width": 362,
+        "height": 452,
+        "labels": [
+          {
+            "text": "00",
+            "x": 130.3828125,
+            "y": 196.484375,
+            "width": 21.890625,
+            "height": 26.640625,
+            "insidePanel": true
+          },
+          {
+            "text": "01CnesData",
+            "x": 44.5546875,
+            "y": 154.921875,
+            "width": 100.984375,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "02LimnoPulse",
+            "x": 196.3828125,
+            "y": 168.375,
+            "width": 114.390625,
+            "height": 44,
+            "insidePanel": true
+          },
+          {
+            "text": "03Infrastructure",
+            "x": 59.7421875,
+            "y": 374.53125,
+            "width": 129.484375,
+            "height": 44,
+            "insidePanel": true
+          }
+        ]
+      },
+      "state": {
+        "scrollY": 56,
+        "hash": "",
+        "scene": "fallback",
+        "preview": null,
+        "canvasCount": 0,
+        "selected": [],
+        "overflow": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "images": [
+          {
+            "src": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+            "complete": true,
+            "naturalWidth": 720,
+            "naturalHeight": 900
+          }
+        ]
+      },
+      "javaScriptEnabled": false
+    }
+  ],
+  "browser": {
+    "name": "Chromium",
+    "version": "153.0.8010.12"
+  },
+  "passed": true,
+  "finishedAt": "2026-09-12T16:54:59.684Z"
+}

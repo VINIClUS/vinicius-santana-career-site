@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-09-12T18:03:07.195Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.259863885,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.18092378,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 1.8796239379999988,
+      "log": "smoke.log"
+    },
+    {
+      "name": "browser-main",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 143,
+      "completedPassingTests": 94,
+      "testFailures": 0,
+      "interrupted": true,
+      "log": "browser.log",
+      "note": "Execution process received SIGTERM after94 passing results; no final Playwright summary. Remaining12 tests are run separately against the same unchanged build."
+    },
+    {
+      "name": "browser-remaining",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/observatory.spec.ts tests/browser/release-integration.spec.ts tests/browser/visual-alignment.spec.ts --workers=1 --retries=0 --reporter=list",
+      "exitCode": 1,
+      "seconds": 55.405519218002155,
+      "log": "browser-remaining.log"
+    }
+  ]
+}

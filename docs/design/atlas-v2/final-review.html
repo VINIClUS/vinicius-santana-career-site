@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Systems Atlas V2 — implementação final</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050a11;color:#eaf2f8;font:16px/1.6 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:40px 24px 80px}h1{font-size:clamp(28px,4vw,48px);line-height:1.1;margin:12px 0 24px}h2{font-size:24px;margin:36px 0 12px}p{max-width:850px;color:#b8c8d8}a{color:#b9e5ed}small{letter-spacing:.12em;color:#b8c8d8}.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px;border:1px solid #365165;background:#101e2b;position:sticky;top:0;z-index:2}select{min-height:44px;background:#050a11;color:#eaf2f8;border:1px solid #668399;padding:8px;font:inherit}figure{margin:0}img{display:block;max-width:100%;height:auto;border:1px solid #365165;border-radius:12px}figcaption{color:#b8c8d8;font-size:14px;margin:8px 0 20px}.mobile img{width:362px}.pair{display:flex;gap:32px;flex-wrap:wrap}.note{border-left:3px solid #f4e5a6;padding-left:16px}a:focus-visible,select:focus-visible{outline:3px solid #f4e5a6;outline-offset:4px}.links{display:flex;gap:24px;flex-wrap:wrap}
+</style>
+<main>
+<small>ITERAÇÃO REJEITADA · CAPTURAS REAIS · 12 SET 2026</small>
+<h1>Systems Atlas<br>Visual Language V2</h1>
+<p class="note">O acabamento destes assets foi rejeitado pelo usuário e está em revisão. Estas capturas conservam a iteração anterior. Hover/foco são transitórios; clique/toque no canvas chega ao mesmo resumo dos links HTML. Compare a entrega com o blockout aprovado e a base original.</p>
+<p>As imagens abaixo vêm do build local e dos quatro GLBs exportados e recarregados. A Home mantém seu conteúdo, caption e CTA. Clique em qualquer imagem para abrir a captura no tamanho original.</p>
+<div class="controls"><label>Versão <select id="version"><option value="final">Versão final</option><option value="candidate">Blockout aprovado</option><option value="baseline">Base 773022d</option></select></label><label>Apresentação <select id="state"><option value="atlas-3d">3D inicial</option><option value="atlas-2d">2D / sem JavaScript</option><option value="atlas-3d-selected-cnesdata">3D · CnesData selecionado</option><option value="atlas-2d-selected-cnesdata">View 2D · seleção preservada</option></select></label></div>
+<h2>Atlas · desktop 1440 × 900</h2>
+<figure><a data-atlas="panel-1440x900" href="final/atlas-3d-panel-1440x900.png"><img src="final/atlas-3d-panel-1440x900.png" alt="Atlas desktop em 3D: camadas CnesData, bacia LimnoPulse e três nós Infrastructure em um terreno comum"></a><figcaption>Painel completo, recortado de uma visita a 1440 × 900. <a data-atlas="panel-viewport-1440x900" href="final/atlas-3d-panel-viewport-1440x900.png">Viewport com o mapa à vista</a> · <a data-atlas="viewport-1440x900" href="final/atlas-3d-viewport-1440x900.png">Topo da página</a>.</figcaption></figure>
+<div class="pair"><section><h2>Atlas · mobile 390 × 844</h2><figure class="mobile"><a data-atlas="panel-390x844" href="final/atlas-3d-panel-390x844.png"><img src="final/atlas-3d-panel-390x844.png" alt="Atlas mobile com composição vertical e os três nomes em HTML"></a><figcaption><a data-atlas="panel-viewport-390x844" href="final/atlas-3d-panel-viewport-390x844.png">Viewport com os três nomes</a> · <a data-atlas="page-390x844" href="final/atlas-3d-page-390x844.png">Página completa</a>.</figcaption></figure></section>
+<section><h2>Home · mobile</h2><figure class="mobile"><a data-home="panel-390x844" href="final/home-3d-panel-390x844.png"><img src="final/home-3d-panel-390x844.png" alt="A mesma maquete decorativa na Home mobile com caption existente"></a><figcaption><a data-home="viewport-390x844" href="final/home-3d-viewport-390x844.png">Hero e CTA a 390 × 844</a>.</figcaption></figure></section></div>
+<h2>Home · desktop 1440 × 900</h2><figure><a data-home="viewport-1440x900" href="final/home-3d-viewport-1440x900.png"><img src="final/home-3d-viewport-1440x900.png" alt="Hero da Home com o novo Atlas à direita e o CTA Explore my work preservado"></a></figure>
+<p class="links"><a href="final-validation.md">Resultados e limites conhecidos</a><a href="final/metrics.json">Métricas brutas finais</a><a href="final-comparison.md">Comparativo final</a><a href="final/generation.json">Verificação da geração</a></p>
+<p>Documento local de revisão. Nenhum PR, merge ou deploy foi realizado.</p>
+</main>
+<script>
+const version=document.querySelector('#version'),state=document.querySelector('#state');
+function update(){for(const link of document.querySelectorAll('[data-atlas],[data-home]')){const home=link.hasAttribute('data-home');const mode=home?(state.value.includes('2d')?'home-poster':'home-3d'):state.value;const tail=home?link.dataset.home:link.dataset.atlas;const src=`${version.value}/${mode}-${tail}.png`;link.href=src;const img=link.querySelector('img');if(img)img.src=src;}}
+version.addEventListener('change',update);state.addEventListener('change',update);
+</script></html>

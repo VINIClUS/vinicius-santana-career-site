@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-09-12T19:25:06.019Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.153366053,
+      "log": "snapshot-unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.6018103960000007,
+      "log": "snapshot-build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 1,
+      "seconds": 0.20477232300000014,
+      "log": "snapshot-mixed-smoke.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T19:25:13.982Z",
+  "passed": false
+}

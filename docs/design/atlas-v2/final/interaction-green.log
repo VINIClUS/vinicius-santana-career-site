@@ -1,0 +1,59 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory-3d.spec.ts --workers=1 --retries=0 --grep canvas activation|regional hover|monotonic 15-second|Atlas suspends
+
+Running 6 tests using 1 worker
+
+(node:269898) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/observatory-3d.spec.ts:167:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests (1.7s)
+  ✓  2 tests/browser/observatory-3d.spec.ts:234:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection (710ms)
+  ✘  3 tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection (6.0s)
+(node:270092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/browser/observatory-3d.spec.ts:277:3 › rejects renderer completion after the monotonic 15-second deadline (435ms)
+  ✓  5 tests/browser/observatory-3d.spec.ts:277:3 › rejects model completion after the monotonic 15-second deadline (506ms)
+  ✓  6 tests/browser/observatory-3d.spec.ts:297:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing (1.5s)
+
+
+  1) tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  locator('[data-district-link="infrastructure"]')
+    Expected: "rgb(244, 229, 166)"
+    Received: "rgb(142, 217, 208)"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCSS" locator('[data-district-link="infrastructure"]') with timeout 5000ms
+      - waiting for locator('[data-district-link="infrastructure"]')
+        14 × locator resolved to <a data-hovered="false" href="#district-infrastructure" data-district-link="infrastructure" class="district-link district-link-infrastructure">…</a>
+           - unexpected value "rgb(142, 217, 208)"
+
+
+      257 |   await selected(page, 'infrastructure').focus();
+      258 |   await expect(focus).toHaveCSS('stroke', 'rgb(244, 229, 166)');
+    > 259 |   await expect(selected(page, 'infrastructure')).toHaveCSS('outline-color', 'rgb(244, 229, 166)');
+          |                                                  ^
+      260 |   await expect(selection).toHaveCSS('opacity', '1');
+      261 |   await expect(page).toHaveURL(/#district-cnesdata$/);
+      262 |   expect(await page.evaluate(() => history.length)).toBe(historyLength);
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:259:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-regional-ho-65dc2-side-a-persistent-selection/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/observatory-3d.spec.ts:244:1 › regional hover and keyboard focus remain transient beside a persistent selection 
+  5 passed (12.4s)

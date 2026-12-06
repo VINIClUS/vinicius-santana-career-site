@@ -1,0 +1,72 @@
+✔ ambient motion preserves authored pose, samples without drift and restores every transform (4.634914ms)
+✔ unknown and malformed motion metadata stays inert (0.494197ms)
+✔ both terrain layouts cover their concave boundary without folded surface triangles (254.182911ms)
+✔ tests/case-study-schema.test.mjs (314.522226ms)
+✔ raw-first-write starts empty and preserves A through completion (4.358853ms)
+✔ raw-first-write transcript is deterministic and matches each live transition (1.0381ms)
+✔ raw-identical-replay starts empty and preserves A through completion (0.685816ms)
+✔ raw-identical-replay transcript is deterministic and matches each live transition (0.652237ms)
+✔ raw-content-conflict starts empty and preserves A through completion (0.517743ms)
+✔ raw-content-conflict transcript is deterministic and matches each live transition (0.34841ms)
+✔ default selection, selection restart and scenario switching (0.407285ms)
+✔ unknown IDs are inert, empty and recoverable, including object prototype names (0.455735ms)
+✔ execution and transcripts preserve scenario definitions (1.080305ms)
+✔ data IDs and relations are internally valid (34.844624ms)
+✔ selection notifies once for changed state and unsubscribe works (4.008522ms)
+✔ component selection preserves simulation progress (0.328361ms)
+✔ each controller starts clean and reset restores its selected scenario (0.233782ms)
+✔ non-simulation projects ignore simulation commands (0.212965ms)
+✔ Infrastructure dispatch is isolated, notifies changes, and selection preserves progress (0.488464ms)
+✔ Limnopulse relationships preserve the storage and outbox boundaries (0.514968ms)
+✔ runtime projection repeats, resets, and fails again without moving healthy nodes or mutating snapshots (29.23456ms)
+✔ projection rejects a model missing its semantic groups (0.568907ms)
+✔ an asset completing its parse after disposal is released and never returned (3.018632ms)
+✔ failure is deterministic, immutable, and transfers only node-02 workload to node-01 (3.415811ms)
+✔ failure renderer moves the workload by semantic ID and preserves healthy materials (96.039354ms)
+✔ compatibility exposes exactly the four approved routes (7.090652ms)
+✔ /work/ resolves only to /explore/, retaining opaque query and fragment data (0.46549ms)
+✔ /work/cnesdata/ resolves only to /explore/cnesdata/, retaining opaque query and fragment data (0.195514ms)
+✔ /work/limnopulse/ resolves only to /explore/limnopulse/, retaining opaque query and fragment data (0.230661ms)
+✔ /work/infrastructure/ resolves only to /explore/infrastructure/, retaining opaque query and fragment data (0.231236ms)
+✔ unknown paths and inherited object keys never redirect (0.171126ms)
+✔ Atlas exposes exactly three project identities and canonical destinations (4.087694ms)
+✔ district selection starts empty and notifies only valid changes (0.549618ms)
+✔ orthographic projection respects camera orientation, frustum and zoom (0.811593ms)
+✔ scene contract covers the three routable projects and preserves system detail artwork (1.963314ms)
+✔ partial generation retains supported detail metadata and purges obsolete districts (6.237369ms)
+✔ partial generation sanitizer removes obsolete metadata and placements (0.403045ms)
+✔ scene authoring rejects unknown and retired district identities (0.480824ms)
+✔ the cartographic origin is low, decorative and has no project identity (2.508773ms)
+✔ label anchors include placement rotation, scale and translation (60.314204ms)
+✔ exported overview GLBs reproduce the generated HTML anchors in both layouts (82.393329ms)
+✔ asset generator rejects obsolete and unknown scene IDs before launching Chromium (1754.022392ms)
+✔ every responsive fallback exists with its declared dimensions and alternative text (5.010629ms)
+✔ district-cnesdata: self-contained GLB loads with finite geometry, bounds, and identifiers (8.772093ms)
+✔ district-limnopulse: self-contained GLB loads with finite geometry, bounds, and identifiers (8.432233ms)
+✔ district-infrastructure: self-contained GLB loads with finite geometry, bounds, and identifiers (9.016215ms)
+✔ hub: self-contained GLB loads with finite geometry, bounds, and identifiers (1.945671ms)
+✔ detail-cnesdata: self-contained GLB loads with finite geometry, bounds, and identifiers (16.619419ms)
+✔ detail-infrastructure: self-contained GLB loads with finite geometry, bounds, and identifiers (15.424472ms)
+﹣ built output publishes every referenced asset byte-for-byte when requested (0.221567ms) # SKIP
+file:///home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/system-view.test.mjs:3
+import { graphLabel, relationKey } from '../src/features/explorer/system-view.ts';
+                     ^^^^^^^^^^^
+SyntaxError: The requested module '../src/features/explorer/system-view.ts' does not provide an export named 'relationKey'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+Node.js v24.18.0
+✖ tests/system-view.test.mjs (147.000082ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 49
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2539.879355
+✖ failing tests:
+test at tests/system-view.test.mjs:1:1
+✖ tests/system-view.test.mjs (147.000082ms)
+  'test failed'

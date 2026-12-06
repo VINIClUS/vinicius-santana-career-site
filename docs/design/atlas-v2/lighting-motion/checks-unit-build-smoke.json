@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-09-12T19:25:06.019Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.153366053,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.6018103960000007,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 1,
+      "seconds": 0.20477232300000014,
+      "log": "integration/concurrent-in-progress/snapshot-mixed-smoke.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T19:25:13.982Z",
+  "passed": false,
+  "scope": "Unit and build passed in the frozen snapshot. The smoke failure came from a concurrent-test overlay; the correct matching smoke passed in checks-smoke.json. All failures remain recorded."
+}

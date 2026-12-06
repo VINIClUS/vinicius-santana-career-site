@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-09-12T19:15:31.558Z",
+  "checks": [
+    {
+      "name": "browser-pages",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/compatibility.spec.ts tests/browser/explorer.spec.ts tests/browser/home-preview.spec.ts tests/browser/infrastructure-3d.spec.ts tests/browser/infrastructure.spec.ts tests/browser/integrated-system-view.spec.ts tests/browser/limnopulse.spec.ts --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 113.09393815600001,
+      "log": "browser-pages.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T19:17:24.654Z",
+  "passed": true
+}

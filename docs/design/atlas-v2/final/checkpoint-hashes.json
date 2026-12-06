@@ -1,0 +1,560 @@
+{
+  "capturedAt": "2026-09-12T16:57:02.061Z",
+  "files": [
+    {
+      "path": "baseline/atlas-2d-page-1440x900.png",
+      "bytes": 528031,
+      "sha256": "c1d43375ae979d235a963c22aefa53cdb6b030b54e9651ca3e4fff0d43245054"
+    },
+    {
+      "path": "baseline/atlas-2d-page-390x844.png",
+      "bytes": 293751,
+      "sha256": "514573bcae22606933e1e74e7bded15c124eb2efaae3f142b3df4aa38d325958"
+    },
+    {
+      "path": "baseline/atlas-2d-panel-1440x900.png",
+      "bytes": 202401,
+      "sha256": "bd04b9485ed2412bef42e06279c18b12758434dd8ee848a35a8955e684659672"
+    },
+    {
+      "path": "baseline/atlas-2d-panel-390x844.png",
+      "bytes": 53467,
+      "sha256": "46bb13fec5d16e25545887eb2c3113663202aca71b5e511fedc812daffb9bca9"
+    },
+    {
+      "path": "baseline/atlas-2d-panel-viewport-1440x900.png",
+      "bytes": 272104,
+      "sha256": "452b43e7a98df53c3dab5c4f3fef05a89d197b8cdee1692cf7ccd5092f45d39e"
+    },
+    {
+      "path": "baseline/atlas-2d-panel-viewport-390x844.png",
+      "bytes": 153238,
+      "sha256": "791a7074284306c74513e5c5fbcb6e47748fab44d7311639446621ccea69070b"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-page-1440x900.png",
+      "bytes": 524955,
+      "sha256": "2180ed9098fffc37b77c9484df6e4f16acab221482fab526c5d53981f84758ec"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-page-390x844.png",
+      "bytes": 292435,
+      "sha256": "7a50e7cd66278501658e88e26b0c1d68d4f85f65be6bf4ec95028356ca58de4e"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-panel-1440x900.png",
+      "bytes": 197840,
+      "sha256": "64f10727a31b875b3574a9949810720f2feb4179cd275d98cbcccffb66f6a344"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-panel-390x844.png",
+      "bytes": 51590,
+      "sha256": "e2b7db6da7e94aa63f8f91abd5db3dd578acaded31c94fd4334ab43232874d82"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-panel-viewport-1440x900.png",
+      "bytes": 267375,
+      "sha256": "b7d8f321622c04027476f41750ccc6af60d93a9e4da17132a07a7617b83732cc"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-panel-viewport-390x844.png",
+      "bytes": 151070,
+      "sha256": "4fa189e2bf360f2b93b996eb1e0f71293caf722e1a18941380b77fb080b5544f"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-viewport-1440x900.png",
+      "bytes": 375813,
+      "sha256": "fceb58fe0ab05697542c60b69b1210db695e5b3d7797ef81bdb51880ae1a1310"
+    },
+    {
+      "path": "baseline/atlas-2d-selected-cnesdata-viewport-390x844.png",
+      "bytes": 159976,
+      "sha256": "cdedc8ef134d395907db13a6671d04468640388cc70bf79fc037f20cd5c21bf6"
+    },
+    {
+      "path": "baseline/atlas-2d-viewport-1440x900.png",
+      "bytes": 380453,
+      "sha256": "5402af21cb6470af1534b00458aaad2e24b0fac57ac329723b6a7e48ed9d0bfd"
+    },
+    {
+      "path": "baseline/atlas-2d-viewport-390x844.png",
+      "bytes": 162061,
+      "sha256": "ae3522cc19cd2370e1c4d1e112775d0d82472a692068b15e6bcff380dcf9bbe6"
+    },
+    {
+      "path": "baseline/atlas-3d-page-1440x900.png",
+      "bytes": 498354,
+      "sha256": "ee486f6108a2d40f380050404a9fa67bf5b5376028b8ad0f7af92bd04cfb99e8"
+    },
+    {
+      "path": "baseline/atlas-3d-page-390x844.png",
+      "bytes": 309666,
+      "sha256": "e969a689bde7c6ee06f49230fa9997d7b8dd58da5b8651f23224bc1437fb3e67"
+    },
+    {
+      "path": "baseline/atlas-3d-panel-1440x900.png",
+      "bytes": 145618,
+      "sha256": "402cb594f575c41747423186d6de27c64409c81ed95c315d0fd68588799e9db9"
+    },
+    {
+      "path": "baseline/atlas-3d-panel-390x844.png",
+      "bytes": 60079,
+      "sha256": "2df9a2943f2602a728e4d71f2e2581f2456a82305552945b3273e8dbfbd6f117"
+    },
+    {
+      "path": "baseline/atlas-3d-panel-viewport-1440x900.png",
+      "bytes": 209861,
+      "sha256": "ac5fbf5bd424137646bded54997900cbfe87aebe3a4e6e1b2d4b92aa4727ca8a"
+    },
+    {
+      "path": "baseline/atlas-3d-panel-viewport-390x844.png",
+      "bytes": 160198,
+      "sha256": "2e78827985b81200da9d46d9b32cd4d8b2340f5caaf59b1a79b412bae79c5272"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-page-1440x900.png",
+      "bytes": 497089,
+      "sha256": "534ae14e0081c91929da79bf0f6571a3d7fb97022e6839a371fa3e69f5aaddaf"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-page-390x844.png",
+      "bytes": 308993,
+      "sha256": "42adc0d43c4d5d38bb0805949632b497b8fbb901dae78b2c2ff9ef1c495fb2aa"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-panel-1440x900.png",
+      "bytes": 143356,
+      "sha256": "6bb042fc78c4198a0dfaf35d5fa7d6c0609dbac83f15b9836d2c93d6e908f1f0"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-panel-390x844.png",
+      "bytes": 58066,
+      "sha256": "28a24c706b1fb87b941a2fe5d26464ed885a382ffa3eb19a18f939cd879d40c4"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-panel-viewport-1440x900.png",
+      "bytes": 207686,
+      "sha256": "24d86d6bc8dc21dfc07faf35c2f9389e29b476fee4b3bb10ae5b2ba4a346ef01"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-panel-viewport-390x844.png",
+      "bytes": 158099,
+      "sha256": "524092a9351778d1ff666c124352e5750156aaf656c5aed674f56ad5b460ea14"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-viewport-1440x900.png",
+      "bytes": 323023,
+      "sha256": "22fc3913b119efcd7c2a332168e0bfa22b660ad704b90a6f21703f3e017ce900"
+    },
+    {
+      "path": "baseline/atlas-3d-selected-cnesdata-viewport-390x844.png",
+      "bytes": 164686,
+      "sha256": "673780cea84112d87105e59515c042836bef951c0c351768ef1479f9a9f58a60"
+    },
+    {
+      "path": "baseline/atlas-3d-viewport-1440x900.png",
+      "bytes": 325556,
+      "sha256": "83cfe9b3f4bf881bc05ad0a38be31b353f6be2b62ff53dd5d26352bfcc61b7a9"
+    },
+    {
+      "path": "baseline/atlas-3d-viewport-390x844.png",
+      "bytes": 166741,
+      "sha256": "9a16694685151f94e0870e7fbf4d0d3b5ebf1be8f8660728231523c123c47baf"
+    },
+    {
+      "path": "baseline/captures.json",
+      "bytes": 20753,
+      "sha256": "1411aa544bf1596d971bb1e1940f5b01ea23d6578a56661e9a0fbdae40f4ebb0"
+    },
+    {
+      "path": "baseline/home-3d-page-1440x900.png",
+      "bytes": 873799,
+      "sha256": "a4b69d3116d503d0bda041b48a531caf3e16b27fa02983d6bce0752f94085860"
+    },
+    {
+      "path": "baseline/home-3d-page-390x844.png",
+      "bytes": 663554,
+      "sha256": "7f4187d59068522b1cae105adf464c850046ba642e6443f395495817d8678e2e"
+    },
+    {
+      "path": "baseline/home-3d-panel-1440x900.png",
+      "bytes": 77714,
+      "sha256": "fb39de2a4a36f416220e3b313f1a29edb4b0e5dc50873340fcc39b4d84c0ecef"
+    },
+    {
+      "path": "baseline/home-3d-panel-390x844.png",
+      "bytes": 83860,
+      "sha256": "1eedc6153cb3ae4a1765353a26723fbf8b6efd9de821ac244431339c569b0e04"
+    },
+    {
+      "path": "baseline/home-3d-panel-viewport-1440x900.png",
+      "bytes": 354865,
+      "sha256": "c3bf53a4ec14905209f42a09020d54408d7fe3e740fc0d0b49aec653a51f7945"
+    },
+    {
+      "path": "baseline/home-3d-panel-viewport-390x844.png",
+      "bytes": 155156,
+      "sha256": "f14ed58bedcfb34c0dc9305bb167ebb7f4c5b076e4b2c9810830aaa2d31af106"
+    },
+    {
+      "path": "baseline/home-3d-viewport-1440x900.png",
+      "bytes": 354865,
+      "sha256": "c3bf53a4ec14905209f42a09020d54408d7fe3e740fc0d0b49aec653a51f7945"
+    },
+    {
+      "path": "baseline/home-3d-viewport-390x844.png",
+      "bytes": 161988,
+      "sha256": "312feb41e10c1192ed8c5d1923a8ed3cd97f752253308a81e5988e656c0a6f90"
+    },
+    {
+      "path": "baseline/home-poster-page-1440x900.png",
+      "bytes": 891915,
+      "sha256": "2ac3a00359b06da943f2ef3e0028857d6b113a62cb5dac81f2989fd43fe27e63"
+    },
+    {
+      "path": "baseline/home-poster-page-390x844.png",
+      "bytes": 661272,
+      "sha256": "3219cef613ac12e3077bb17d07e0ca2a9d5904399a9c3fd9f3e5a02fbee58854"
+    },
+    {
+      "path": "baseline/home-poster-panel-1440x900.png",
+      "bytes": 95567,
+      "sha256": "6ac8d92e7a128ae9b83771c6306e2272bab6c1a8fd59627a9f7a44929b2bda0c"
+    },
+    {
+      "path": "baseline/home-poster-panel-390x844.png",
+      "bytes": 81472,
+      "sha256": "edc2ec9c02f8122dd3348fbf8762f31daf75272465105dbfbb10e0552f5d1386"
+    },
+    {
+      "path": "baseline/home-poster-panel-viewport-1440x900.png",
+      "bytes": 370120,
+      "sha256": "74ab6091f4c41b035f12a5263f999873652b2d7d34711b1acb49bbeb0848fb22"
+    },
+    {
+      "path": "baseline/home-poster-panel-viewport-390x844.png",
+      "bytes": 153204,
+      "sha256": "bcf4582bae7c4fa0c1a107d2eb69304bc4bbce0d9d1e17f1179a68273947b982"
+    },
+    {
+      "path": "baseline/home-poster-viewport-1440x900.png",
+      "bytes": 370120,
+      "sha256": "74ab6091f4c41b035f12a5263f999873652b2d7d34711b1acb49bbeb0848fb22"
+    },
+    {
+      "path": "baseline/home-poster-viewport-390x844.png",
+      "bytes": 155453,
+      "sha256": "18a6b6b5cf07bb16f1fd6afd4fedd7b12eef5e1c8ebfffc07fc89f4e5b2a2fb8"
+    },
+    {
+      "path": "baseline/inventory.json",
+      "bytes": 35669,
+      "sha256": "3bd1d3442628a8d1de192ecc1137c63d9126c20221c625e008b9e62d35e3d402"
+    },
+    {
+      "path": "baseline/metrics.json",
+      "bytes": 98807,
+      "sha256": "c4f0bd96c32f35fba1a096b12986017b1c26fb315e26ed7231090ca47b8cac55"
+    },
+    {
+      "path": "baseline/README.md",
+      "bytes": 6191,
+      "sha256": "abf192eed657c8895d73fe9f18c7eb91af4dc06f38e3ed16dc01b1e918a0192f"
+    },
+    {
+      "path": "candidate/atlas-2d-page-1440x900.png",
+      "bytes": 779490,
+      "sha256": "a6f14186abaa88ba88f3009e88ad7f3103c677343ce0807cda7e033ea2af9d8f"
+    },
+    {
+      "path": "candidate/atlas-2d-page-390x844.png",
+      "bytes": 352527,
+      "sha256": "9ad6ab0417466c738b5e32816a5fd1bd0b8e7226370b868d24130cba7d04273b"
+    },
+    {
+      "path": "candidate/atlas-2d-panel-1440x900.png",
+      "bytes": 457820,
+      "sha256": "2048d3a6acf562197ac78004a7f31f5434b72fa8c9b2182aacfe060b6380119a"
+    },
+    {
+      "path": "candidate/atlas-2d-panel-390x844.png",
+      "bytes": 120239,
+      "sha256": "1f6316ce1626b155cbe87a177c82fc4bcfc9b7292d224f8c6add1a509a35a845"
+    },
+    {
+      "path": "candidate/atlas-2d-panel-viewport-1440x900.png",
+      "bytes": 528366,
+      "sha256": "0707d29df6bb7022b609ee77ce92bff83121cab48716028ed61ce7a0df9dfee5"
+    },
+    {
+      "path": "candidate/atlas-2d-panel-viewport-390x844.png",
+      "bytes": 214855,
+      "sha256": "d9bc09731360b0c923886268c2c34081308d9771df1edf7d8e5053396cbdf8d8"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-page-1440x900.png",
+      "bytes": 780597,
+      "sha256": "68b6eb510c5d7b240362bf5a5802ae490cd159979a990277c467a60fde037486"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-page-390x844.png",
+      "bytes": 353251,
+      "sha256": "548f1162ee2473468b074c39d13058241610e63c6e15796d586f7986a141cf99"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-panel-1440x900.png",
+      "bytes": 458002,
+      "sha256": "8dffc9628e759b83b516b6ff9866845227ac16fedd9e354aba613d6b09eda2af"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-panel-390x844.png",
+      "bytes": 119951,
+      "sha256": "9ace62fe2170c5e84b5d4f7176ae3b9fed4fb36992a3f40898f66fad53867311"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-panel-viewport-1440x900.png",
+      "bytes": 528454,
+      "sha256": "c02a03737693c82f907a8ccf8f558e2fb464fc12fa85a58f673e89219621fccf"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-panel-viewport-390x844.png",
+      "bytes": 214587,
+      "sha256": "a00d80d60f65a2b43e4fc24dfe430f6dc1e53e204d077b63756793f5e834cac5"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-viewport-1440x900.png",
+      "bytes": 508628,
+      "sha256": "587f680cddd0f0086616ef678c13d22c1e7af4426e17cf3e840746415b0d6ce7"
+    },
+    {
+      "path": "candidate/atlas-2d-selected-cnesdata-viewport-390x844.png",
+      "bytes": 210359,
+      "sha256": "faa772fe06ebacfb738a45d30e31f93a33a88fea474d6d86c1f927738c589b47"
+    },
+    {
+      "path": "candidate/atlas-2d-viewport-1440x900.png",
+      "bytes": 508665,
+      "sha256": "5a0c5c6ff6f112a47a45f9ec78a8806c96d452c29b2b7691ab6f4de2582696a7"
+    },
+    {
+      "path": "candidate/atlas-2d-viewport-390x844.png",
+      "bytes": 210648,
+      "sha256": "7d7c284d84fd0c135b156a44fe28c1fe9198fc62d5b168e45ffc48875248d029"
+    },
+    {
+      "path": "candidate/atlas-3d-page-1440x900.png",
+      "bytes": 472349,
+      "sha256": "0da904912a0f3b43d211235bd6488d411ee68ef045d23b3892bc466d97b8b3e4"
+    },
+    {
+      "path": "candidate/atlas-3d-page-390x844.png",
+      "bytes": 303645,
+      "sha256": "4f71f62c34171ce88bcc7945e16684fba7731b88a80b147f93e5b901d8451fb4"
+    },
+    {
+      "path": "candidate/atlas-3d-panel-1440x900.png",
+      "bytes": 123601,
+      "sha256": "aeb240cf5003cb7d8cb3cf7af60d657f100a1ad2b7a4362fae8df9d7e9a77d75"
+    },
+    {
+      "path": "candidate/atlas-3d-panel-390x844.png",
+      "bytes": 60163,
+      "sha256": "f17cf14ba92a0257df585d607ed1a3449f93250c275309be5aab43a567f509a1"
+    },
+    {
+      "path": "candidate/atlas-3d-panel-viewport-1440x900.png",
+      "bytes": 195094,
+      "sha256": "422acd5a899f5d8a8c63e1ff67acd3cee372b5ab298732ecc2018da4e5e642b3"
+    },
+    {
+      "path": "candidate/atlas-3d-panel-viewport-390x844.png",
+      "bytes": 155003,
+      "sha256": "db19fd1ad312fc7b60a8135b5a9405f6a4fbabcf13e92b0f57e7d334ec1326ea"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-page-1440x900.png",
+      "bytes": 473967,
+      "sha256": "a502c04cdb4c6cdbbc0e98ce28ceb083c535127cbf189e0858214fde8ad0f778"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-page-390x844.png",
+      "bytes": 305662,
+      "sha256": "3df86cb595d2669da454d3d40c860db7e9f7b8ddb4ada09f8627cbe73defaf61"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-panel-1440x900.png",
+      "bytes": 123867,
+      "sha256": "95bd8c3c12cc77a0501c2ece6e02dc1225cda21486d15a651e674d26aac468a1"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-panel-390x844.png",
+      "bytes": 61086,
+      "sha256": "215da094e7561202cb42c007c9ca51b923f56616bf03acc7aee1cbaa54623395"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-panel-viewport-1440x900.png",
+      "bytes": 195368,
+      "sha256": "afede005844815e9f344436265253669500572e6722f31ea351b16c2008f3cec"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-panel-viewport-390x844.png",
+      "bytes": 155698,
+      "sha256": "cde2ab390377490e5f6219280943cf2ab38bb2942bba3bbe3e3e797ece2690f8"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-viewport-1440x900.png",
+      "bytes": 305776,
+      "sha256": "fba9800c3ac02aacd32e439f5816fb3b45b46d42cf9644c1d439166cb64f88b8"
+    },
+    {
+      "path": "candidate/atlas-3d-selected-cnesdata-viewport-390x844.png",
+      "bytes": 155612,
+      "sha256": "6db0ade1981aa37fbce03001b46d4099685618a2fcdd57bbcfd770f2547059c8"
+    },
+    {
+      "path": "candidate/atlas-3d-viewport-1440x900.png",
+      "bytes": 305677,
+      "sha256": "b4bb7df4d482572ef4843fd577cc9e156464f9f429309d4467caf7165f4c21bb"
+    },
+    {
+      "path": "candidate/atlas-3d-viewport-390x844.png",
+      "bytes": 154822,
+      "sha256": "255793a7a7536c892752cf0a1e60967b8cdf91d08bc487f619991a2b1f61ac5b"
+    },
+    {
+      "path": "candidate/browser-tests.log",
+      "bytes": 11894,
+      "sha256": "6a03354bb3490fd3312403dfc418331120b0f291baac211249a37f90df6c6430"
+    },
+    {
+      "path": "candidate/captures.json",
+      "bytes": 20765,
+      "sha256": "881138b2c896df0127f228837f4a8cd7f7e0f5ce98b34c1619b43f5e849dd321"
+    },
+    {
+      "path": "candidate/home-3d-page-1440x900.png",
+      "bytes": 869245,
+      "sha256": "5519b950f7dc2ea773efe917a9afe107a1172cc857efe1883048ee0e278ddff9"
+    },
+    {
+      "path": "candidate/home-3d-page-390x844.png",
+      "bytes": 662348,
+      "sha256": "83320922022bb74ec5becdb2e0dd5cef6bfeb5e3f2e40000ddc18e9b070ead42"
+    },
+    {
+      "path": "candidate/home-3d-panel-1440x900.png",
+      "bytes": 66678,
+      "sha256": "5b0bb664f3a0cc7c9b500c6a4db09417ffc9fd356302ad82fe4e74459ecbba14"
+    },
+    {
+      "path": "candidate/home-3d-panel-390x844.png",
+      "bytes": 83148,
+      "sha256": "f41735b32b5686e58b9f901b827cb7f8a8895748e9e5ebe99e88673f3c18a822"
+    },
+    {
+      "path": "candidate/home-3d-panel-viewport-1440x900.png",
+      "bytes": 350166,
+      "sha256": "f478cd0e50f6bfcf1dc827b3e17d441fed77bdc3ca7bec94a96bdeda721bbb79"
+    },
+    {
+      "path": "candidate/home-3d-panel-viewport-390x844.png",
+      "bytes": 154267,
+      "sha256": "1567c98f1c55abe6f87e010220ffe62977dedbc1b8162e414de335b8272693dd"
+    },
+    {
+      "path": "candidate/home-3d-viewport-1440x900.png",
+      "bytes": 350166,
+      "sha256": "f478cd0e50f6bfcf1dc827b3e17d441fed77bdc3ca7bec94a96bdeda721bbb79"
+    },
+    {
+      "path": "candidate/home-3d-viewport-390x844.png",
+      "bytes": 165667,
+      "sha256": "eba9f800699484448a6a6223e294b7bf3eb2445533533d99b3b36f0104dad8d8"
+    },
+    {
+      "path": "candidate/home-poster-page-1440x900.png",
+      "bytes": 998002,
+      "sha256": "af9edd3d220ccbd574495e7c1587ba609e94a957bba7569a84ea34e7b91419d0"
+    },
+    {
+      "path": "candidate/home-poster-page-390x844.png",
+      "bytes": 726357,
+      "sha256": "7bbf2e512458ffefd7c907f91d36119764aac97431be8899df61718a791a4fb4"
+    },
+    {
+      "path": "candidate/home-poster-panel-1440x900.png",
+      "bytes": 187082,
+      "sha256": "1ca057d3757957c3f3b72d4cfb9d3b8b76cea5c3af65b51422f4fbb6d5abc1f8"
+    },
+    {
+      "path": "candidate/home-poster-panel-390x844.png",
+      "bytes": 145824,
+      "sha256": "3614b5663fd30071ad46d541597b5172787290f71442ab9f348f0d7758fedb12"
+    },
+    {
+      "path": "candidate/home-poster-panel-viewport-1440x900.png",
+      "bytes": 475717,
+      "sha256": "947dcd75980cd57ca5bceb1b13a4bd2c8afa71d7af142aa2732e1a4e37975abe"
+    },
+    {
+      "path": "candidate/home-poster-panel-viewport-390x844.png",
+      "bytes": 215519,
+      "sha256": "eb75b87d6f046ea7316462022aa4aa41a2cb9f45265cb778ea87b1c801211124"
+    },
+    {
+      "path": "candidate/home-poster-viewport-1440x900.png",
+      "bytes": 475717,
+      "sha256": "947dcd75980cd57ca5bceb1b13a4bd2c8afa71d7af142aa2732e1a4e37975abe"
+    },
+    {
+      "path": "candidate/home-poster-viewport-390x844.png",
+      "bytes": 186700,
+      "sha256": "4838b631b73222972f04379c30f3a8e855a7dbb640030a22e6f0610123f5fb00"
+    },
+    {
+      "path": "candidate/inventory.json",
+      "bytes": 43647,
+      "sha256": "fc3610f035e3fc5d3d906390e5eba1fffec1573e396db865bc5eeccadc4739ad"
+    },
+    {
+      "path": "candidate/metrics.json",
+      "bytes": 91459,
+      "sha256": "ca8f4d0a27c69603217ac46020c48bc5fa7b93883783b6b79b64a80a7e4e62f7"
+    },
+    {
+      "path": "candidate/smoke.log",
+      "bytes": 2002,
+      "sha256": "bc4b4753a4eb41e4897af4b353cee7bae78d583df12695f64afaa8431dd265ca"
+    },
+    {
+      "path": "candidate/unit-tests.log",
+      "bytes": 4424,
+      "sha256": "65a6a1e19b869a4901fb857b81bab7cbbda3b95eda67745251519b1be7e96a20"
+    },
+    {
+      "path": "comparison.json",
+      "bytes": 39065,
+      "sha256": "6f86c45554d9b10bb00afcb4f01f4c232d997d672628d6afb5c0540967a1d1d5"
+    },
+    {
+      "path": "comparison.md",
+      "bytes": 5235,
+      "sha256": "223f4e0319d16bc2a56d663e3c554111a7e6c65bfbb1d82b49612ce730c3f7a7"
+    },
+    {
+      "path": "generation.json",
+      "bytes": 63233,
+      "sha256": "29e641271211811bbd5f8adb8faa3727100d31bc67740068194bf2eccd21d8f9"
+    },
+    {
+      "path": "generation.md",
+      "bytes": 4112,
+      "sha256": "910ba96fe502ad3d339fd1cf0823f0dd3254aa30628e69fd1c7eadcc8b8c9642"
+    },
+    {
+      "path": "measure.mjs",
+      "bytes": 16678,
+      "sha256": "3d094f25eef896bf132f48c496f08a56e83c730063d35f490fe6ebb74b865e90"
+    }
+  ]
+}

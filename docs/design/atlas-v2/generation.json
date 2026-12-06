@@ -1,0 +1,1772 @@
+{
+  "startedAt": "2026-09-12T15:33:42.853Z",
+  "baselineSha": "773022dee346f9e614b4b227aaf1b38fa721ec1c",
+  "candidateRoot": "/home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "linux",
+    "release": "7.0.0-31-generic",
+    "cpu": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
+    "chromium": {
+      "version": "Google Chrome for Testing 153.0.8010.12",
+      "installedHeadlessExecutable": "/home/vinicius/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell",
+      "headless": true,
+      "args": [
+        "--use-angle=swiftshader",
+        "--enable-webgl"
+      ],
+      "posterSizes": [
+        {
+          "width": 1200,
+          "height": 800
+        },
+        {
+          "width": 720,
+          "height": 900
+        }
+      ],
+      "pixelRatio": 1
+    }
+  },
+  "runs": [
+    {
+      "command": "rtk npm run assets:generate",
+      "startedAt": "2026-09-12T15:33:43.347Z",
+      "seconds": 10.154090578000002,
+      "exitCode": 0,
+      "stdout": "Generated district-cnesdata\nGenerated district-limnopulse\nGenerated district-infrastructure\nGenerated hub\nGenerated detail-cnesdata\nGenerated detail-infrastructure\nGenerated overview\nGenerated detail-infrastructure-failed\n",
+      "stderr": ""
+    },
+    {
+      "command": "rtk npm run assets:generate -- hub",
+      "startedAt": "2026-09-12T15:33:53.529Z",
+      "seconds": 1.513032186999999,
+      "exitCode": 0,
+      "stdout": "Generated hub\n",
+      "stderr": ""
+    }
+  ],
+  "sourceOverlay": [
+    {
+      "path": "scripts/assets/generate.mjs",
+      "bytes": 4592,
+      "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+    },
+    {
+      "path": "scripts/assets/harness.html",
+      "bytes": 8485,
+      "sha256": "8357ed04cb4ddf6237335ebf169ba3eef255323b4d7aec0cf237fcffa541f502"
+    },
+    {
+      "path": "scripts/assets/scenes.mjs",
+      "bytes": 10312,
+      "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+    },
+    {
+      "path": "scripts/assets/atlas-landmarks.mjs",
+      "bytes": 4756,
+      "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+    },
+    {
+      "path": "scripts/assets/infrastructure-state.mjs",
+      "bytes": 1595,
+      "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+    },
+    {
+      "path": "src/content/scenes/atlas-authoring.json",
+      "bytes": 6608,
+      "sha256": "3953677099e6ca9dbdc2a5d23feb3900e37156bc771cfe7a9e570d0e32d41fd6"
+    },
+    {
+      "path": "src/content/scenes/types.ts",
+      "bytes": 1539,
+      "sha256": "5c732e44b2688ea8a9e7f270696099c52c90bbfbbf85632af0080b507b4ecd7c"
+    },
+    {
+      "path": "src/content/scenes/index.ts",
+      "bytes": 5342,
+      "sha256": "dab312cf77186de76be01f80e07c8e38766d199c3b2046f97d615da06ca124ab"
+    },
+    {
+      "path": "src/features/explorer/scene/atlas-world.mjs",
+      "bytes": 6279,
+      "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+    },
+    {
+      "path": "src/content/scenes/generated.json",
+      "bytes": 26006,
+      "sha256": "48819dcda15aa4182208776894ba547f9e7e778ed8f292f7bd5699623c94ec3a"
+    }
+  ],
+  "cleanup": {
+    "command": "rtk git worktree remove --force /tmp/atlas-v2-full-generation-6YgOTS",
+    "exitCode": 0,
+    "removedAt": "2026-09-12T15:43:56.348Z",
+    "directoryAbsent": true,
+    "reason": "All comparisons passed with byte-identical outputs; no unique failure artifacts required retention."
+  },
+  "disposableWorktree": "/tmp/atlas-v2-full-generation-6YgOTS",
+  "snapshotAt": "2026-09-12T15:33:43.343Z",
+  "candidateInventory": [
+    {
+      "path": "public/assets/scenes/detail-cnesdata.glb",
+      "bytes": 58936,
+      "sha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/scenes/detail-infrastructure.glb",
+      "bytes": 22112,
+      "sha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/scenes/district-cnesdata.glb",
+      "bytes": 54512,
+      "sha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/district-infrastructure.glb",
+      "bytes": 9356,
+      "sha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/district-limnopulse.glb",
+      "bytes": 108528,
+      "sha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/hub.glb",
+      "bytes": 7000,
+      "sha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+      "bytes": 40252,
+      "sha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+      "bytes": 21088,
+      "sha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+      "bytes": 26528,
+      "sha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+      "bytes": 25812,
+      "sha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+      "bytes": 17456,
+      "sha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+      "bytes": 17864,
+      "sha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+      "unchangedFromBaseline": true
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-desktop.webp",
+      "bytes": 22130,
+      "sha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-mobile.webp",
+      "bytes": 14372,
+      "sha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-desktop.webp",
+      "bytes": 19306,
+      "sha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-mobile.webp",
+      "bytes": 11488,
+      "sha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-desktop.webp",
+      "bytes": 11874,
+      "sha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-mobile.webp",
+      "bytes": 7674,
+      "sha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/hub-desktop.webp",
+      "bytes": 11688,
+      "sha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/hub-mobile.webp",
+      "bytes": 6964,
+      "sha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/overview-desktop.webp",
+      "bytes": 56998,
+      "sha256": "50f7e31f8e037071f628f369009773a8835c5c74d61761cad9064d8aa535ad65",
+      "unchangedFromBaseline": false
+    },
+    {
+      "path": "public/assets/posters/overview-mobile.webp",
+      "bytes": 44236,
+      "sha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+      "unchangedFromBaseline": false
+    }
+  ],
+  "candidateDetailMetadataAgainstBaseline": [
+    {
+      "id": "detail-cnesdata",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure-failed",
+      "equal": true,
+      "differences": []
+    }
+  ],
+  "initialInventory": {
+    "metadataIds": [
+      "detail-cnesdata",
+      "detail-infrastructure",
+      "detail-infrastructure-failed",
+      "district-cnesdata",
+      "district-infrastructure",
+      "district-limnopulse",
+      "hub",
+      "overview"
+    ],
+    "models": [
+      "detail-cnesdata.glb",
+      "detail-infrastructure.glb",
+      "district-cnesdata.glb",
+      "district-infrastructure.glb",
+      "district-limnopulse.glb",
+      "hub.glb"
+    ],
+    "posters": [
+      "detail-cnesdata-desktop.webp",
+      "detail-cnesdata-mobile.webp",
+      "detail-infrastructure-desktop.webp",
+      "detail-infrastructure-failed-desktop.webp",
+      "detail-infrastructure-failed-mobile.webp",
+      "detail-infrastructure-mobile.webp",
+      "district-cnesdata-desktop.webp",
+      "district-cnesdata-mobile.webp",
+      "district-infrastructure-desktop.webp",
+      "district-infrastructure-mobile.webp",
+      "district-limnopulse-desktop.webp",
+      "district-limnopulse-mobile.webp",
+      "hub-desktop.webp",
+      "hub-mobile.webp",
+      "overview-desktop.webp",
+      "overview-mobile.webp"
+    ],
+    "placements": {
+      "desktop": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ],
+      "mobile": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ]
+    },
+    "exactMetadata": true,
+    "exactModels": true,
+    "exactPosters": true,
+    "exactPlacements": true
+  },
+  "fullInventory": {
+    "metadataIds": [
+      "detail-cnesdata",
+      "detail-infrastructure",
+      "detail-infrastructure-failed",
+      "district-cnesdata",
+      "district-infrastructure",
+      "district-limnopulse",
+      "hub",
+      "overview"
+    ],
+    "models": [
+      "detail-cnesdata.glb",
+      "detail-infrastructure.glb",
+      "district-cnesdata.glb",
+      "district-infrastructure.glb",
+      "district-limnopulse.glb",
+      "hub.glb"
+    ],
+    "posters": [
+      "detail-cnesdata-desktop.webp",
+      "detail-cnesdata-mobile.webp",
+      "detail-infrastructure-desktop.webp",
+      "detail-infrastructure-failed-desktop.webp",
+      "detail-infrastructure-failed-mobile.webp",
+      "detail-infrastructure-mobile.webp",
+      "district-cnesdata-desktop.webp",
+      "district-cnesdata-mobile.webp",
+      "district-infrastructure-desktop.webp",
+      "district-infrastructure-mobile.webp",
+      "district-limnopulse-desktop.webp",
+      "district-limnopulse-mobile.webp",
+      "hub-desktop.webp",
+      "hub-mobile.webp",
+      "overview-desktop.webp",
+      "overview-mobile.webp"
+    ],
+    "placements": {
+      "desktop": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ],
+      "mobile": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ]
+    },
+    "exactMetadata": true,
+    "exactModels": true,
+    "exactPosters": true,
+    "exactPlacements": true
+  },
+  "fullMetadataAgainstCandidate": [],
+  "fullDetailMetadataAgainstBaseline": [
+    {
+      "id": "detail-cnesdata",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure-failed",
+      "equal": true,
+      "differences": []
+    }
+  ],
+  "fullAssets": [
+    {
+      "path": "public/assets/scenes/detail-cnesdata.glb",
+      "candidateBytes": 58936,
+      "fullBytes": 58936,
+      "candidateSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+      "fullSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+      "equalToCandidate": true,
+      "baselineSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/scenes/detail-infrastructure.glb",
+      "candidateBytes": 22112,
+      "fullBytes": 22112,
+      "candidateSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+      "fullSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+      "equalToCandidate": true,
+      "baselineSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/scenes/district-cnesdata.glb",
+      "candidateBytes": 54512,
+      "fullBytes": 54512,
+      "candidateSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+      "fullSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+      "equalToCandidate": true,
+      "baselineSha256": "ec6a2ec66b6e08db19f55e62bb8860fc7f187233b80ea26f0302d7eedcf6d67f",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/district-infrastructure.glb",
+      "candidateBytes": 9356,
+      "fullBytes": 9356,
+      "candidateSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+      "fullSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+      "equalToCandidate": true,
+      "baselineSha256": "483150e63811e1cb66eb01b31daa0c2e55ea65677366ee34b2d41a29ab2aed66",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/district-limnopulse.glb",
+      "candidateBytes": 108528,
+      "fullBytes": 108528,
+      "candidateSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+      "fullSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+      "equalToCandidate": true,
+      "baselineSha256": "254b37f655954f9190ab052c704c64eb7054c6d1a24a0fce836ea65774cda812",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/scenes/hub.glb",
+      "candidateBytes": 7000,
+      "fullBytes": 7000,
+      "candidateSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+      "fullSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+      "equalToCandidate": true,
+      "baselineSha256": "c53ea4e5f87e3a991184fa5af400bff80d858674228ae9c8925208cac3bd0837",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+      "candidateBytes": 40252,
+      "fullBytes": 40252,
+      "candidateSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+      "fullSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+      "equalToCandidate": true,
+      "baselineSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+      "candidateBytes": 21088,
+      "fullBytes": 21088,
+      "candidateSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+      "fullSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+      "equalToCandidate": true,
+      "baselineSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+      "candidateBytes": 26528,
+      "fullBytes": 26528,
+      "candidateSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+      "fullSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+      "equalToCandidate": true,
+      "baselineSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+      "candidateBytes": 25812,
+      "fullBytes": 25812,
+      "candidateSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+      "fullSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+      "equalToCandidate": true,
+      "baselineSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+      "candidateBytes": 17456,
+      "fullBytes": 17456,
+      "candidateSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+      "fullSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+      "equalToCandidate": true,
+      "baselineSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+      "candidateBytes": 17864,
+      "fullBytes": 17864,
+      "candidateSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+      "fullSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+      "equalToCandidate": true,
+      "baselineSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+      "equalToBaseline": true
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-desktop.webp",
+      "candidateBytes": 22130,
+      "fullBytes": 22130,
+      "candidateSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+      "fullSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+      "equalToCandidate": true,
+      "baselineSha256": "9f28d8011a3d63b31e3f81cbd5df45ea5e68d01e879a62ab0c75fae1ccda27b9",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-cnesdata-mobile.webp",
+      "candidateBytes": 14372,
+      "fullBytes": 14372,
+      "candidateSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+      "fullSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+      "equalToCandidate": true,
+      "baselineSha256": "0db0cc3301afc4cf2816030b8856bfa8dafc078e6d2b7eaf3b3678fcf4a66a47",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-desktop.webp",
+      "candidateBytes": 19306,
+      "fullBytes": 19306,
+      "candidateSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+      "fullSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+      "equalToCandidate": true,
+      "baselineSha256": "91d2703757cd81f8a77f2a2b564a94b79b0127b74be63e50e430c5e65cfda609",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-infrastructure-mobile.webp",
+      "candidateBytes": 11488,
+      "fullBytes": 11488,
+      "candidateSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+      "fullSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+      "equalToCandidate": true,
+      "baselineSha256": "a1fb0668abf0931ef08ef4b1a91426820f0fbb832b224808d71ff0e818db5319",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-desktop.webp",
+      "candidateBytes": 11874,
+      "fullBytes": 11874,
+      "candidateSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+      "fullSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+      "equalToCandidate": true,
+      "baselineSha256": "bd1231a19bca7d92fd78d0c0754d9dc11ca179949d6e6433c8c0fe4d4056e656",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/district-limnopulse-mobile.webp",
+      "candidateBytes": 7674,
+      "fullBytes": 7674,
+      "candidateSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+      "fullSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+      "equalToCandidate": true,
+      "baselineSha256": "f7b90a88a7b2c1f7aed9b923e4ce457fc9240828fb69e2540f889de8752c0b42",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/hub-desktop.webp",
+      "candidateBytes": 11688,
+      "fullBytes": 11688,
+      "candidateSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+      "fullSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+      "equalToCandidate": true,
+      "baselineSha256": "6a426ef7de7fac26491e0f1d96364f6a67a85cb799e6cd36ffcaa1dcab5686e0",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/hub-mobile.webp",
+      "candidateBytes": 6964,
+      "fullBytes": 6964,
+      "candidateSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+      "fullSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+      "equalToCandidate": true,
+      "baselineSha256": "90298d014d7871e7d2f6e0abd191fd7b18f6b098c24298ae348659b6160a88d1",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/overview-desktop.webp",
+      "candidateBytes": 56998,
+      "fullBytes": 56998,
+      "candidateSha256": "50f7e31f8e037071f628f369009773a8835c5c74d61761cad9064d8aa535ad65",
+      "fullSha256": "50f7e31f8e037071f628f369009773a8835c5c74d61761cad9064d8aa535ad65",
+      "equalToCandidate": true,
+      "baselineSha256": "25c2c77d6939824c527d5e0e9b20b81a9ed502d30e85dfd7368b0d2d7e05b90d",
+      "equalToBaseline": false
+    },
+    {
+      "path": "public/assets/posters/overview-mobile.webp",
+      "candidateBytes": 44236,
+      "fullBytes": 44236,
+      "candidateSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+      "fullSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+      "equalToCandidate": true,
+      "baselineSha256": "0effb65ae23b2074e9b4a2132092e37bd1c96615247a0d0ab2feee5c13790158",
+      "equalToBaseline": false
+    }
+  ],
+  "partialInventory": {
+    "metadataIds": [
+      "detail-cnesdata",
+      "detail-infrastructure",
+      "detail-infrastructure-failed",
+      "district-cnesdata",
+      "district-infrastructure",
+      "district-limnopulse",
+      "hub",
+      "overview"
+    ],
+    "models": [
+      "detail-cnesdata.glb",
+      "detail-infrastructure.glb",
+      "district-cnesdata.glb",
+      "district-infrastructure.glb",
+      "district-limnopulse.glb",
+      "hub.glb"
+    ],
+    "posters": [
+      "detail-cnesdata-desktop.webp",
+      "detail-cnesdata-mobile.webp",
+      "detail-infrastructure-desktop.webp",
+      "detail-infrastructure-failed-desktop.webp",
+      "detail-infrastructure-failed-mobile.webp",
+      "detail-infrastructure-mobile.webp",
+      "district-cnesdata-desktop.webp",
+      "district-cnesdata-mobile.webp",
+      "district-infrastructure-desktop.webp",
+      "district-infrastructure-mobile.webp",
+      "district-limnopulse-desktop.webp",
+      "district-limnopulse-mobile.webp",
+      "hub-desktop.webp",
+      "hub-mobile.webp",
+      "overview-desktop.webp",
+      "overview-mobile.webp"
+    ],
+    "placements": {
+      "desktop": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ],
+      "mobile": [
+        "cnesdata",
+        "infrastructure",
+        "limnopulse"
+      ]
+    },
+    "exactMetadata": true,
+    "exactModels": true,
+    "exactPosters": true,
+    "exactPlacements": true
+  },
+  "partialUnrequestedMetadata": [
+    {
+      "id": "district-cnesdata",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "district-infrastructure",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "district-limnopulse",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-cnesdata",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "overview",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure-failed",
+      "equal": true,
+      "differences": []
+    }
+  ],
+  "partialDetailMetadataAgainstBaseline": [
+    {
+      "id": "detail-cnesdata",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure",
+      "equal": true,
+      "differences": []
+    },
+    {
+      "id": "detail-infrastructure-failed",
+      "equal": true,
+      "differences": []
+    }
+  ],
+  "passed": true,
+  "interpretation": "Full generation reproduced the first candidate exactly. The final camera/interaction/anchor-only export refresh also reproduced the final candidate assets and metadata exactly and preserved all unrequested metadata through hub-only partial generation. Detail GLBs, detail/failure posters and metadata remain byte-identical to baseline.",
+  "finishedAt": "2026-09-12T15:33:55.044Z",
+  "finalOverviewRefresh": {
+    "startedAt": "2026-09-12T15:42:51.509Z",
+    "sourceOverlay": [
+      {
+        "path": "scripts/assets/generate.mjs",
+        "bytes": 4592,
+        "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+      },
+      {
+        "path": "scripts/assets/harness.html",
+        "bytes": 8528,
+        "sha256": "502de687bf1a6cd4875a87986125cc0cf45b14b5a4602836211e9389861ed385"
+      },
+      {
+        "path": "scripts/assets/scenes.mjs",
+        "bytes": 10312,
+        "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+      },
+      {
+        "path": "scripts/assets/atlas-landmarks.mjs",
+        "bytes": 4756,
+        "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+      },
+      {
+        "path": "scripts/assets/infrastructure-state.mjs",
+        "bytes": 1595,
+        "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+      },
+      {
+        "path": "src/content/scenes/atlas-authoring.json",
+        "bytes": 6903,
+        "sha256": "013de59f007be91c8e2b3e12aa0f2f5e4f0e1551e0449aa4cd401bee8f82d391"
+      },
+      {
+        "path": "src/content/scenes/types.ts",
+        "bytes": 1689,
+        "sha256": "ae6644a64d631e52789972801eb4d59e258aabca1e1b2cc185d81a8b0885fbe2"
+      },
+      {
+        "path": "src/content/scenes/index.ts",
+        "bytes": 5422,
+        "sha256": "a52886aace91b633dbdb54b94cb1368258a1159af38f0902631c153bc637ea13"
+      },
+      {
+        "path": "src/features/explorer/scene/atlas-world.mjs",
+        "bytes": 6279,
+        "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+      },
+      {
+        "path": "src/content/scenes/generated.json",
+        "bytes": 26334,
+        "sha256": "199594c918148605e796f15218023647b6ec1dee2b0ffb7ef22210e0c3e2e6bf"
+      }
+    ],
+    "sourceChangesAgainstFullGeneration": [
+      {
+        "path": "scripts/assets/generate.mjs",
+        "changed": false,
+        "previousSha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf",
+        "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+      },
+      {
+        "path": "scripts/assets/harness.html",
+        "changed": true,
+        "previousSha256": "8357ed04cb4ddf6237335ebf169ba3eef255323b4d7aec0cf237fcffa541f502",
+        "sha256": "502de687bf1a6cd4875a87986125cc0cf45b14b5a4602836211e9389861ed385"
+      },
+      {
+        "path": "scripts/assets/scenes.mjs",
+        "changed": false,
+        "previousSha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d",
+        "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+      },
+      {
+        "path": "scripts/assets/atlas-landmarks.mjs",
+        "changed": false,
+        "previousSha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a",
+        "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+      },
+      {
+        "path": "scripts/assets/infrastructure-state.mjs",
+        "changed": false,
+        "previousSha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8",
+        "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+      },
+      {
+        "path": "src/content/scenes/atlas-authoring.json",
+        "changed": true,
+        "previousSha256": "3953677099e6ca9dbdc2a5d23feb3900e37156bc771cfe7a9e570d0e32d41fd6",
+        "sha256": "013de59f007be91c8e2b3e12aa0f2f5e4f0e1551e0449aa4cd401bee8f82d391"
+      },
+      {
+        "path": "src/content/scenes/types.ts",
+        "changed": true,
+        "previousSha256": "5c732e44b2688ea8a9e7f270696099c52c90bbfbbf85632af0080b507b4ecd7c",
+        "sha256": "ae6644a64d631e52789972801eb4d59e258aabca1e1b2cc185d81a8b0885fbe2"
+      },
+      {
+        "path": "src/content/scenes/index.ts",
+        "changed": true,
+        "previousSha256": "dab312cf77186de76be01f80e07c8e38766d199c3b2046f97d615da06ca124ab",
+        "sha256": "a52886aace91b633dbdb54b94cb1368258a1159af38f0902631c153bc637ea13"
+      },
+      {
+        "path": "src/features/explorer/scene/atlas-world.mjs",
+        "changed": false,
+        "previousSha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e",
+        "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+      },
+      {
+        "path": "src/content/scenes/generated.json",
+        "changed": true,
+        "previousSha256": "48819dcda15aa4182208776894ba547f9e7e778ed8f292f7bd5699623c94ec3a",
+        "sha256": "199594c918148605e796f15218023647b6ec1dee2b0ffb7ef22210e0c3e2e6bf"
+      }
+    ],
+    "runs": [
+      {
+        "command": "rtk npm run assets:generate -- district-cnesdata district-limnopulse overview",
+        "startedAt": "2026-09-12T15:42:51.525Z",
+        "seconds": 2.772807645,
+        "exitCode": 0,
+        "stdout": "Generated district-cnesdata\nGenerated district-limnopulse\nGenerated overview\n",
+        "stderr": ""
+      },
+      {
+        "command": "rtk npm run assets:generate -- hub",
+        "startedAt": "2026-09-12T15:42:54.311Z",
+        "seconds": 1.4121178139999997,
+        "exitCode": 0,
+        "stdout": "Generated hub\n",
+        "stderr": ""
+      }
+    ],
+    "assets": [
+      {
+        "path": "public/assets/scenes/detail-cnesdata.glb",
+        "candidateSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+        "generatedSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+        "candidateBytes": 58936,
+        "generatedBytes": 58936,
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/detail-infrastructure.glb",
+        "candidateSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+        "generatedSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+        "candidateBytes": 22112,
+        "generatedBytes": 22112,
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-cnesdata.glb",
+        "candidateSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+        "generatedSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+        "candidateBytes": 54512,
+        "generatedBytes": 54512,
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-infrastructure.glb",
+        "candidateSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+        "generatedSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+        "candidateBytes": 9356,
+        "generatedBytes": 9356,
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-limnopulse.glb",
+        "candidateSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+        "generatedSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+        "candidateBytes": 108528,
+        "generatedBytes": 108528,
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/hub.glb",
+        "candidateSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+        "generatedSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+        "candidateBytes": 7000,
+        "generatedBytes": 7000,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+        "candidateSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+        "generatedSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+        "candidateBytes": 40252,
+        "generatedBytes": 40252,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+        "candidateSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+        "generatedSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+        "candidateBytes": 21088,
+        "generatedBytes": 21088,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+        "candidateSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+        "generatedSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+        "candidateBytes": 26528,
+        "generatedBytes": 26528,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+        "candidateSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+        "generatedSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+        "candidateBytes": 25812,
+        "generatedBytes": 25812,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+        "candidateSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+        "generatedSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+        "candidateBytes": 17456,
+        "generatedBytes": 17456,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+        "candidateSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+        "generatedSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+        "candidateBytes": 17864,
+        "generatedBytes": 17864,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-cnesdata-desktop.webp",
+        "candidateSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+        "generatedSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+        "candidateBytes": 22130,
+        "generatedBytes": 22130,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-cnesdata-mobile.webp",
+        "candidateSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+        "generatedSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+        "candidateBytes": 14372,
+        "generatedBytes": 14372,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-infrastructure-desktop.webp",
+        "candidateSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+        "generatedSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+        "candidateBytes": 19306,
+        "generatedBytes": 19306,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-infrastructure-mobile.webp",
+        "candidateSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+        "generatedSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+        "candidateBytes": 11488,
+        "generatedBytes": 11488,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-limnopulse-desktop.webp",
+        "candidateSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+        "generatedSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+        "candidateBytes": 11874,
+        "generatedBytes": 11874,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-limnopulse-mobile.webp",
+        "candidateSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+        "generatedSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+        "candidateBytes": 7674,
+        "generatedBytes": 7674,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/hub-desktop.webp",
+        "candidateSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+        "generatedSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+        "candidateBytes": 11688,
+        "generatedBytes": 11688,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/hub-mobile.webp",
+        "candidateSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+        "generatedSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+        "candidateBytes": 6964,
+        "generatedBytes": 6964,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/overview-desktop.webp",
+        "candidateSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+        "generatedSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+        "candidateBytes": 55612,
+        "generatedBytes": 55612,
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/overview-mobile.webp",
+        "candidateSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+        "generatedSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+        "candidateBytes": 44236,
+        "generatedBytes": 44236,
+        "equal": true
+      }
+    ],
+    "authoringChanges": [
+      {
+        "path": "regions.cnesdata.labelAnchor.0",
+        "before": 1.6,
+        "after": 0.3
+      },
+      {
+        "path": "regions.cnesdata.labelAnchor.2",
+        "before": 3.2,
+        "after": 4
+      },
+      {
+        "path": "regions.limnopulse.labelAnchor.0",
+        "before": 0,
+        "after": -2.4
+      },
+      {
+        "path": "regions.limnopulse.labelAnchor.2",
+        "before": -3.5,
+        "after": -5.8
+      }
+    ],
+    "candidateMetadataSha256": "ee09952244c6463a86ed3df2f8516d70d99101f98c425f394e07b93b2e3d3af5",
+    "unchangedAssetChecks": [
+      {
+        "path": "public/assets/scenes/detail-cnesdata.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/detail-infrastructure.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-cnesdata.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-infrastructure.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/district-limnopulse.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/scenes/hub.glb",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-cnesdata-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-cnesdata-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-infrastructure-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-infrastructure-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-limnopulse-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/district-limnopulse-mobile.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/hub-desktop.webp",
+        "equal": true
+      },
+      {
+        "path": "public/assets/posters/hub-mobile.webp",
+        "equal": true
+      }
+    ],
+    "snapshotAt": "2026-09-12T15:42:51.525Z",
+    "metadataDifferencesAgainstCandidate": [],
+    "interactionMetadata": [
+      {
+        "variant": "desktop",
+        "authored": {
+          "horizontalDegrees": 10,
+          "verticalDegrees": 3,
+          "minZoom": 0.9,
+          "maxZoom": 1.1
+        },
+        "generated": {
+          "horizontalDegrees": 10,
+          "verticalDegrees": 3,
+          "minZoom": 0.9,
+          "maxZoom": 1.1
+        },
+        "equal": true
+      },
+      {
+        "variant": "mobile",
+        "authored": {
+          "horizontalDegrees": 5,
+          "verticalDegrees": 2.5,
+          "minZoom": 0.9,
+          "maxZoom": 1.05
+        },
+        "generated": {
+          "horizontalDegrees": 5,
+          "verticalDegrees": 2.5,
+          "minZoom": 0.9,
+          "maxZoom": 1.05
+        },
+        "equal": true
+      }
+    ],
+    "labelAnchorMetadata": [
+      {
+        "id": "cnesdata",
+        "authored": [
+          0.3,
+          0.06,
+          4
+        ],
+        "generated": [
+          0.3,
+          0.06,
+          4
+        ],
+        "equal": true
+      },
+      {
+        "id": "limnopulse",
+        "authored": [
+          -2.4,
+          0.06,
+          -5.8
+        ],
+        "generated": [
+          -2.4,
+          0.06,
+          -5.8
+        ],
+        "equal": true
+      },
+      {
+        "id": "infrastructure",
+        "authored": [
+          1.4,
+          0.06,
+          3
+        ],
+        "generated": [
+          1.4,
+          0.06,
+          3
+        ],
+        "equal": true
+      }
+    ],
+    "partialUnrequestedMetadata": [
+      {
+        "id": "district-cnesdata",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "district-infrastructure",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "district-limnopulse",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "detail-cnesdata",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "detail-infrastructure",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "overview",
+        "equal": true,
+        "differences": []
+      },
+      {
+        "id": "detail-infrastructure-failed",
+        "equal": true,
+        "differences": []
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-09-12T15:42:55.725Z"
+  },
+  "overviewRefreshHistory": [
+    {
+      "startedAt": "2026-09-12T15:38:25.965Z",
+      "sourceOverlay": [
+        {
+          "path": "scripts/assets/generate.mjs",
+          "bytes": 4592,
+          "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+        },
+        {
+          "path": "scripts/assets/harness.html",
+          "bytes": 8528,
+          "sha256": "502de687bf1a6cd4875a87986125cc0cf45b14b5a4602836211e9389861ed385"
+        },
+        {
+          "path": "scripts/assets/scenes.mjs",
+          "bytes": 10312,
+          "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+        },
+        {
+          "path": "scripts/assets/atlas-landmarks.mjs",
+          "bytes": 4756,
+          "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+        },
+        {
+          "path": "scripts/assets/infrastructure-state.mjs",
+          "bytes": 1595,
+          "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+        },
+        {
+          "path": "src/content/scenes/atlas-authoring.json",
+          "bytes": 6902,
+          "sha256": "641544a632eb740424ef40ba1f08c3da51af070b0f46bf802417bfaeb0a41a74"
+        },
+        {
+          "path": "src/content/scenes/types.ts",
+          "bytes": 1689,
+          "sha256": "ae6644a64d631e52789972801eb4d59e258aabca1e1b2cc185d81a8b0885fbe2"
+        },
+        {
+          "path": "src/content/scenes/index.ts",
+          "bytes": 5422,
+          "sha256": "a52886aace91b633dbdb54b94cb1368258a1159af38f0902631c153bc637ea13"
+        },
+        {
+          "path": "src/features/explorer/scene/atlas-world.mjs",
+          "bytes": 6279,
+          "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+        },
+        {
+          "path": "src/content/scenes/generated.json",
+          "bytes": 26332,
+          "sha256": "800e8eec660c311e83e7e363b1195bcbebb0c31e96d485f0d9b1b1d9d5ee96bb"
+        }
+      ],
+      "sourceChangesAgainstFullGeneration": [
+        {
+          "path": "scripts/assets/generate.mjs",
+          "changed": false,
+          "previousSha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf",
+          "sha256": "c940e73123dc1b15be2de4be81a84480c7a7e563af8ca0c4cd7c36464cd1cbaf"
+        },
+        {
+          "path": "scripts/assets/harness.html",
+          "changed": true,
+          "previousSha256": "8357ed04cb4ddf6237335ebf169ba3eef255323b4d7aec0cf237fcffa541f502",
+          "sha256": "502de687bf1a6cd4875a87986125cc0cf45b14b5a4602836211e9389861ed385"
+        },
+        {
+          "path": "scripts/assets/scenes.mjs",
+          "changed": false,
+          "previousSha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d",
+          "sha256": "bbcdbe700bc588eb9b9c9555b709b183ec45d258cc146ef9e51680bd466f391d"
+        },
+        {
+          "path": "scripts/assets/atlas-landmarks.mjs",
+          "changed": false,
+          "previousSha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a",
+          "sha256": "6ce3180ca5b5f62520b56d8f523179a549dd27b6c200ac674ccb2f3754c4912a"
+        },
+        {
+          "path": "scripts/assets/infrastructure-state.mjs",
+          "changed": false,
+          "previousSha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8",
+          "sha256": "90a013a148e072f1e64740f57867f695d9d6ea59864ddcd66571682bfeb1f8a8"
+        },
+        {
+          "path": "src/content/scenes/atlas-authoring.json",
+          "changed": true,
+          "previousSha256": "3953677099e6ca9dbdc2a5d23feb3900e37156bc771cfe7a9e570d0e32d41fd6",
+          "sha256": "641544a632eb740424ef40ba1f08c3da51af070b0f46bf802417bfaeb0a41a74"
+        },
+        {
+          "path": "src/content/scenes/types.ts",
+          "changed": true,
+          "previousSha256": "5c732e44b2688ea8a9e7f270696099c52c90bbfbbf85632af0080b507b4ecd7c",
+          "sha256": "ae6644a64d631e52789972801eb4d59e258aabca1e1b2cc185d81a8b0885fbe2"
+        },
+        {
+          "path": "src/content/scenes/index.ts",
+          "changed": true,
+          "previousSha256": "dab312cf77186de76be01f80e07c8e38766d199c3b2046f97d615da06ca124ab",
+          "sha256": "a52886aace91b633dbdb54b94cb1368258a1159af38f0902631c153bc637ea13"
+        },
+        {
+          "path": "src/features/explorer/scene/atlas-world.mjs",
+          "changed": false,
+          "previousSha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e",
+          "sha256": "c4cf0ec8e5955551a445edb511c2f6a2d74554ad356df9a5950a60b61144569e"
+        },
+        {
+          "path": "src/content/scenes/generated.json",
+          "changed": true,
+          "previousSha256": "48819dcda15aa4182208776894ba547f9e7e778ed8f292f7bd5699623c94ec3a",
+          "sha256": "800e8eec660c311e83e7e363b1195bcbebb0c31e96d485f0d9b1b1d9d5ee96bb"
+        }
+      ],
+      "runs": [
+        {
+          "command": "rtk npm run assets:generate -- overview",
+          "startedAt": "2026-09-12T15:38:25.985Z",
+          "seconds": 1.7207239029999999,
+          "exitCode": 0,
+          "stdout": "Generated overview\n",
+          "stderr": ""
+        },
+        {
+          "command": "rtk npm run assets:generate -- hub",
+          "startedAt": "2026-09-12T15:38:27.719Z",
+          "seconds": 1.4377280259999998,
+          "exitCode": 0,
+          "stdout": "Generated hub\n",
+          "stderr": ""
+        }
+      ],
+      "assets": [
+        {
+          "path": "public/assets/scenes/detail-cnesdata.glb",
+          "candidateSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+          "generatedSha256": "3500b7a9e4dc14c191b2fdb15fe5870564413afd4d05b65839215ebe1438c5c2",
+          "candidateBytes": 58936,
+          "generatedBytes": 58936,
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/detail-infrastructure.glb",
+          "candidateSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+          "generatedSha256": "7714fcd9a43e82f86843ba9c4f7f148a9ad461f79fdd2846518921fa5c6f5894",
+          "candidateBytes": 22112,
+          "generatedBytes": 22112,
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-cnesdata.glb",
+          "candidateSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+          "generatedSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+          "candidateBytes": 54512,
+          "generatedBytes": 54512,
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-infrastructure.glb",
+          "candidateSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+          "generatedSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+          "candidateBytes": 9356,
+          "generatedBytes": 9356,
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-limnopulse.glb",
+          "candidateSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+          "generatedSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+          "candidateBytes": 108528,
+          "generatedBytes": 108528,
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/hub.glb",
+          "candidateSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+          "generatedSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+          "candidateBytes": 7000,
+          "generatedBytes": 7000,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+          "candidateSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+          "generatedSha256": "e12199afdde0a0cf277d42bbfabbbcab9f12a939f47c1d91968dba1887674d4d",
+          "candidateBytes": 40252,
+          "generatedBytes": 40252,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+          "candidateSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+          "generatedSha256": "815765c103e181e0bfe79472cbec72dcf26f1f33572426eaf37b76a1808f4a22",
+          "candidateBytes": 21088,
+          "generatedBytes": 21088,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+          "candidateSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+          "generatedSha256": "f8141536f1246cff03056f50843437bea5d091c83737550eb6979d527d4a21bf",
+          "candidateBytes": 26528,
+          "generatedBytes": 26528,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+          "candidateSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+          "generatedSha256": "9d27a734e97cb84b0687533915e8319122a79946c4312630a91c8d7b45bb9841",
+          "candidateBytes": 25812,
+          "generatedBytes": 25812,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+          "candidateSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+          "generatedSha256": "47c5ca5436a977ae0510755d847ccf044ee8aa0da45678ba2386dc43ba89b2ec",
+          "candidateBytes": 17456,
+          "generatedBytes": 17456,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+          "candidateSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+          "generatedSha256": "57f6c40f09b172751e7944ed7103608d6236c2c2e5ac8f957b5b0b4c4858556e",
+          "candidateBytes": 17864,
+          "generatedBytes": 17864,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-cnesdata-desktop.webp",
+          "candidateSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+          "generatedSha256": "5423b6c98a00566f0089f24ababef9f59afd5581de7d943e2db639aa3956295a",
+          "candidateBytes": 22130,
+          "generatedBytes": 22130,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-cnesdata-mobile.webp",
+          "candidateSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+          "generatedSha256": "f1cce8c2315490e0cf8fbf9d3ac0f8bd41f856fca12a35b219ea0a323d577122",
+          "candidateBytes": 14372,
+          "generatedBytes": 14372,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-infrastructure-desktop.webp",
+          "candidateSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+          "generatedSha256": "0fe50f2e430226e38f9d3f8232569773bc97849edeabb47a656f0ca18311eb41",
+          "candidateBytes": 19306,
+          "generatedBytes": 19306,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-infrastructure-mobile.webp",
+          "candidateSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+          "generatedSha256": "9851e6fa5fd089443d4f667c0cd5012fd73ff2ee10e17445528f0bc0faaf4a81",
+          "candidateBytes": 11488,
+          "generatedBytes": 11488,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-limnopulse-desktop.webp",
+          "candidateSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+          "generatedSha256": "55aabb614f11e0257ba1440146a05f62176e2840762192dbfeedc23b43d5ea6e",
+          "candidateBytes": 11874,
+          "generatedBytes": 11874,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-limnopulse-mobile.webp",
+          "candidateSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+          "generatedSha256": "9bdeb27ba62434f37e8aea127163b3d993aa68311b6976cb11517cddf0d2533e",
+          "candidateBytes": 7674,
+          "generatedBytes": 7674,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/hub-desktop.webp",
+          "candidateSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+          "generatedSha256": "80830b9b30d875e0338c7fac475f223ba7edd37a111d31dc8b56f85989f82df5",
+          "candidateBytes": 11688,
+          "generatedBytes": 11688,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/hub-mobile.webp",
+          "candidateSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+          "generatedSha256": "3d5896f7edfad1ad085f180bb183131cde907c5fbb053caf04103d5017550266",
+          "candidateBytes": 6964,
+          "generatedBytes": 6964,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/overview-desktop.webp",
+          "candidateSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+          "generatedSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+          "candidateBytes": 55612,
+          "generatedBytes": 55612,
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/overview-mobile.webp",
+          "candidateSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+          "generatedSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+          "candidateBytes": 44236,
+          "generatedBytes": 44236,
+          "equal": true
+        }
+      ],
+      "authoringChanges": [
+        {
+          "path": "layouts.desktop.camera.frustum.left",
+          "before": -12,
+          "after": -13.8
+        },
+        {
+          "path": "layouts.desktop.camera.frustum.right",
+          "before": 12,
+          "after": 13.8
+        },
+        {
+          "path": "layouts.desktop.camera.frustum.top",
+          "before": 8,
+          "after": 8.5
+        },
+        {
+          "path": "layouts.desktop.camera.frustum.bottom",
+          "before": -8,
+          "after": -9.9
+        },
+        {
+          "path": "layouts.desktop.interaction",
+          "after": {
+            "horizontalDegrees": 10,
+            "verticalDegrees": 3,
+            "minZoom": 0.9,
+            "maxZoom": 1.1
+          }
+        },
+        {
+          "path": "layouts.mobile.interaction",
+          "after": {
+            "horizontalDegrees": 5,
+            "verticalDegrees": 2.5,
+            "minZoom": 0.9,
+            "maxZoom": 1.05
+          }
+        }
+      ],
+      "candidateMetadataSha256": "acc1761a333ca37f3c1568c05f81330018a9b23332245a1117c19fa345ad66d8",
+      "unchangedAssetChecks": [
+        {
+          "path": "public/assets/scenes/detail-cnesdata.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/detail-infrastructure.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-cnesdata.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-infrastructure.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/district-limnopulse.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/scenes/hub.glb",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-cnesdata-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-cnesdata-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-failed-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-failed-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/detail-infrastructure-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-cnesdata-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-cnesdata-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-infrastructure-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-infrastructure-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-limnopulse-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/district-limnopulse-mobile.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/hub-desktop.webp",
+          "equal": true
+        },
+        {
+          "path": "public/assets/posters/hub-mobile.webp",
+          "equal": true
+        }
+      ],
+      "snapshotAt": "2026-09-12T15:38:25.984Z",
+      "metadataDifferencesAgainstCandidate": [],
+      "interactionMetadata": [
+        {
+          "variant": "desktop",
+          "authored": {
+            "horizontalDegrees": 10,
+            "verticalDegrees": 3,
+            "minZoom": 0.9,
+            "maxZoom": 1.1
+          },
+          "generated": {
+            "horizontalDegrees": 10,
+            "verticalDegrees": 3,
+            "minZoom": 0.9,
+            "maxZoom": 1.1
+          },
+          "equal": true
+        },
+        {
+          "variant": "mobile",
+          "authored": {
+            "horizontalDegrees": 5,
+            "verticalDegrees": 2.5,
+            "minZoom": 0.9,
+            "maxZoom": 1.05
+          },
+          "generated": {
+            "horizontalDegrees": 5,
+            "verticalDegrees": 2.5,
+            "minZoom": 0.9,
+            "maxZoom": 1.05
+          },
+          "equal": true
+        }
+      ],
+      "partialUnrequestedMetadata": [
+        {
+          "id": "district-cnesdata",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "district-infrastructure",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "district-limnopulse",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "detail-cnesdata",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "detail-infrastructure",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "overview",
+          "equal": true,
+          "differences": []
+        },
+        {
+          "id": "detail-infrastructure-failed",
+          "equal": true,
+          "differences": []
+        }
+      ],
+      "passed": true,
+      "finishedAt": "2026-09-12T15:38:29.158Z"
+    }
+  ],
+  "finalCandidateSnapshotVerifiedAt": "2026-09-12T15:43:56.346Z",
+  "finalCandidateStillMatchesSnapshot": true
+}

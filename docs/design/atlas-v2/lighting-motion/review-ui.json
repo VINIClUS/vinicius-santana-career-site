@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-09-12T18:03:07.077501+00:00",
+  "url": "http://localhost:4325/lighting-motion/review.html",
+  "method": "Real Chrome browser-client UI interactions: selected all 6 presentations at both sizes; read loaded image dimensions after every change. Clicked native video play controls and observed decoded playback.",
+  "combinations": 12,
+  "imageChecks": 60,
+  "allImagesLoaded": true,
+  "desktopVideoPlayback": [
+    {
+      "name": "atlas",
+      "duration": 12.28,
+      "readyState": 4,
+      "error": null
+    },
+    {
+      "name": "home",
+      "duration": 10.52,
+      "readyState": 4,
+      "error": null
+    }
+  ],
+  "finalBuildRefresh": {
+    "checkedAt": "2026-09-12T18:28:07.301984+00:00",
+    "captureSource": "lighting-motion-final-focus-round2",
+    "loadedImageWidths": [
+      1200,
+      1200,
+      1200,
+      1200,
+      1536
+    ],
+    "videosPaused": true,
+    "videoErrors": [],
+    "scope": "Reloaded unchanged review UI after final captures and videos; no new all-combinations or playback claim."
+  }
+}

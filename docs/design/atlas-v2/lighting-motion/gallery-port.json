@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-09-12T19:15:00.554Z",
+  "sourcePath": "scripts/gallery/verify.mjs",
+  "sourceSha256": "f91fceb4d5f2ddd88a95f1d7458ff631f08bde68bac5db81cbfecd45b6523053",
+  "adaptedSha256": "66001b246c5805758f6d219e328ad762a27cf087338308a46a8be0b924a1e1eb",
+  "port": 33603,
+  "adaptation": "Only replace the four hardcoded 4323 port literals; all assertions, server arguments and browser options are otherwise unchanged.",
+  "exitCode": 0,
+  "signal": null,
+  "finishedAt": "2026-09-12T19:15:05.298Z"
+}

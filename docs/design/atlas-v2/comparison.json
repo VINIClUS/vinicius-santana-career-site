@@ -1,0 +1,1299 @@
+{
+  "generatedAt": "2026-09-12T15:52:20.437Z",
+  "inputs": {
+    "baseline": "baseline/metrics.json",
+    "candidate": "candidate/metrics.json",
+    "baselineInventory": "baseline/inventory.json",
+    "candidateInventory": "candidate/inventory.json"
+  },
+  "source": {
+    "baseline": "773022dee346f9e614b4b227aaf1b38fa721ec1c",
+    "candidate": "773022d+blockout"
+  },
+  "comparability": {
+    "passed": true,
+    "matches": {
+      "scriptSha256": true,
+      "browserVersion": true,
+      "browserName": true,
+      "environment": true,
+      "profile": true,
+      "runsPerCondition": true,
+      "primaryVisitCounts": true,
+      "diagnosticVisitCounts": true,
+      "sequential": true,
+      "scriptStillUnchanged": true
+    },
+    "buildConfiguration": [
+      {
+        "path": "astro.config.mjs",
+        "baselineSha256": "0dd1ba3ae55f8125e4c6f32e753df5e7ade00c81208a2ddef6476c764fa0a0bb",
+        "candidateSha256": "0dd1ba3ae55f8125e4c6f32e753df5e7ade00c81208a2ddef6476c764fa0a0bb",
+        "equal": true
+      },
+      {
+        "path": "package.json",
+        "baselineSha256": "b912654e1bd610eb799b15625fcc478cff6101e7c3214950bba6597a69425c64",
+        "candidateSha256": "b912654e1bd610eb799b15625fcc478cff6101e7c3214950bba6597a69425c64",
+        "equal": true
+      },
+      {
+        "path": "package-lock.json",
+        "baselineSha256": "d6d150a52a5873082b526d309173df5d5d9603a5a3d00510572b823e4f1dc93b",
+        "candidateSha256": "d6d150a52a5873082b526d309173df5d5d9603a5a3d00510572b823e4f1dc93b",
+        "equal": true
+      },
+      {
+        "path": ".github/workflows/deploy-site.yml",
+        "baselineSha256": "6cc4d70ff9592994a12d1b1f23fca84bd038d3827418e803fce63703f84f1bf5",
+        "candidateSha256": "6cc4d70ff9592994a12d1b1f23fca84bd038d3827418e803fce63703f84f1bf5",
+        "equal": true
+      }
+    ],
+    "browserVersion": "153.0.8010.12",
+    "scriptSha256": "3d094f25eef896bf132f48c496f08a56e83c730063d35f490fe6ebb74b865e90",
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "linux",
+      "release": "7.0.0-31-generic",
+      "arch": "x64",
+      "cpu": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
+      "cpuCount": 8
+    },
+    "profile": {
+      "network": {
+        "downloadMbps": 10,
+        "uploadMbps": 1,
+        "latencyMs": 40,
+        "downloadThroughput": 1250000,
+        "uploadThroughput": 125000
+      },
+      "cpuSlowdownMultiplier": 4,
+      "coldCache": true,
+      "deviceScaleFactor": 1,
+      "headless": true,
+      "reducedMotion": "no-preference",
+      "launchArgs": []
+    },
+    "baselinePeriod": {
+      "start": "2026-09-12T15:21:22.615Z",
+      "end": "2026-09-12T15:22:50.950Z"
+    },
+    "candidatePeriod": {
+      "start": "2026-09-12T15:48:05.495Z",
+      "end": "2026-09-12T15:49:32.137Z"
+    },
+    "executablePathCaveat": "metrics.browser.executablePath is Playwright's default full-Chrome path. Headless launches used installed chromium_headless_shell-1243; the browser version was observed from each running browser."
+  },
+  "method": {
+    "summary": "Median of three sequential cold visits per route and viewport, separately for each build. Exact renderer.info counters come from one separate instrumented diagnostic visit per route/viewport; its timing and transfers are excluded.",
+    "html": "DCL and FCP are usable-HTML proxies supported by heading/CTA CSS visibility, nonzero bounds and viewport intersection at DCL. Early RAF layout-visibility timestamps can precede paint and are not pixel visibility times.",
+    "poster": "loadObservedAt is a captured image load event; complete/natural dimensions validate decoding. Response-end timing is retained separately.",
+    "bytes": "Resource Timing transferSize includes headers; encodedBodySize is compressed body; decodedBodySize is available per resource. All byte values are decimal.",
+    "regressionGate": "A condition triggers review when scene-complete time or total long-task duration has a candidate median more than 20% above the baseline median, with at least two of three candidate visits above that baseline median ×1.2 threshold. Single-visit exceedances are listed separately.",
+    "requestIsolation": "Observed request URLs are checked against the exact four overview GLBs, overview posters, known project-detail script entrypoints extracted from built detail pages, and explicit detail/simulation script names. This is request-level evidence, not a claim about all text in shared bundles."
+  },
+  "conditions": [
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "baseline": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 435,
+          "load": 435.1000000014901,
+          "firstContentfulPaint": 340,
+          "htmlAndCtaLayoutVisible": 132.60000000149012,
+          "htmlAndCtaInViewport": 132.60000000149012,
+          "firstGlDraw": 1316.8999999985099,
+          "sceneComplete": 1515.699999999255
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 316.19999999925494,
+          "responseEnd": 146.30000000074506,
+          "naturalWidth": 1200,
+          "naturalHeight": 800
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 8,
+            "transferSize": 214324,
+            "encodedBodySize": 211924,
+            "decodedBodySize": 793096
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 193844,
+            "encodedBodySize": 192644,
+            "decodedBodySize": 192644
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 34956,
+            "encodedBodySize": 34656,
+            "decodedBodySize": 34656
+          }
+        },
+        "longTasks": {
+          "count": 6,
+          "totalDuration": 1145,
+          "maxDuration": 578
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 1,
+          "uniquePerRenderStats": [
+            {
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1221.5,
+              "frame": 1,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2008.199999999255,
+            2007.300000000745,
+            2005
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1575.3999999985099,
+          1420.5,
+          1515.699999999255
+        ],
+        "visitLongTaskTotalsMs": [
+          1145,
+          909,
+          1236
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "candidate": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 345.30000000074506,
+          "load": 345.3999999985099,
+          "firstContentfulPaint": 332,
+          "htmlAndCtaLayoutVisible": 121.39999999850988,
+          "htmlAndCtaInViewport": 121.39999999850988,
+          "firstGlDraw": 1184.2999999970198,
+          "sceneComplete": 1221.199999999255
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 285.29999999701977,
+          "responseEnd": 158.79999999701977,
+          "naturalWidth": 1200,
+          "naturalHeight": 800
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 7,
+            "transferSize": 224548,
+            "encodedBodySize": 222448,
+            "decodedBodySize": 826115
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 180596,
+            "encodedBodySize": 179396,
+            "decodedBodySize": 179396
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 55912,
+            "encodedBodySize": 55612,
+            "decodedBodySize": 55612
+          }
+        },
+        "longTasks": {
+          "count": 4,
+          "totalDuration": 755,
+          "maxDuration": 342
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 1,
+          "uniquePerRenderStats": [
+            {
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 960.5,
+              "frame": 1,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2012.1000000014901,
+            2009.5,
+            2004.5999999977648
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1221.199999999255,
+          1263.199999999255,
+          1080.199999999255
+        ],
+        "visitLongTaskTotalsMs": [
+          755,
+          832,
+          619
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "changePercent": {
+        "sceneComplete": -19.429966352190064,
+        "longTaskTotal": -34.06113537117904,
+        "jsTransfer": 4.770347697877986,
+        "modelTransfer": -6.8343616516373995,
+        "posterTransfer": 59.94965098981577,
+        "rendererCalls": -91.88445667125173,
+        "rendererTriangles": -84.78500551267916
+      }
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "baseline": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 420.9000000022352,
+          "load": 420.9000000022352,
+          "firstContentfulPaint": 292,
+          "htmlAndCtaLayoutVisible": 166.40000000223517,
+          "htmlAndCtaInViewport": 166.40000000223517,
+          "firstGlDraw": 1289.6000000014901,
+          "sceneComplete": 1441.199999999255
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 283.1000000014901,
+          "responseEnd": 143.30000000074506,
+          "naturalWidth": 720,
+          "naturalHeight": 900
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 8,
+            "transferSize": 214324,
+            "encodedBodySize": 211924,
+            "decodedBodySize": 793096
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 193844,
+            "encodedBodySize": 192644,
+            "decodedBodySize": 192644
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 29598,
+            "encodedBodySize": 29298,
+            "decodedBodySize": 29298
+          }
+        },
+        "longTasks": {
+          "count": 5,
+          "totalDuration": 842,
+          "maxDuration": 420
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 1,
+          "uniquePerRenderStats": [
+            {
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1276,
+              "frame": 1,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2009.1000000014901,
+            2006.5,
+            2007.9000000022352
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1337.699999999255,
+          1465.4000000022352,
+          1441.199999999255
+        ],
+        "visitLongTaskTotalsMs": [
+          829,
+          842,
+          898
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "candidate": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 319.80000000074506,
+          "load": 319.80000000074506,
+          "firstContentfulPaint": 264,
+          "htmlAndCtaLayoutVisible": 124.19999999925494,
+          "htmlAndCtaInViewport": 124.19999999925494,
+          "firstGlDraw": 1069.8999999985099,
+          "sceneComplete": 1108.8999999985099
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 259.69999999925494,
+          "responseEnd": 146.89999999850988,
+          "naturalWidth": 720,
+          "naturalHeight": 900
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 7,
+            "transferSize": 224548,
+            "encodedBodySize": 222448,
+            "decodedBodySize": 826115
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 180596,
+            "encodedBodySize": 179396,
+            "decodedBodySize": 179396
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 44536,
+            "encodedBodySize": 44236,
+            "decodedBodySize": 44236
+          }
+        },
+        "longTasks": {
+          "count": 4,
+          "totalDuration": 552,
+          "maxDuration": 209
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 1,
+          "uniquePerRenderStats": [
+            {
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 963.6999999992549,
+              "frame": 1,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2006.6000000014901,
+            2007.300000000745,
+            2003.9000000022352
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1129.800000000745,
+          1108.8999999985099,
+          1061.7999999970198
+        ],
+        "visitLongTaskTotalsMs": [
+          593,
+          547,
+          552
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "changePercent": {
+        "sceneComplete": -23.057174576805217,
+        "longTaskTotal": -34.44180522565321,
+        "jsTransfer": 4.770347697877986,
+        "modelTransfer": -6.8343616516373995,
+        "posterTransfer": 50.469626326103125,
+        "rendererCalls": -91.88445667125173,
+        "rendererTriangles": -84.78500551267916
+      }
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "baseline": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 455.6000000014901,
+          "load": 457.6000000014901,
+          "firstContentfulPaint": 428,
+          "htmlAndCtaLayoutVisible": 122.60000000149012,
+          "htmlAndCtaInViewport": 122.60000000149012,
+          "firstGlDraw": 1195.6000000014901,
+          "sceneComplete": 1315.5
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 399.5,
+          "responseEnd": 137.90000000223517,
+          "naturalWidth": 1200,
+          "naturalHeight": 800
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 7,
+            "transferSize": 157563,
+            "encodedBodySize": 155463,
+            "decodedBodySize": 609385
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 193844,
+            "encodedBodySize": 192644,
+            "decodedBodySize": 192644
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 34956,
+            "encodedBodySize": 34656,
+            "decodedBodySize": 34656
+          }
+        },
+        "longTasks": {
+          "count": 5,
+          "totalDuration": 1002,
+          "maxDuration": 428
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 2,
+          "uniquePerRenderStats": [
+            {
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1359.300000000745,
+              "frame": 1,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            },
+            {
+              "rendererId": 1,
+              "at": 1594.5,
+              "frame": 2,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2009.699999999255,
+            2005.300000000745,
+            2008.199999999255
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1315.5,
+          1437.6000000014901,
+          1292.1000000014901
+        ],
+        "visitLongTaskTotalsMs": [
+          913,
+          1116,
+          1002
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "candidate": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 361.30000000074506,
+          "load": 362.1000000014901,
+          "firstContentfulPaint": 380,
+          "htmlAndCtaLayoutVisible": 125.39999999850988,
+          "htmlAndCtaInViewport": 125.39999999850988,
+          "firstGlDraw": 1049.8999999985099,
+          "sceneComplete": 1089.800000000745
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 357.80000000074506,
+          "responseEnd": 156.60000000149012,
+          "naturalWidth": 1200,
+          "naturalHeight": 800
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 5,
+            "transferSize": 166559,
+            "encodedBodySize": 165059,
+            "decodedBodySize": 639943
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 180596,
+            "encodedBodySize": 179396,
+            "decodedBodySize": 179396
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 55912,
+            "encodedBodySize": 55612,
+            "decodedBodySize": 55612
+          }
+        },
+        "longTasks": {
+          "count": 3,
+          "totalDuration": 538,
+          "maxDuration": 289
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 2,
+          "uniquePerRenderStats": [
+            {
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1019.0999999977648,
+              "frame": 1,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            },
+            {
+              "rendererId": 1,
+              "at": 1182.5999999977648,
+              "frame": 2,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2008.199999999255,
+            2008.199999999255,
+            2005.6000000014901
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1086.300000000745,
+          1115.6000000014901,
+          1089.800000000745
+        ],
+        "visitLongTaskTotalsMs": [
+          538,
+          558,
+          534
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "changePercent": {
+        "sceneComplete": -17.15697453434093,
+        "longTaskTotal": -46.30738522954092,
+        "jsTransfer": 5.709462246847297,
+        "modelTransfer": -6.8343616516373995,
+        "posterTransfer": 59.94965098981577,
+        "rendererCalls": -91.88445667125173,
+        "rendererTriangles": -84.78500551267916
+      }
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "baseline": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 425,
+          "load": 426,
+          "firstContentfulPaint": 396,
+          "htmlAndCtaLayoutVisible": 128.89999999850988,
+          "htmlAndCtaInViewport": 128.89999999850988,
+          "firstGlDraw": 1261.5,
+          "sceneComplete": 1396.300000000745
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 391.6000000014901,
+          "responseEnd": 139.59999999776483,
+          "naturalWidth": 720,
+          "naturalHeight": 900
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 7,
+            "transferSize": 157563,
+            "encodedBodySize": 155463,
+            "decodedBodySize": 609385
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 193844,
+            "encodedBodySize": 192644,
+            "decodedBodySize": 192644
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 29598,
+            "encodedBodySize": 29298,
+            "decodedBodySize": 29298
+          }
+        },
+        "longTasks": {
+          "count": 5,
+          "totalDuration": 905,
+          "maxDuration": 433
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 2,
+          "uniquePerRenderStats": [
+            {
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1550.4000000022352,
+              "frame": 1,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            },
+            {
+              "rendererId": 1,
+              "at": 1826.7000000029802,
+              "frame": 2,
+              "calls": 727,
+              "triangles": 23582,
+              "points": 0,
+              "lines": 77,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2009.300000000745,
+            2008.5,
+            2013.699999999255
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1396.300000000745,
+          1235.7999999970198,
+          1422.8999999985099
+        ],
+        "visitLongTaskTotalsMs": [
+          1026,
+          862,
+          905
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "candidate": {
+        "sampleCount": 3,
+        "timingsMs": {
+          "domContentLoaded": 343.3999999985099,
+          "load": 343.5999999977648,
+          "firstContentfulPaint": 332,
+          "htmlAndCtaLayoutVisible": 120,
+          "htmlAndCtaInViewport": 120,
+          "firstGlDraw": 993.3000000007451,
+          "sceneComplete": 1033.3999999985099
+        },
+        "htmlAtDcl": {
+          "headingsVisible": 3,
+          "ctasVisible": 3,
+          "headingsInViewport": 3,
+          "ctasInViewport": 3
+        },
+        "poster": {
+          "allLoaded": true,
+          "loadObservedAt": 325.5,
+          "responseEnd": 144.39999999850988,
+          "naturalWidth": 720,
+          "naturalHeight": 900
+        },
+        "resources": {
+          "javascript": {
+            "requestCount": 5,
+            "transferSize": 166559,
+            "encodedBodySize": 165059,
+            "decodedBodySize": 639943
+          },
+          "model": {
+            "requestCount": 4,
+            "transferSize": 180596,
+            "encodedBodySize": 179396,
+            "decodedBodySize": 179396
+          },
+          "poster": {
+            "requestCount": 1,
+            "transferSize": 44536,
+            "encodedBodySize": 44236,
+            "decodedBodySize": 44236
+          }
+        },
+        "longTasks": {
+          "count": 3,
+          "totalDuration": 519,
+          "maxDuration": 275
+        },
+        "renderer": {
+          "diagnosticVisits": 1,
+          "observedRenders": 2,
+          "uniquePerRenderStats": [
+            {
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048
+            }
+          ],
+          "frames": [
+            {
+              "rendererId": 1,
+              "at": 1054.8999999985099,
+              "frame": 1,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            },
+            {
+              "rendererId": 1,
+              "at": 1198.699999999255,
+              "frame": 2,
+              "calls": 59,
+              "triangles": 3588,
+              "points": 0,
+              "lines": 2048,
+              "autoReset": true
+            }
+          ]
+        },
+        "idle": {
+          "primaryWindowDraws": [
+            0,
+            0,
+            0
+          ],
+          "primaryWindowDurations": [
+            2008.3999999985099,
+            2006.300000000745,
+            2006
+          ],
+          "diagnosticWindowDraws": 0
+        },
+        "visitSceneCompleteMs": [
+          1097.300000000745,
+          981.2000000029802,
+          1033.3999999985099
+        ],
+        "visitLongTaskTotalsMs": [
+          553,
+          512,
+          519
+        ],
+        "allReady": true,
+        "errors": [],
+        "failedRequests": []
+      },
+      "changePercent": {
+        "sceneComplete": -25.99011673723709,
+        "longTaskTotal": -42.65193370165746,
+        "jsTransfer": 5.709462246847297,
+        "modelTransfer": -6.8343616516373995,
+        "posterTransfer": 50.469626326103125,
+        "rendererCalls": -91.88445667125173,
+        "rendererTriangles": -84.78500551267916
+      }
+    }
+  ],
+  "regressionGate": {
+    "thresholdPercent": 20,
+    "metrics": [
+      "sceneComplete",
+      "longTaskTotal"
+    ],
+    "triggered": false,
+    "conditions": [
+      {
+        "route": "/explore/",
+        "width": 1440,
+        "metric": "sceneComplete",
+        "baselineMedian": 1515.699999999255,
+        "candidateMedian": 1221.199999999255,
+        "changePercent": -19.429966352190064,
+        "threshold": 1818.8399999991059,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/explore/",
+        "width": 1440,
+        "metric": "longTaskTotal",
+        "baselineMedian": 1145,
+        "candidateMedian": 755,
+        "changePercent": -34.06113537117904,
+        "threshold": 1374,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/explore/",
+        "width": 390,
+        "metric": "sceneComplete",
+        "baselineMedian": 1441.199999999255,
+        "candidateMedian": 1108.8999999985099,
+        "changePercent": -23.057174576805217,
+        "threshold": 1729.4399999991058,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/explore/",
+        "width": 390,
+        "metric": "longTaskTotal",
+        "baselineMedian": 842,
+        "candidateMedian": 552,
+        "changePercent": -34.44180522565321,
+        "threshold": 1010.4,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "metric": "sceneComplete",
+        "baselineMedian": 1315.5,
+        "candidateMedian": 1089.800000000745,
+        "changePercent": -17.15697453434093,
+        "threshold": 1578.6,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "metric": "longTaskTotal",
+        "baselineMedian": 1002,
+        "candidateMedian": 538,
+        "changePercent": -46.30738522954092,
+        "threshold": 1202.3999999999999,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "metric": "sceneComplete",
+        "baselineMedian": 1396.300000000745,
+        "candidateMedian": 1033.3999999985099,
+        "changePercent": -25.99011673723709,
+        "threshold": 1675.560000000894,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "metric": "longTaskTotal",
+        "baselineMedian": 905,
+        "candidateMedian": 519,
+        "changePercent": -42.65193370165746,
+        "threshold": 1086,
+        "visitsAboveThreshold": [],
+        "triggered": false
+      }
+    ],
+    "isolatedExceedances": []
+  },
+  "requestIsolation": [
+    {
+      "build": "baseline",
+      "visits": 12,
+      "observedClassifiedRequests": 150,
+      "projectDetailEntrypoints": [
+        "/_astro/_project_.astro_astro_type_script_index_0_lang.BAV9UQwj.js"
+      ],
+      "forbiddenRequests": [],
+      "modelPaths": [
+        "/assets/scenes/district-cnesdata.glb",
+        "/assets/scenes/district-infrastructure.glb",
+        "/assets/scenes/district-limnopulse.glb",
+        "/assets/scenes/hub.glb"
+      ],
+      "allModelsAreOverview": true,
+      "posterPaths": [
+        "/assets/posters/overview-desktop.webp",
+        "/assets/posters/overview-mobile.webp"
+      ],
+      "onlyOverviewPosters": true,
+      "uniqueJavascriptPaths": [
+        "/_astro/composition.B4fhAqux.js",
+        "/_astro/districts.DZ7i_Qno.js",
+        "/_astro/index.astro_astro_type_script_index_0_lang.B-wi1W3W.js",
+        "/_astro/index.astro_astro_type_script_index_0_lang.CgJ4As9W.js",
+        "/_astro/preload-helper.CxFQXtKk.js",
+        "/_astro/preview.BF-yKs_3.js",
+        "/_astro/projects.q_jrk2kO.js",
+        "/_astro/renderer.CnsCGb9V.js",
+        "/_astro/resources.bqh5LE5E.js",
+        "/_astro/scheduler.B4IZwwFr.js"
+      ],
+      "passed": true
+    },
+    {
+      "build": "candidate",
+      "visits": 12,
+      "observedClassifiedRequests": 132,
+      "projectDetailEntrypoints": [
+        "/_astro/_project_.astro_astro_type_script_index_0_lang.BslkCBJQ.js"
+      ],
+      "forbiddenRequests": [],
+      "modelPaths": [
+        "/assets/scenes/district-cnesdata.glb",
+        "/assets/scenes/district-infrastructure.glb",
+        "/assets/scenes/district-limnopulse.glb",
+        "/assets/scenes/hub.glb"
+      ],
+      "allModelsAreOverview": true,
+      "posterPaths": [
+        "/assets/posters/overview-desktop.webp",
+        "/assets/posters/overview-mobile.webp"
+      ],
+      "onlyOverviewPosters": true,
+      "uniqueJavascriptPaths": [
+        "/_astro/composition.B2BkDU3d.js",
+        "/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+        "/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+        "/_astro/preload-helper.CxFQXtKk.js",
+        "/_astro/preview.Dxn8ZpT5.js",
+        "/_astro/projects.q_jrk2kO.js",
+        "/_astro/renderer.BGnm5_pg.js",
+        "/_astro/resources.Hp3WgvWT.js",
+        "/_astro/scheduler.B4IZwwFr.js"
+      ],
+      "passed": true
+    }
+  ],
+  "finalIntegrity": {
+    "checkedAt": "2026-09-12T15:52:20.591Z",
+    "sourceFilesChecked": 135,
+    "builtFilesChecked": 72,
+    "mismatches": [],
+    "servedChecks": [
+      {
+        "path": "/",
+        "status": 200,
+        "expectedSha256": "168a81abe42171228f59cb5be6ff812e9c8e9b2f73a158e9176c91e1fec6c478",
+        "actualSha256": "168a81abe42171228f59cb5be6ff812e9c8e9b2f73a158e9176c91e1fec6c478",
+        "equal": true
+      },
+      {
+        "path": "/explore/",
+        "status": 200,
+        "expectedSha256": "abc2dbe4445ef372c0fae2fcd855b7a8326007da4918a37b4df328a7e67ab4f9",
+        "actualSha256": "abc2dbe4445ef372c0fae2fcd855b7a8326007da4918a37b4df328a7e67ab4f9",
+        "equal": true
+      },
+      {
+        "path": "/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+        "status": 200,
+        "expectedSha256": "b8ba3015622db311d5829dff00bc71c6a1c9d82508db5a3b79048b50d0f28c0a",
+        "actualSha256": "b8ba3015622db311d5829dff00bc71c6a1c9d82508db5a3b79048b50d0f28c0a",
+        "equal": true
+      },
+      {
+        "path": "/_astro/preload-helper.CxFQXtKk.js",
+        "status": 200,
+        "expectedSha256": "b39ea8a0a9ff7dd6b08f09d4cc161bbfc41f2039d1606fecbaed8f165af4070d",
+        "actualSha256": "b39ea8a0a9ff7dd6b08f09d4cc161bbfc41f2039d1606fecbaed8f165af4070d",
+        "equal": true
+      },
+      {
+        "path": "/_astro/projects.q_jrk2kO.js",
+        "status": 200,
+        "expectedSha256": "730e1bd2df3907f0f93dd3932ddec3795faedf5a58e15b88b3b0d7c4daa46bbe",
+        "actualSha256": "730e1bd2df3907f0f93dd3932ddec3795faedf5a58e15b88b3b0d7c4daa46bbe",
+        "equal": true
+      },
+      {
+        "path": "/_astro/renderer.BGnm5_pg.js",
+        "status": 200,
+        "expectedSha256": "9e7e26d4d4098ce11226e813abef40193fe2ca9d135bf585b1a66d0a3956329d",
+        "actualSha256": "9e7e26d4d4098ce11226e813abef40193fe2ca9d135bf585b1a66d0a3956329d",
+        "equal": true
+      },
+      {
+        "path": "/_astro/scheduler.B4IZwwFr.js",
+        "status": 200,
+        "expectedSha256": "3129a47ec24a73ceb63c69a438293df714292044d12319e40d638ad70b1de1dc",
+        "actualSha256": "3129a47ec24a73ceb63c69a438293df714292044d12319e40d638ad70b1de1dc",
+        "equal": true
+      },
+      {
+        "path": "/_astro/resources.Hp3WgvWT.js",
+        "status": 200,
+        "expectedSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d",
+        "actualSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d",
+        "equal": true
+      },
+      {
+        "path": "/_astro/composition.B2BkDU3d.js",
+        "status": 200,
+        "expectedSha256": "f571e85ab4b77fb2d4843428d036d4c5cf1e70632d08c854f3f562741ebf3d50",
+        "actualSha256": "f571e85ab4b77fb2d4843428d036d4c5cf1e70632d08c854f3f562741ebf3d50",
+        "equal": true
+      },
+      {
+        "path": "/assets/scenes/hub.glb",
+        "status": 200,
+        "expectedSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+        "actualSha256": "bb0a93d00722956cf23f53d287086d6e3e109c83301a1f245187f6fad489c73e",
+        "equal": true
+      },
+      {
+        "path": "/assets/scenes/district-cnesdata.glb",
+        "status": 200,
+        "expectedSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+        "actualSha256": "d8911191b2e67d5017fa3255ae79f673cb9006ef4163910709d5f1db18f48ba6",
+        "equal": true
+      },
+      {
+        "path": "/assets/scenes/district-limnopulse.glb",
+        "status": 200,
+        "expectedSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+        "actualSha256": "5a46fd679ec6ece97a38b994ac6c3ae36b2051b15b1e3c1f5dfd2bbca60afe78",
+        "equal": true
+      },
+      {
+        "path": "/assets/scenes/district-infrastructure.glb",
+        "status": 200,
+        "expectedSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+        "actualSha256": "3410464ad57b75c0d83dff5c30c9c4abf174232c41e29dad09aaf83e3101398b",
+        "equal": true
+      },
+      {
+        "path": "/assets/posters/overview-desktop.webp",
+        "status": 200,
+        "expectedSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+        "actualSha256": "b52323df41fca4107d341c2cc3a340f6db371a59696d0be53659284d48cac4fe",
+        "equal": true
+      },
+      {
+        "path": "/assets/posters/overview-mobile.webp",
+        "status": 200,
+        "expectedSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+        "actualSha256": "de537540194a59e61d75c075ab117ea437c15d84abde6d6b4beb9d91f3716cc1",
+        "equal": true
+      },
+      {
+        "path": "/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+        "status": 200,
+        "expectedSha256": "87c120ca6d4db114e85bc4e1ef76a466a6302fd9255ec6b9d9cf828c02d5788f",
+        "actualSha256": "87c120ca6d4db114e85bc4e1ef76a466a6302fd9255ec6b9d9cf828c02d5788f",
+        "equal": true
+      },
+      {
+        "path": "/_astro/preview.Dxn8ZpT5.js",
+        "status": 200,
+        "expectedSha256": "f33985df3785e66ceea9ff4601b07d76331d3a9979ff35c1feee632148f5456f",
+        "actualSha256": "f33985df3785e66ceea9ff4601b07d76331d3a9979ff35c1feee632148f5456f",
+        "equal": true
+      }
+    ],
+    "passed": true
+  },
+  "passed": true
+}

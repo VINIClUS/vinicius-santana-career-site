@@ -1,0 +1,36 @@
+{
+  "startedAt": "2026-09-12T19:08:56.059Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.179223298,
+      "log": null
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.230799385,
+      "log": null
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 2.5761274649999995,
+      "log": null
+    },
+    {
+      "name": "gallery",
+      "command": "rtk npm run gallery:verify",
+      "exitCode": 1,
+      "seconds": 0.7505669630000011,
+      "log": null
+    }
+  ],
+  "finishedAt": "2026-09-12T19:09:06.800Z",
+  "passed": false,
+  "logAvailability": "Only the command/exit records for this earlier attempt were retained here; its log paths had already been reused by later runs. Gallery failed because port4323was occupied, then passed with the port-only adaptation. No later passing log is presented as this failed attempt."
+}

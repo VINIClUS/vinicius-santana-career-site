@@ -1,0 +1,37 @@
+14:12:40 [content] Syncing content
+14:12:40 [content] Synced content
+14:12:40 [types] Generated 642ms
+14:12:40 [build] output: "static"
+14:12:40 [build] mode: "static"
+14:12:40 [build] directory: /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/dist/
+14:12:40 [build] Collecting build info...
+14:12:40 [build] ✓ Completed in 696ms.
+14:12:40 [build] Building static entrypoints...
+14:12:40 [vite] ✓ built in 244ms
+14:12:41 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+14:12:41 [vite] ✓ built in 352ms
+14:12:41 [build] Rearranging server assets...
+ generating static routes 
+14:12:41   ├─ /404.html (+10ms) 
+14:12:41   ├─ /about/index.html (+3ms) 
+14:12:41   ├─ /explore/cnesdata/index.html (+5ms) 
+14:12:41   ├─ /explore/limnopulse/index.html (+3ms) 
+14:12:41   ├─ /explore/infrastructure/index.html (+3ms) 
+14:12:41   ├─ /explore/index.html (+5ms) 
+14:12:41   ├─ /privacy/index.html (+2ms) 
+14:12:41   ├─ /resume/index.html (+2ms) 
+14:12:41   ├─ /robots.txt (+2ms) 
+14:12:41   ├─ /work/index.html (+2ms) 
+14:12:41   ├─ /work/cnesdata/index.html (+1ms) 
+14:12:41   ├─ /work/limnopulse/index.html (+1ms) 
+14:12:41   ├─ /work/infrastructure/index.html (+1ms) 
+14:12:41   ├─ /index.html (+2ms) 
+14:12:41 ✓ Completed in 68ms.
+14:12:41 [build] ✓ Completed in 700ms.
+14:12:41 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+14:12:41 [build] 13 page(s) built in 1.41s
+14:12:41 [build] Complete!

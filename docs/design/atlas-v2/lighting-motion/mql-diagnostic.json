@@ -1,0 +1,172 @@
+{
+  "startedAt": "2026-09-12T18:40:22.661Z",
+  "hypothesis": "Reading a held MediaQueryList.matches in a timer before change dispatch can update its cached state and suppress the native change event.",
+  "results": [
+    {
+      "cpu": 1,
+      "reducedAt": 309.69999999925494,
+      "mode": "listener-only",
+      "initial": false,
+      "changes": [
+        {
+          "at": 314.8999999985099,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [],
+      "ticks": 0,
+      "scheduleStopped": false,
+      "finalMatches": true,
+      "observedAt": 2318.199999999255
+    },
+    {
+      "cpu": 1,
+      "reducedAt": 289.5,
+      "mode": "timer-matches",
+      "initial": false,
+      "changes": [
+        {
+          "at": 293.80000000074506,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [
+        {
+          "at": 332.69999999925494,
+          "matches": true
+        }
+      ],
+      "ticks": 7,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2298.699999999255
+    },
+    {
+      "cpu": 1,
+      "reducedAt": 287,
+      "mode": "timer-raf-matches",
+      "initial": false,
+      "changes": [
+        {
+          "at": 293.80000000074506,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [
+        {
+          "at": 293.9000000022352,
+          "matches": true
+        }
+      ],
+      "ticks": 5,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2290.800000000745
+    },
+    {
+      "cpu": 1,
+      "reducedAt": 299.30000000074506,
+      "mode": "timer-raf-cached",
+      "initial": false,
+      "changes": [
+        {
+          "at": 306.5,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [],
+      "ticks": 6,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2309.39999999851
+    },
+    {
+      "cpu": 4,
+      "reducedAt": 303.5,
+      "mode": "listener-only",
+      "initial": false,
+      "changes": [
+        {
+          "at": 306.19999999925494,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [],
+      "ticks": 0,
+      "scheduleStopped": false,
+      "finalMatches": true,
+      "observedAt": 2307.800000000745
+    },
+    {
+      "cpu": 4,
+      "reducedAt": 301.5999999977648,
+      "mode": "timer-matches",
+      "initial": false,
+      "changes": [
+        {
+          "at": 304.3999999985099,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [
+        {
+          "at": 305.3999999985099,
+          "matches": true
+        }
+      ],
+      "ticks": 6,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2306
+    },
+    {
+      "cpu": 4,
+      "reducedAt": 299.69999999925494,
+      "mode": "timer-raf-matches",
+      "initial": false,
+      "changes": [
+        {
+          "at": 311.69999999925494,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [
+        {
+          "at": 337.30000000074506,
+          "matches": true
+        }
+      ],
+      "ticks": 6,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2304.10000000149
+    },
+    {
+      "cpu": 4,
+      "reducedAt": 301,
+      "mode": "timer-raf-cached",
+      "initial": false,
+      "changes": [
+        {
+          "at": 303,
+          "matches": true,
+          "isTrusted": true
+        }
+      ],
+      "changedReads": [],
+      "ticks": 6,
+      "scheduleStopped": true,
+      "finalMatches": true,
+      "observedAt": 2305.39999999851
+    }
+  ],
+  "browser": "153.0.8010.12",
+  "finishedAt": "2026-09-12T18:40:41.300Z"
+}

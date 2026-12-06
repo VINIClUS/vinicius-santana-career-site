@@ -1,0 +1,61 @@
+{
+  "measuredStates": 110,
+  "viewports": [
+    320,
+    360,
+    390,
+    700,
+    701,
+    768,
+    779,
+    780,
+    1440,
+    1920
+  ],
+  "minFontCssPx": 14,
+  "minTargetWidthCssPx": 100.984375,
+  "minTargetHeightCssPx": 44,
+  "initialParity": [
+    {
+      "width": 320,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 360,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 390,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 700,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 701,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 768,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 779,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 780,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 1440,
+      "maxDifferenceCssPx": 0.0
+    },
+    {
+      "width": 1920,
+      "maxDifferenceCssPx": 0.0
+    }
+  ],
+  "maxInitialAnchorDifferenceCssPx": 0.0
+}

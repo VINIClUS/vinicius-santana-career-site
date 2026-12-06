@@ -1,0 +1,190 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs
+
+Running 105 tests using 1 worker
+
+(node:391074) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 tests/browser/ambient-motion.spec.ts:26:3 › Home ambient motion runs, pauses without draws, and resumes by keyboard (10.2s)
+  ✓    2 tests/browser/ambient-motion.spec.ts:73:3 › Home reduced motion stays authored and responds to preference changes (7.6s)
+  ✓    3 tests/browser/ambient-motion.spec.ts:101:3 › Home removes the focused motion utility on context loss and stops all draws (4.4s)
+  ✓    4 tests/browser/ambient-motion.spec.ts:121:3 › Home pagehide removes motion work and pageshow cannot restart it (4.5s)
+  ✓    5 tests/browser/ambient-motion.spec.ts:26:3 › Atlas ambient motion runs, pauses without draws, and resumes by keyboard (14.6s)
+  ✓    6 tests/browser/ambient-motion.spec.ts:73:3 › Atlas reduced motion stays authored and responds to preference changes (8.9s)
+  ✓    7 tests/browser/ambient-motion.spec.ts:101:3 › Atlas removes the focused motion utility on context loss and stops all draws (4.5s)
+  ✓    8 tests/browser/ambient-motion.spec.ts:121:3 › Atlas pagehide removes motion work and pageshow cannot restart it (3.8s)
+  ✓    9 tests/browser/compatibility.spec.ts:18:1 › JavaScript compatibility redirects preserve raw query and fragment data (2.1s)
+  ✓   10 tests/browser/compatibility.spec.ts:33:1 › no-JavaScript compatibility pages expose metadata and working fallback links (1.7s)
+  ✓   11 tests/browser/compatibility.spec.ts:48:1 › Back and Forward do not revisit any compatibility page (2.0s)
+  ✓   12 tests/browser/compatibility.spec.ts:63:3 › primary navigation is canonical across Atlas and projects at 1440x900 (2.7s)
+  ✓   13 tests/browser/compatibility.spec.ts:63:3 › primary navigation is canonical across Atlas and projects at 390x844 (3.2s)
+  ✓   14 tests/browser/explorer.spec.ts:3:1 › project navigation and keyboard component selection (2.5s)
+  ✓   15 tests/browser/explorer.spec.ts:21:1 › conflict preserves A, reset and scenario change (1.4s)
+  ✓   16 tests/browser/explorer.spec.ts:44:1 › static navigation, details and every transcript without JavaScript (1.0s)
+  ✓   17 tests/browser/explorer.spec.ts:68:1 › touch walkthrough remains usable without WebGL or 3D assets (662ms)
+  ✓   18 tests/browser/explorer.spec.ts:88:3 › canonical CnesData narrative, history and all scenarios at 1440 (4.8s)
+  ✓   19 tests/browser/explorer.spec.ts:88:3 › canonical CnesData narrative, history and all scenarios at 390 (4.2s)
+  ✓   20 tests/browser/home-preview.spec.ts:45:1 › starts as a meaningful poster and exposes one keyboard-operable Explore link (1.1s)
+  ✓   21 tests/browser/home-preview.spec.ts:61:1 › loads exactly the four overview models, animates, and stays idle when paused (5.9s)
+  ✓   22 tests/browser/home-preview.spec.ts:91:1 › keeps the poster in layout until the first completed draw (2.0s)
+  ✓   23 tests/browser/home-preview.spec.ts:111:3 › poster geometry is stable when the preview activates at 1440px (1.9s)
+  ✓   24 tests/browser/home-preview.spec.ts:111:3 › poster geometry is stable when the preview activates at 390px (1.8s)
+  ✓   25 tests/browser/home-preview.spec.ts:111:3 › poster geometry is stable when the preview activates at 779px (2.0s)
+  ✓   26 tests/browser/home-preview.spec.ts:111:3 › poster geometry is stable when the preview activates at 780px (2.3s)
+  ✓   27 tests/browser/home-preview.spec.ts:131:1 › the preview activation requires load, a real viewport intersection and idle time (2.2s)
+  ✓   28 tests/browser/home-preview.spec.ts:149:1 › does not activate before the load event even when intersection and idle are ready (2.0s)
+  ✓   29 tests/browser/home-preview.spec.ts:172:1 › does not activate while initially offscreen (2.0s)
+  ✓   30 tests/browser/home-preview.spec.ts:185:1 › uses the timer fallback when idle callbacks are unavailable (2.1s)
+  ✓   31 tests/browser/home-preview.spec.ts:194:1 › revalidates visibility when idle work is delivered (1.9s)
+  ✓   32 tests/browser/home-preview.spec.ts:230:3 › save-data retains the poster without preview downloads (921ms)
+  ✓   33 tests/browser/home-preview.spec.ts:230:3 › no-webgl retains the poster without preview downloads (658ms)
+  ✓   34 tests/browser/home-preview.spec.ts:230:3 › no-intersection-observer retains the poster without preview downloads (842ms)
+  ✓   35 tests/browser/home-preview.spec.ts:230:3 › unknown-visibility retains the poster without preview downloads (743ms)
+  ✓   36 tests/browser/home-preview.spec.ts:249:3 › import failure restores the poster and keeps navigation usable (1.1s)
+  ✓   37 tests/browser/home-preview.spec.ts:249:3 › model failure restores the poster and keeps navigation usable (1.4s)
+  ✓   38 tests/browser/home-preview.spec.ts:261:1 › one 15 second deadline covers the renderer import and model loading (1.3s)
+  ✓   39 tests/browser/home-preview.spec.ts:298:1 › rejects a first draw completed after the monotonic activation deadline (2.0s)
+  ✓   40 tests/browser/home-preview.spec.ts:317:1 › pagehide aborts activation, ignores late completion and persisted pageshow keeps the poster (1.0s)
+  ✓   41 tests/browser/home-preview.spec.ts:333:1 › context loss falls back to the poster without affecting navigation (3.4s)
+  ✓   42 tests/browser/home-preview.spec.ts:348:1 › does not draw while hidden or offscreen and redraws after becoming active (9.7s)
+  ✓   43 tests/browser/home-preview.spec.ts:382:1 › mobile touch scrolling works over the decorative preview with reduced motion (1.6s)
+  ✓   44 tests/browser/home-preview.spec.ts:400:1 › legacy Home fragments redirect to their Explore destinations (1.9s)
+  ✓   45 tests/browser/home-preview.spec.ts:416:1 › the Home introduction and destinations remain meaningful without JavaScript (473ms)
+  ✓   46 tests/browser/infrastructure-3d.spec.ts:41:3 › Infrastructure 3D preserves failure, reset, keyboard and view switching at 1440px (4.5s)
+  ✓   47 tests/browser/infrastructure-3d.spec.ts:41:3 › Infrastructure 3D preserves failure, reset, keyboard and view switching at 390px (3.3s)
+  ✓   48 tests/browser/infrastructure-3d.spec.ts:78:1 › Infrastructure waits for visibility and first valid frame reflects state changed during loading (2.2s)
+  ✓   49 tests/browser/infrastructure-3d.spec.ts:106:1 › Infrastructure View 2D cancels loading and late assets cannot replace a newer mount (1.4s)
+  ✓   50 tests/browser/infrastructure-3d.spec.ts:124:1 › Infrastructure has a single 15 second attempt deadline and requires explicit retry (1.5s)
+  ✓   51 tests/browser/infrastructure-3d.spec.ts:155:3 › Infrastructure invalid-model preserves simulation and focus (919ms)
+  ✓   52 tests/browser/infrastructure-3d.spec.ts:155:3 › Infrastructure context-loss preserves simulation and focus (1.2s)
+  ✓   53 tests/browser/infrastructure-3d.spec.ts:176:1 › Infrastructure Save-Data keeps graphics unloaded and simulation available (772ms)
+  ✓   54 tests/browser/infrastructure-3d.spec.ts:189:1 › Infrastructure persisted page lifecycle disposes graphics and retains one simulation (2.4s)
+  ✓   55 tests/browser/infrastructure-3d.spec.ts:211:1 › Infrastructure draws on demand and defers hidden state updates until visible (2.0s)
+  ✓   56 tests/browser/infrastructure.spec.ts:4:3 › Infrastructure failure, transfer and reset at 390px (1.7s)
+  ✓   57 tests/browser/infrastructure.spec.ts:44:3 › Infrastructure has initial state and full transcript without JavaScript at 390px (1.1s)
+  ✓   58 tests/browser/infrastructure.spec.ts:4:3 › Infrastructure failure, transfer and reset at 1440px (2.8s)
+  ✓   59 tests/browser/infrastructure.spec.ts:44:3 › Infrastructure has initial state and full transcript without JavaScript at 1440px (1.9s)
+  ✓   60 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 1440, JavaScript true, motion no-preference (5.8s)
+  ✓   61 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 1440, JavaScript true, motion reduce (5.7s)
+  ✓   62 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 1440, JavaScript false, motion reduce (5.3s)
+  ✓   63 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 390, JavaScript true, motion no-preference (4.4s)
+  ✓   64 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 390, JavaScript true, motion reduce (4.2s)
+  ✓   65 tests/browser/limnopulse.spec.ts:9:5 › canonical Limnopulse at 390, JavaScript false, motion reduce (2.6s)
+  ✓   66 tests/browser/observatory-3d.spec.ts:82:1 › readiness waits for all four models, then ambient motion can pause (8.8s)
+  ✘   67 tests/browser/observatory-3d.spec.ts:114:1 › readable labels match the poster and stay inside the map at the camera limits (2.1m)
+(node:400799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   68 tests/browser/observatory-3d.spec.ts:187:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px (7.0s)
+  ✓   69 tests/browser/observatory-3d.spec.ts:187:3 › selected fragment keeps poster and first complete 3D outlines aligned at 390px (2.9s)
+  ✓   70 tests/browser/observatory-3d.spec.ts:219:1 › View 2D and the poster remain visible while models load, with 3D controls disabled (1.8s)
+  ✓   71 tests/browser/observatory-3d.spec.ts:236:1 › canvas activation uses native fragment scrolling, summary focus and history without detail requests (9.2s)
+  ✓   72 tests/browser/observatory-3d.spec.ts:268:1 › dragging away and back over a maquette does not activate it (10.9s)
+  ✓   73 tests/browser/observatory-3d.spec.ts:291:1 › native and mesh selection clear the previous target styling (3.6s)
+  ✓   74 tests/browser/observatory-3d.spec.ts:302:1 › late fragment focus does not override a reader who moved to the next selector (1.9s)
+  ✓   75 tests/browser/observatory-3d.spec.ts:326:1 › canvas activation focuses the same summary as HTML and unknown fragments clear selection (3.6s)
+  ✓   76 tests/browser/observatory-3d.spec.ts:336:1 › regional hover and keyboard focus remain transient beside a persistent selection (6.3s)
+  ✓   77 tests/browser/observatory-3d.spec.ts:369:3 › rejects renderer completion after the monotonic 15-second deadline (505ms)
+  ✓   78 tests/browser/observatory-3d.spec.ts:369:3 › rejects model completion after the monotonic 15-second deadline (665ms)
+  ✓   79 tests/browser/observatory-3d.spec.ts:389:1 › Atlas suspends hidden and offscreen redraws and resumes with current framing (7.3s)
+  ✓   80 tests/browser/observatory-3d.spec.ts:424:1 › Atlas stays interactive and bounds-suspends redraws without IntersectionObserver (5.6s)
+  ✓   81 tests/browser/observatory-3d.spec.ts:460:1 › the single 15 second deadline includes renderer import and model completion (606ms)
+  ✘   82 tests/browser/observatory-3d.spec.ts:482:1 › context loss restores focus only when the focused 3D control disappears (8.1s)
+(node:403123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   83 tests/browser/observatory-3d.spec.ts:500:1 › View 2D restores poster labels while preserving selection, focus and history (2.4s)
+  ✓   84 tests/browser/observatory-3d.spec.ts:517:1 › View 2D aborts essential downloads and ignores late arrivals (647ms)
+  ✓   85 tests/browser/observatory-3d.spec.ts:532:1 › pagehide aborts essential downloads and a persisted pageshow reconnects navigation once (388ms)
+  ✓   86 tests/browser/observatory-3d.spec.ts:561:3 › save-data retains 2D without downloading the renderer or models (273ms)
+  ✓   87 tests/browser/observatory-3d.spec.ts:561:3 › no-webgl retains 2D without downloading the renderer or models (325ms)
+  ✓   88 tests/browser/observatory-3d.spec.ts:578:3 › import failure returns to 2D with working project links (348ms)
+  ✓   89 tests/browser/observatory-3d.spec.ts:578:3 › initialization failure returns to 2D with working project links (378ms)
+  ✓   90 tests/browser/observatory-3d.spec.ts:578:3 › overview failure returns to 2D with working project links (509ms)
+  ✓   91 tests/browser/observatory-3d.spec.ts:578:3 › context failure returns to 2D with working project links (1.2s)
+  ✓   92 tests/browser/observatory-3d.spec.ts:607:3 › camera, resize and touch-scroll contracts work at 1440px (6.4s)
+  ✓   93 tests/browser/observatory-3d.spec.ts:607:3 › camera, resize and touch-scroll contracts work at 390px (4.5s)
+  ✓   94 tests/browser/observatory.spec.ts:10:1 › the three projects support keyboard selection, canonical links, fragments and history (3.4s)
+  ✓   95 tests/browser/observatory.spec.ts:33:1 › unknown fragments clear selection and legacy domain fragments replace the route (1.6s)
+  ✓   96 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 390px without WebGL and with reduced motion (706ms)
+  ✓   97 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 390px (755ms)
+  ✓   98 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 1440px without WebGL and with reduced motion (1.1s)
+  ✓   99 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 1440px (1.2s)
+  ✓  100 tests/browser/release-integration.spec.ts:30:3 › SO-09 release journey at 1440×900 (14.2s)
+  ✓  101 tests/browser/release-integration.spec.ts:30:3 › SO-09 release journey at 390×844 (10.7s)
+  ✓  102 tests/browser/visual-alignment.spec.ts:5:3 › SO-10 route and visual contracts at 1440 (11.5s)
+  ✓  103 tests/browser/visual-alignment.spec.ts:5:3 › SO-10 route and visual contracts at 390 (8.9s)
+  ✓  104 tests/browser/visual-alignment.spec.ts:64:1 › CnesData detail write, replay, conflict and reset (1.7s)
+  ✓  105 tests/browser/visual-alignment.spec.ts:83:1 › detail transcripts and destinations survive without JavaScript (419ms)
+
+
+  1) tests/browser/observatory-3d.spec.ts:114:1 › readable labels match the poster and stay inside the map at the camera limits 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: mouse.move: Test timeout of 120000ms exceeded.
+
+      169 |           await page.mouse.move(x, y);
+      170 |           await page.mouse.down();
+    > 171 |           await page.mouse.move(x + horizontal * box.width * 3, y + vertical * box.height * 3, { steps: 3 });
+          |                            ^
+      172 |           await page.mouse.up();
+      173 |           await frames(page, 2);
+      174 |           await check(width, `${zoom}/${horizontal}/${vertical}`);
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:171:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-readable-la-f41fe-he-map-at-the-camera-limits/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-readable-la-f41fe-he-map-at-the-camera-limits/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-readable-la-f41fe-he-map-at-the-camera-limits/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-readable-la-f41fe-he-map-at-the-camera-limits/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/observatory-3d.spec.ts:482:1 › context loss restores focus only when the focused 3D control disappears 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('[data-district-link="infrastructure"]')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('[data-district-link="infrastructure"]') with timeout 5000ms
+      - waiting for locator('[data-district-link="infrastructure"]')
+        14 × locator resolved to <a aria-current="true" href="#district-infrastructure" data-district-link="infrastructure" class="district-link district-link-infrastructure">…</a>
+           - unexpected value "inactive"
+
+
+      487 |   await canvas(page).evaluate(element => (element as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+      488 |   await expect(stage(page)).toHaveAttribute('data-scene-state', 'fallback');
+    > 489 |   await expect(selected(page, 'infrastructure')).toBeFocused();
+          |                                                  ^
+      490 |
+      491 |   await page.reload();
+      492 |   await ready(page);
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory-3d.spec.ts:489:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-3d-context-los-48536-cused-3D-control-disappears/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-3d-context-los-48536-cused-3D-control-disappears/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-3d-context-los-48536-cused-3D-control-disappears/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-3d-context-los-48536-cused-3D-control-disappears/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/observatory-3d.spec.ts:114:1 › readable labels match the poster and stay inside the map at the camera limits 
+    tests/browser/observatory-3d.spec.ts:482:1 › context loss restores focus only when the focused 3D control disappears 
+  103 passed (7.9m)

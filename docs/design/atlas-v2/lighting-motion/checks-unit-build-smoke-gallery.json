@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-09-12T19:08:56.059Z",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.179223298,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.230799385,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 2.5761274649999995,
+      "log": "smoke.log"
+    },
+    {
+      "name": "gallery",
+      "command": "rtk npm run gallery:verify",
+      "exitCode": 1,
+      "seconds": 0.7505669630000011,
+      "log": "gallery.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T19:09:06.800Z",
+  "passed": false
+}

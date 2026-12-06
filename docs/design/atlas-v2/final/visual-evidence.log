@@ -1,0 +1,12 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory-3d.spec.ts --workers=1 --retries=0 --grep selected fragment keeps|readable labels match --reporter=list,./.superpowers/sdd/continuation-plan/collect-visual-evidence.mjs
+
+Running 3 tests using 1 worker
+
+(node:316335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/observatory-3d.spec.ts:109:1 › readable labels match the poster and stay inside the map at the camera limits (26.3s)
+  ✓  2 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 1440px (1.3s)
+  ✓  3 tests/browser/observatory-3d.spec.ts:182:3 › selected fragment keeps poster and first complete 3D outlines aligned at 390px (913ms)
+
+  3 passed (29.2s)

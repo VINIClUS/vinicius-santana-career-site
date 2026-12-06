@@ -1,0 +1,147 @@
+{
+  "workspace": "/tmp/atlas-v2-final-verification-9ogq64y8",
+  "reference": "1848ef15fa7f705aa66401cbf39181b5cf2bdc2b",
+  "sourceManifestSha256": "6f97a306a744194d5f5bb1c8c2edb792b672fa91930c54a1fb9d421d7d3e8258",
+  "sourceFiles": 127,
+  "recoveredFromCommit": [
+    "package.json",
+    "src/features/explorer/system-view.ts"
+  ],
+  "atlasTestOverlays": [
+    "tests/ambient-motion.test.mjs",
+    "tests/atlas-terrain.test.mjs",
+    "tests/scene-assets.test.mjs",
+    "tests/browser/ambient-motion.spec.ts",
+    "tests/browser/ambient-motion-preference.spec.ts",
+    "tests/browser/home-preview.spec.ts",
+    "tests/browser/observatory-3d.spec.ts",
+    "tests/browser/observatory.spec.ts"
+  ],
+  "tests": [
+    {
+      "path": "tests/ambient-motion.test.mjs",
+      "bytes": 2527,
+      "sha256": "26d151e40edacb18c9f0d8486f3193830d26fc00efc048797c0a0450841f25c6"
+    },
+    {
+      "path": "tests/atlas-terrain.test.mjs",
+      "bytes": 1661,
+      "sha256": "7fb9ffa8d93bafacbfcd7fa3b362cdac29af112837c44bc46f94a2cb9d24c2f1"
+    },
+    {
+      "path": "tests/browser/ambient-motion-preference.spec.ts",
+      "bytes": 6689,
+      "sha256": "a21fde18d0fd6fe01e27551ec80b271925b1b5a6afb301464435e3c017544da6"
+    },
+    {
+      "path": "tests/browser/ambient-motion.spec.ts",
+      "bytes": 7241,
+      "sha256": "0839799f4ee156212f817469d97274b77ca3c5a7214a23c79130f9678be5656b"
+    },
+    {
+      "path": "tests/browser/compatibility.spec.ts",
+      "bytes": 4417,
+      "sha256": "9b0b9c13e56cc8934d7c065a37aebb45b0bc4f61f6696b1f1766be4bfa3f9cf7"
+    },
+    {
+      "path": "tests/browser/explorer.spec.ts",
+      "bytes": 9179,
+      "sha256": "3abc5ea398b7e681e7f283190a6f0ac72713604de9547576dddab7b13c2530d9"
+    },
+    {
+      "path": "tests/browser/home-preview.spec.ts",
+      "bytes": 22209,
+      "sha256": "f386a9192b4813a501c3bd1674ccc72783696e29239ee38f372db7f047dc0bf0"
+    },
+    {
+      "path": "tests/browser/infrastructure-3d.spec.ts",
+      "bytes": 12022,
+      "sha256": "08c744060cd32b65f6d25436a703c5e136b30b29eb0fa12f8d2e34598c3e2df8"
+    },
+    {
+      "path": "tests/browser/infrastructure.spec.ts",
+      "bytes": 4578,
+      "sha256": "caf65c4fbd0eb9046533cca2e316a650b986ae325e58118263be952e6231b183"
+    },
+    {
+      "path": "tests/browser/integrated-system-view.spec.ts",
+      "bytes": 3617,
+      "sha256": "11787a3196c545f626a5191bfdc9aa05ea3ba325faeb22e3dfc8b6230ebc769f"
+    },
+    {
+      "path": "tests/browser/limnopulse.spec.ts",
+      "bytes": 4115,
+      "sha256": "32f4ba14909ca87fd675f22ad98ccee783242df1e52da58b61d3c2531a989f52"
+    },
+    {
+      "path": "tests/browser/observatory-3d.spec.ts",
+      "bytes": 39100,
+      "sha256": "03d8a181c125ba893731ddf8f4bf11d73321cee30d91bf65da60c2c9329e67a6"
+    },
+    {
+      "path": "tests/browser/observatory.spec.ts",
+      "bytes": 5717,
+      "sha256": "cb556aa36aabf5e08667f1d26d9a3361b5de375781ba58e058833fd8c35ec08b"
+    },
+    {
+      "path": "tests/browser/release-integration.spec.ts",
+      "bytes": 5673,
+      "sha256": "6902f59159c838cd40c57863c1cbecf6aea9c887c61c110d868dbdf688a58478"
+    },
+    {
+      "path": "tests/browser/visual-alignment.spec.ts",
+      "bytes": 5345,
+      "sha256": "9cc3acb9ea1dab77979906012037875d5e58f22c37276320882fb2c0bbe1d02e"
+    },
+    {
+      "path": "tests/case-study-schema.test.mjs",
+      "bytes": 493,
+      "sha256": "0f381c69eb6f153347860a2ebddda59bd0486b79a7f488fa28e4d23a473d36f4"
+    },
+    {
+      "path": "tests/cnesdata-simulation.test.mjs",
+      "bytes": 4046,
+      "sha256": "aa045f82631d77642d9d9f402e6ae950143dca1ea6b09b4d53843f168afeaa67"
+    },
+    {
+      "path": "tests/explorer-controller.test.mjs",
+      "bytes": 5900,
+      "sha256": "98caad0051a53c3279895b5dbab9a1fe4aaed6a025d8106a510c44a559f14372"
+    },
+    {
+      "path": "tests/infrastructure-projection.test.mjs",
+      "bytes": 5387,
+      "sha256": "b33343039ae095a5d9626a5d522137b8dea721af9750c7b0eaa2d5f31bcfecfe"
+    },
+    {
+      "path": "tests/infrastructure-simulation.test.mjs",
+      "bytes": 3327,
+      "sha256": "5b012e918014a45cbf27c2d1aaf24731106d12e1acf5d7381a98682a60ef7c7f"
+    },
+    {
+      "path": "tests/legacy-routes.test.mjs",
+      "bytes": 1510,
+      "sha256": "7d31db0adc52d1332fc4a3fc495916d95aaecf6ed1beb10ea8f22312568dbbd3"
+    },
+    {
+      "path": "tests/observatory-controller.test.mjs",
+      "bytes": 3120,
+      "sha256": "81b349d3f4d3f429c06459fce49ee458d4446a498086750447c799b953975d50"
+    },
+    {
+      "path": "tests/scene-assets.test.mjs",
+      "bytes": 15737,
+      "sha256": "27a97b70b0df26d4e2fc3c2d88cfd13fe873a4a5124dc61d25fcb853137cc031"
+    },
+    {
+      "path": "tests/static-build.smoke.mjs",
+      "bytes": 32500,
+      "sha256": "15d1568136bc11a6e259745a30532c2a7ec641669b205c5c160fcbf9700576fb"
+    }
+  ],
+  "scope": "Exact product files from the integration inventory; committed System View tests plus the Atlas test changes. Uncommitted tests from concurrent unfinished System View work remain in the original worktree and are outside this frozen verification.",
+  "concurrentFailure": "Original-worktree npm test observed the new tests/system-view.test.mjs importing relationKey before that export existed. Preserve this failure separately; do not weaken or overwrite that test.",
+  "browserEvidence": "The 112-case browser run completed before the final unit run. Its integrated-system-view test is retained from commit1848ef1 here; the original worktree then had an in-progress deletion/rewrite of that test.",
+  "cleanup": "Detached verification worktree retained for review. No file copied back to the original worktree.",
+  "scopeCorrection": "The first snapshot overlay also picked up a concurrent Node 22 invocation assertion in static-build.smoke.mjs, introduced after the frozen package script. Restore that test from the same1848ef1reference in the verification copy only; the working-tree test and package changes remain untouched. Preserve the mixed-snapshot smoke failure separately."
+}

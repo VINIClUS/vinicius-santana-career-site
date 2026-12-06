@@ -1,0 +1,61 @@
+{
+  "startedAt": "2026-09-12T18:56:39.217Z",
+  "browser": "153.0.8010.12",
+  "method": "Unmodified local production build; DPR1, no throttling, no reduced-motion preference. Real-time WebM records loading, visible animation, keyboard pause and keyboard resume. Frame pairs are captured two seconds apart with the pointer outside the canvas.",
+  "recordings": [
+    {
+      "name": "atlas",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/explore/",
+      "video": "atlas-motion-1440x900.webm",
+      "before": "atlas-motion-1440x900-before.png",
+      "after": "atlas-motion-1440x900-after.png",
+      "framePixelsChanged": true,
+      "errors": []
+    },
+    {
+      "name": "home",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "route": "/",
+      "video": "home-motion-1440x900.webm",
+      "before": "home-motion-1440x900-before.png",
+      "after": "home-motion-1440x900-after.png",
+      "framePixelsChanged": true,
+      "errors": []
+    },
+    {
+      "name": "atlas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/explore/",
+      "video": "atlas-motion-390x844.webm",
+      "before": "atlas-motion-390x844-before.png",
+      "after": "atlas-motion-390x844-after.png",
+      "framePixelsChanged": true,
+      "errors": []
+    },
+    {
+      "name": "home",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "route": "/",
+      "video": "home-motion-390x844.webm",
+      "before": "home-motion-390x844-before.png",
+      "after": "home-motion-390x844-after.png",
+      "framePixelsChanged": true,
+      "errors": []
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-09-12T18:57:19.277Z"
+}

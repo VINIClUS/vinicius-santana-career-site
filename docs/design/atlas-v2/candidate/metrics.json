@@ -1,0 +1,2887 @@
+{
+  "startedAt": "2026-09-12T15:48:05.495Z",
+  "baseUrl": "http://127.0.0.1:4324/",
+  "sourceCommit": "773022d+blockout",
+  "scriptSha256": "3d094f25eef896bf132f48c496f08a56e83c730063d35f490fe6ebb74b865e90",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "linux",
+    "release": "7.0.0-31-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
+    "cpuCount": 8
+  },
+  "profile": {
+    "network": {
+      "downloadMbps": 10,
+      "uploadMbps": 1,
+      "latencyMs": 40,
+      "downloadThroughput": 1250000,
+      "uploadThroughput": 125000
+    },
+    "cpuSlowdownMultiplier": 4,
+    "coldCache": true,
+    "deviceScaleFactor": 1,
+    "headless": true,
+    "reducedMotion": "no-preference",
+    "launchArgs": []
+  },
+  "runsPerRouteAndViewport": 3,
+  "method": {
+    "order": "All primary visits sequential, then all renderer diagnostic visits sequential. Baseline must finish before candidate measurement.",
+    "visibility": "requestAnimationFrame observes the first h1 and primary CTA with nonzero bounds, visible CSS, and opacity > 0. Layout visibility and viewport intersection are separate. DCL snapshot is taken before automated mobile scrolling. This is a DOM/layout observation, not pixel recognition or proof of usability.",
+    "primaryCta": "Home: .hero-actions a; Atlas: first [data-district-link].",
+    "mobileScroll": "Immediately after DOMContentLoaded, scroll the Home preview or Atlas map into view, following SA-05 to trigger the deferred Home preview. Desktop remains at scroll 0.",
+    "sceneComplete": "First MutationObserver observation of data-preview-state=ready or data-scene-state=ready. Existing renderers set ready after all overview models load and a successful draw; model Resource Timing entries are also retained.",
+    "transfers": "Unmodified production responses only in primary visits. Resource Timing transferSize includes headers; encodedBodySize is transferred body encoding. Decimal Mbps (1 Mbps = 1,000,000 bits/s), unlike SA-05 which used binary throughput.",
+    "idle": "Window begins after max(load + 3000 ms, ready + 500 ms). Count GL drawArrays/drawElements/drawArraysInstanced/drawElementsInstanced calls for 2000 ms; these accumulated counts are never presented as per-frame calls.",
+    "renderer": "Separate diagnostic visits intercept JS responses only. A unique minified WebGLRenderer assignment sequence installs a setter for render before render is assigned; its wrapper snapshots renderer.info.render after each original render. Timing and transfer data from these visits are excluded from primary results.",
+    "limitations": [
+      "Local headless Chromium uses the available WebGL backend; this is not a physical mobile GPU measurement.",
+      "Three cold visits per condition describe this local build only.",
+      "Init-script observers and GL wrappers add common small overhead to both builds.",
+      "Diagnostic response routing can bypass browser network throttling and alters response sizes; diagnostic timings and transfers are deliberately excluded."
+    ]
+  },
+  "results": [
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 1,
+      "startedAt": "2026-09-12T15:48:05.655Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 396.79999999701977,
+        "load": 396.79999999701977,
+        "firstContentfulPaint": 340,
+        "htmlAndCtaLayoutVisible": 121.39999999850988,
+        "htmlAndCtaInViewport": 121.39999999850988,
+        "firstGlDraw": 1184.2999999970198,
+        "sceneComplete": 1221.199999999255
+      },
+      "htmlAtDcl": {
+        "observedAt": 391.19999999925494,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 162.46875,
+            "width": 780,
+            "height": 69.109375
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 368.78125,
+            "y": 756.125,
+            "width": 117.0625,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 1198,
+        "renderedHeight": 798.65625,
+        "loadObservedAt": 285.29999999701977,
+        "responseEnd": 158.79999999701977
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3401.2999999970198,
+        "idleWindowEnd": 5413.39999999851,
+        "idleWindowDuration": 2012.1000000014901,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 755,
+        "maxDuration": 342,
+        "entries": [
+          {
+            "startTime": 120.09999999776483,
+            "duration": 151
+          },
+          {
+            "startTime": 626.3999999985099,
+            "duration": 90
+          },
+          {
+            "startTime": 905.0999999977648,
+            "duration": 172
+          },
+          {
+            "startTime": 1102.0999999977648,
+            "duration": 342
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 115
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 360.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 361.8999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 523.2999999970198
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 444.3999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 613.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 446.69999999925494
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 774.0999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 855.7999999970198
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 901.2999999970198
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 785.6999999992549
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 158.79999999701977
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 2,
+      "startedAt": "2026-09-12T15:48:11.137Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 345.30000000074506,
+        "load": 345.3999999985099,
+        "firstContentfulPaint": 332,
+        "htmlAndCtaLayoutVisible": 132.80000000074506,
+        "htmlAndCtaInViewport": 132.80000000074506,
+        "firstGlDraw": 1212.8999999985099,
+        "sceneComplete": 1263.199999999255
+      },
+      "htmlAtDcl": {
+        "observedAt": 340.5999999977648,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 162.46875,
+            "width": 780,
+            "height": 69.109375
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 368.78125,
+            "y": 756.125,
+            "width": 117.0625,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 1198,
+        "renderedHeight": 798.65625,
+        "loadObservedAt": 304.5,
+        "responseEnd": 158.89999999850988
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3349.599999997765,
+        "idleWindowEnd": 5359.099999997765,
+        "idleWindowDuration": 2009.5,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 832,
+        "maxDuration": 415,
+        "entries": [
+          {
+            "startTime": 128,
+            "duration": 137
+          },
+          {
+            "startTime": 573.5999999977648,
+            "duration": 89
+          },
+          {
+            "startTime": 856.3999999985099,
+            "duration": 191
+          },
+          {
+            "startTime": 1083.8999999985099,
+            "duration": 415
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 112.30000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 168.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 170.19999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 472.30000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 391.30000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 558.6999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 388.80000000074506
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 722.1999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 804.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 848.8999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 733.8000000007451
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 158.89999999850988
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 3,
+      "startedAt": "2026-09-12T15:48:16.551Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 314.29999999701977,
+        "load": 314.29999999701977,
+        "firstContentfulPaint": 292,
+        "htmlAndCtaLayoutVisible": 119.29999999701977,
+        "htmlAndCtaInViewport": 119.29999999701977,
+        "firstGlDraw": 1045.3999999985099,
+        "sceneComplete": 1080.199999999255
+      },
+      "htmlAtDcl": {
+        "observedAt": 310.8999999985099,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 162.46875,
+            "width": 780,
+            "height": 69.109375
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 368.78125,
+            "y": 756.125,
+            "width": 117.0625,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 1198,
+        "renderedHeight": 798.65625,
+        "loadObservedAt": 268,
+        "responseEnd": 158
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3318.699999999255,
+        "idleWindowEnd": 5323.29999999702,
+        "idleWindowDuration": 2004.5999999977648,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 619,
+        "maxDuration": 283,
+        "entries": [
+          {
+            "startTime": 118.59999999776483,
+            "duration": 111
+          },
+          {
+            "startTime": 541.0999999977648,
+            "duration": 82
+          },
+          {
+            "startTime": 814,
+            "duration": 143
+          },
+          {
+            "startTime": 982.0999999977648,
+            "duration": 283
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 113.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 279.5
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 279.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 441.3999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 364.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 528.8999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 362.0999999977648
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 682.0999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 765.1999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 809.7999999970198
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 694.5
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 158
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 1,
+      "startedAt": "2026-09-12T15:48:21.938Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 513.3999999985099,
+        "scrollY": 56
+      },
+      "timingsMs": {
+        "domContentLoaded": 319.80000000074506,
+        "load": 319.80000000074506,
+        "firstContentfulPaint": 292,
+        "htmlAndCtaLayoutVisible": 143.89999999850988,
+        "htmlAndCtaInViewport": 143.89999999850988,
+        "firstGlDraw": 1086.8999999985099,
+        "sceneComplete": 1129.800000000745
+      },
+      "htmlAtDcl": {
+        "observedAt": 316.1000000014901,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 162.46875,
+            "width": 362,
+            "height": 38.015625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 58.5546875,
+            "y": 603.40625,
+            "width": 100.984375,
+            "height": 44
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 360,
+        "renderedHeight": 450,
+        "loadObservedAt": 284,
+        "responseEnd": 168.5
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3324.199999999255,
+        "idleWindowEnd": 5330.800000000745,
+        "idleWindowDuration": 2006.6000000014901,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 593,
+        "maxDuration": 219,
+        "entries": [
+          {
+            "startTime": 142.80000000074506,
+            "duration": 120
+          },
+          {
+            "startTime": 548.6000000014901,
+            "duration": 96
+          },
+          {
+            "startTime": 833.8000000007451,
+            "duration": 158
+          },
+          {
+            "startTime": 1017.5,
+            "duration": 219
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 134.89999999850988
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 185.60000000149012
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 185.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 445.30000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 367.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 536.1000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 366.3999999985099
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 703.5
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 785.1000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 829.6000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 714.6999999992549
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 168.5
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 2,
+      "startedAt": "2026-09-12T15:48:27.319Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 497.79999999701977,
+        "scrollY": 56
+      },
+      "timingsMs": {
+        "domContentLoaded": 332.19999999925494,
+        "load": 332.29999999701977,
+        "firstContentfulPaint": 264,
+        "htmlAndCtaLayoutVisible": 117.69999999925494,
+        "htmlAndCtaInViewport": 117.69999999925494,
+        "firstGlDraw": 1069.8999999985099,
+        "sceneComplete": 1108.8999999985099
+      },
+      "htmlAtDcl": {
+        "observedAt": 329.8999999985099,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 162.46875,
+            "width": 362,
+            "height": 38.015625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 58.5546875,
+            "y": 603.40625,
+            "width": 100.984375,
+            "height": 44
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 360,
+        "renderedHeight": 450,
+        "loadObservedAt": 254.29999999701977,
+        "responseEnd": 146.89999999850988
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3335.2999999970198,
+        "idleWindowEnd": 5342.599999997765,
+        "idleWindowDuration": 2007.300000000745,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 547,
+        "maxDuration": 199,
+        "entries": [
+          {
+            "startTime": 117.19999999925494,
+            "duration": 117
+          },
+          {
+            "startTime": 558,
+            "duration": 78
+          },
+          {
+            "startTime": 829.7999999970198,
+            "duration": 153
+          },
+          {
+            "startTime": 1007.7999999970198,
+            "duration": 199
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 110.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 299.19999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 299.3999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 453.29999999701977
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 379.29999999701977
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 546.0999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 383.0999999977648
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 696.1999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 777.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 824.7999999970198
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 707.0999999977648
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 146.89999999850988
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 3,
+      "startedAt": "2026-09-12T15:48:32.709Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 458.3999999985099,
+        "scrollY": 56
+      },
+      "timingsMs": {
+        "domContentLoaded": 291.79999999701977,
+        "load": 291.79999999701977,
+        "firstContentfulPaint": 264,
+        "htmlAndCtaLayoutVisible": 124.19999999925494,
+        "htmlAndCtaInViewport": 124.19999999925494,
+        "firstGlDraw": 1028.199999999255,
+        "sceneComplete": 1061.7999999970198
+      },
+      "htmlAtDcl": {
+        "observedAt": 287.3999999985099,
+        "heading": {
+          "present": true,
+          "text": "Systems Atlas.",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 162.46875,
+            "width": 362,
+            "height": 38.015625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "01CnesData",
+          "href": "#district-cnesdata",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 58.5546875,
+            "y": 603.40625,
+            "width": 100.984375,
+            "height": 44
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 360,
+        "renderedHeight": 450,
+        "loadObservedAt": 259.69999999925494,
+        "responseEnd": 145.79999999701977
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3294.2999999970198,
+        "idleWindowEnd": 5298.199999999255,
+        "idleWindowDuration": 2003.9000000022352,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 4,
+        "totalDuration": 552,
+        "maxDuration": 209,
+        "entries": [
+          {
+            "startTime": 123.5,
+            "duration": 118
+          },
+          {
+            "startTime": 516.6999999992549,
+            "duration": 85
+          },
+          {
+            "startTime": 792.0999999977648,
+            "duration": 140
+          },
+          {
+            "startTime": 957.3999999985099,
+            "duration": 209
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 7,
+          "transferSize": 224548,
+          "encodedBodySize": 222448,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.dgLE8DPK.js",
+              "initiatorType": "script",
+              "transferSize": 1818,
+              "encodedBodySize": 1518,
+              "decodedBodySize": 3517,
+              "responseEnd": 111.39999999850988
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 163.59999999776483
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/projects.q_jrk2kO.js",
+              "initiatorType": "script",
+              "transferSize": 1128,
+              "encodedBodySize": 828,
+              "decodedBodySize": 2177,
+              "responseEnd": 163.79999999701977
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/renderer.BGnm5_pg.js",
+              "initiatorType": "script",
+              "transferSize": 53113,
+              "encodedBodySize": 52813,
+              "decodedBodySize": 173195,
+              "responseEnd": 416.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/scheduler.B4IZwwFr.js",
+              "initiatorType": "script",
+              "transferSize": 4760,
+              "encodedBodySize": 4460,
+              "decodedBodySize": 11561,
+              "responseEnd": 338.79999999701977
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 503.3999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 337.3999999985099
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 662.5
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 742.0999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 787.1999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 673.3999999985099
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 145.79999999701977
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 1,
+      "startedAt": "2026-09-12T15:48:38.061Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 373.4000000022352,
+        "load": 374,
+        "firstContentfulPaint": 392,
+        "htmlAndCtaLayoutVisible": 122.30000000074506,
+        "htmlAndCtaInViewport": 122.30000000074506,
+        "firstGlDraw": 1049.4000000022352,
+        "sceneComplete": 1086.300000000745
+      },
+      "htmlAtDcl": {
+        "observedAt": 372.1000000014901,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 154.46875,
+            "width": 561.890625,
+            "height": 164.8125
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 659.09375,
+            "width": 172.78125,
+            "height": 46
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 618.109375,
+        "renderedHeight": 412.0625,
+        "loadObservedAt": 370.20000000298023,
+        "responseEnd": 156.60000000149012
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3377.900000002235,
+        "idleWindowEnd": 5386.10000000149,
+        "idleWindowDuration": 2008.199999999255,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 538,
+        "maxDuration": 277,
+        "entries": [
+          {
+            "startTime": 121,
+            "duration": 210
+          },
+          {
+            "startTime": 912.8000000007451,
+            "duration": 277
+          },
+          {
+            "startTime": 1191.1000000014901,
+            "duration": 51
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 111.5
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 156.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 501.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 631.4000000022352
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 504.70000000298023
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 738.9000000022352
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 819.8000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 865
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 749.2000000029802
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 156.60000000149012
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 2,
+      "startedAt": "2026-09-12T15:48:43.509Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 361.30000000074506,
+        "load": 362.1000000014901,
+        "firstContentfulPaint": 380,
+        "htmlAndCtaLayoutVisible": 125.39999999850988,
+        "htmlAndCtaInViewport": 125.39999999850988,
+        "firstGlDraw": 1080.699999999255,
+        "sceneComplete": 1115.6000000014901
+      },
+      "htmlAtDcl": {
+        "observedAt": 360.30000000074506,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 154.46875,
+            "width": 561.890625,
+            "height": 164.8125
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 659.09375,
+            "width": 172.78125,
+            "height": 46
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 618.109375,
+        "renderedHeight": 412.0625,
+        "loadObservedAt": 357.80000000074506,
+        "responseEnd": 156.19999999925494
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3365,
+        "idleWindowEnd": 5373.199999999255,
+        "idleWindowDuration": 2008.199999999255,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 558,
+        "maxDuration": 303,
+        "entries": [
+          {
+            "startTime": 122,
+            "duration": 194
+          },
+          {
+            "startTime": 926,
+            "duration": 303
+          },
+          {
+            "startTime": 1230.300000000745,
+            "duration": 61
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 111.10000000149012
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 164.39999999850988
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 496.19999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 629.8000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 499.6000000014901
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 747.6000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 831
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 873.6000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 757.8999999985099
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 156.19999999925494
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "run": 3,
+      "startedAt": "2026-09-12T15:48:48.937Z",
+      "readyObserved": true,
+      "mobileScroll": null,
+      "timingsMs": {
+        "domContentLoaded": 360.0999999977648,
+        "load": 360.80000000074506,
+        "firstContentfulPaint": 380,
+        "htmlAndCtaLayoutVisible": 128.09999999776483,
+        "htmlAndCtaInViewport": 128.09999999776483,
+        "firstGlDraw": 1049.8999999985099,
+        "sceneComplete": 1089.800000000745
+      },
+      "htmlAtDcl": {
+        "observedAt": 358.30000000074506,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 154.46875,
+            "width": 561.890625,
+            "height": 164.8125
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 120,
+            "y": 659.09375,
+            "width": 172.78125,
+            "height": 46
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+        "complete": true,
+        "naturalWidth": 1200,
+        "naturalHeight": 800,
+        "renderedWidth": 618.109375,
+        "renderedHeight": 412.0625,
+        "loadObservedAt": 355.8999999985099,
+        "responseEnd": 157.39999999850988
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3366.39999999851,
+        "idleWindowEnd": 5372,
+        "idleWindowDuration": 2005.6000000014901,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 534,
+        "maxDuration": 289,
+        "entries": [
+          {
+            "startTime": 127,
+            "duration": 192
+          },
+          {
+            "startTime": 909.0999999977648,
+            "duration": 289
+          },
+          {
+            "startTime": 1198.800000000745,
+            "duration": 53
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 113.59999999776483
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 165.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 489.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 622
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 493.5999999977648
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 730.1999999992549
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 812.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 857.5999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 742.3999999985099
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 55912,
+          "encodedBodySize": 55612,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-desktop.webp",
+              "initiatorType": "img",
+              "transferSize": 55912,
+              "encodedBodySize": 55612,
+              "decodedBodySize": 55612,
+              "responseEnd": 157.39999999850988
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 1,
+      "startedAt": "2026-09-12T15:48:54.361Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 538.3999999985099,
+        "scrollY": 371
+      },
+      "timingsMs": {
+        "domContentLoaded": 343.3999999985099,
+        "load": 343.5999999977648,
+        "firstContentfulPaint": 344,
+        "htmlAndCtaLayoutVisible": 120.69999999925494,
+        "htmlAndCtaInViewport": 120.69999999925494,
+        "firstGlDraw": 1057.300000000745,
+        "sceneComplete": 1097.300000000745
+      },
+      "htmlAtDcl": {
+        "observedAt": 342.0999999977648,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 142.46875,
+            "width": 362,
+            "height": 103.65625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 568.84375,
+            "width": 362,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 362,
+        "renderedHeight": 452.5,
+        "loadObservedAt": 339.80000000074506,
+        "responseEnd": 143.59999999776483
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3344.699999999255,
+        "idleWindowEnd": 5353.099999997765,
+        "idleWindowDuration": 2008.3999999985099,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 553,
+        "maxDuration": 293,
+        "entries": [
+          {
+            "startTime": 120.39999999850988,
+            "duration": 202
+          },
+          {
+            "startTime": 846.1999999992549,
+            "duration": 58
+          },
+          {
+            "startTime": 905.3999999985099,
+            "duration": 293
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 109.09999999776483
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 163.09999999776483
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 478.19999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 612
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 481.5999999977648
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 712.3999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 797.3000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 842.8000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 725.8000000007451
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 143.59999999776483
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 2,
+      "startedAt": "2026-09-12T15:48:59.762Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 504.20000000298023,
+        "scrollY": 371
+      },
+      "timingsMs": {
+        "domContentLoaded": 328.4000000022352,
+        "load": 329.70000000298023,
+        "firstContentfulPaint": 332,
+        "htmlAndCtaLayoutVisible": 120,
+        "htmlAndCtaInViewport": 120,
+        "firstGlDraw": 944.8000000007451,
+        "sceneComplete": 981.2000000029802
+      },
+      "htmlAtDcl": {
+        "observedAt": 328.30000000074506,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 142.46875,
+            "width": 362,
+            "height": 103.65625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 568.84375,
+            "width": 362,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 362,
+        "renderedHeight": 452.5,
+        "loadObservedAt": 325.5,
+        "responseEnd": 145.30000000074506
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3332.60000000149,
+        "idleWindowEnd": 5338.900000002235,
+        "idleWindowDuration": 2006.300000000745,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 512,
+        "maxDuration": 273,
+        "entries": [
+          {
+            "startTime": 119,
+            "duration": 189
+          },
+          {
+            "startTime": 812.8000000007451,
+            "duration": 273
+          },
+          {
+            "startTime": 1087.2000000029802,
+            "duration": 50
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 109.60000000149012
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 155.5
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 402.4000000022352
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 531.8000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 406.20000000298023
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 637.7000000029802
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 718.6000000014901
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 765
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 647.9000000022352
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 145.30000000074506
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "run": 3,
+      "startedAt": "2026-09-12T15:49:05.154Z",
+      "readyObserved": true,
+      "mobileScroll": {
+        "at": 562.5,
+        "scrollY": 371
+      },
+      "timingsMs": {
+        "domContentLoaded": 378.19999999925494,
+        "load": 378.30000000074506,
+        "firstContentfulPaint": 332,
+        "htmlAndCtaLayoutVisible": 115.69999999925494,
+        "htmlAndCtaInViewport": 115.69999999925494,
+        "firstGlDraw": 993.3000000007451,
+        "sceneComplete": 1033.3999999985099
+      },
+      "htmlAtDcl": {
+        "observedAt": 377.69999999925494,
+        "heading": {
+          "present": true,
+          "text": "ViniciusSantana",
+          "href": null,
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 142.46875,
+            "width": 362,
+            "height": 103.65625
+          }
+        },
+        "cta": {
+          "present": true,
+          "text": "Explore my work →",
+          "href": "/explore/",
+          "layoutVisible": true,
+          "inViewport": true,
+          "bounds": {
+            "x": 14,
+            "y": 568.84375,
+            "width": 362,
+            "height": 48
+          }
+        }
+      },
+      "poster": {
+        "currentSrc": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+        "complete": true,
+        "naturalWidth": 720,
+        "naturalHeight": 900,
+        "renderedWidth": 362,
+        "renderedHeight": 452.5,
+        "loadObservedAt": 325.5,
+        "responseEnd": 144.39999999850988
+      },
+      "sceneState": "ready",
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3380.599999997765,
+        "idleWindowEnd": 5386.599999997765,
+        "idleWindowDuration": 2006,
+        "duringIdleWindow": 0
+      },
+      "rendererFrames": [],
+      "renderers": [],
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "longTasks": {
+        "count": 3,
+        "totalDuration": 519,
+        "maxDuration": 275,
+        "entries": [
+          {
+            "startTime": 114.69999999925494,
+            "duration": 194
+          },
+          {
+            "startTime": 812.5,
+            "duration": 50
+          },
+          {
+            "startTime": 862.8999999985099,
+            "duration": 275
+          }
+        ]
+      },
+      "resources": {
+        "javascript": {
+          "requestCount": 5,
+          "transferSize": 166559,
+          "encodedBodySize": 165059,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/_astro/index.astro_astro_type_script_index_0_lang.Dk53s8vk.js",
+              "initiatorType": "script",
+              "transferSize": 1548,
+              "encodedBodySize": 1248,
+              "decodedBodySize": 2587,
+              "responseEnd": 109.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preload-helper.CxFQXtKk.js",
+              "initiatorType": "script",
+              "transferSize": 1029,
+              "encodedBodySize": 729,
+              "decodedBodySize": 1342,
+              "responseEnd": 370.69999999925494
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/preview.Dxn8ZpT5.js",
+              "initiatorType": "script",
+              "transferSize": 1282,
+              "encodedBodySize": 982,
+              "decodedBodySize": 1691,
+              "responseEnd": 442.80000000074506
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+              "initiatorType": "script",
+              "transferSize": 159136,
+              "encodedBodySize": 158836,
+              "decodedBodySize": 626541,
+              "responseEnd": 578.0999999977648
+            },
+            {
+              "name": "http://127.0.0.1:4324/_astro/composition.B2BkDU3d.js",
+              "initiatorType": "script",
+              "transferSize": 3564,
+              "encodedBodySize": 3264,
+              "decodedBodySize": 7782,
+              "responseEnd": 449.5
+            }
+          ]
+        },
+        "model": {
+          "requestCount": 4,
+          "transferSize": 180596,
+          "encodedBodySize": 179396,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/hub.glb",
+              "initiatorType": "fetch",
+              "transferSize": 7300,
+              "encodedBodySize": 7000,
+              "decodedBodySize": 7000,
+              "responseEnd": 680.8999999985099
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-cnesdata.glb",
+              "initiatorType": "fetch",
+              "transferSize": 54812,
+              "encodedBodySize": 54512,
+              "decodedBodySize": 54512,
+              "responseEnd": 764
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-limnopulse.glb",
+              "initiatorType": "fetch",
+              "transferSize": 108828,
+              "encodedBodySize": 108528,
+              "decodedBodySize": 108528,
+              "responseEnd": 808.3000000007451
+            },
+            {
+              "name": "http://127.0.0.1:4324/assets/scenes/district-infrastructure.glb",
+              "initiatorType": "fetch",
+              "transferSize": 9656,
+              "encodedBodySize": 9356,
+              "decodedBodySize": 9356,
+              "responseEnd": 692.3000000007451
+            }
+          ]
+        },
+        "poster": {
+          "requestCount": 1,
+          "transferSize": 44536,
+          "encodedBodySize": 44236,
+          "resources": [
+            {
+              "name": "http://127.0.0.1:4324/assets/posters/overview-mobile.webp",
+              "initiatorType": "img",
+              "transferSize": 44536,
+              "encodedBodySize": 44236,
+              "decodedBodySize": 44236,
+              "responseEnd": 144.39999999850988
+            }
+          ]
+        }
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": [],
+      "failedRequests": []
+    }
+  ],
+  "rendererDiagnostics": [
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "startedAt": "2026-09-12T15:49:10.589Z",
+      "readyObserved": true,
+      "sceneState": "ready",
+      "injections": [
+        {
+          "url": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+          "matches": 1,
+          "originalBytes": 626541,
+          "originalSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d"
+        }
+      ],
+      "renderers": [
+        {
+          "id": 1,
+          "installedAt": 733.5999999977648
+        }
+      ],
+      "frames": [
+        {
+          "rendererId": 1,
+          "at": 960.5,
+          "frame": 1,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        }
+      ],
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3304.599999997765,
+        "idleWindowEnd": 5311.79999999702,
+        "idleWindowDuration": 2007.199999999255,
+        "duringIdleWindow": 0
+      },
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/explore/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "startedAt": "2026-09-12T15:49:15.958Z",
+      "readyObserved": true,
+      "sceneState": "ready",
+      "injections": [
+        {
+          "url": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+          "matches": 1,
+          "originalBytes": 626541,
+          "originalSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d"
+        }
+      ],
+      "renderers": [
+        {
+          "id": 1,
+          "installedAt": 737
+        }
+      ],
+      "frames": [
+        {
+          "rendererId": 1,
+          "at": 963.6999999992549,
+          "frame": 1,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        }
+      ],
+      "glDraws": {
+        "total": 59,
+        "idleWindowStart": 3303.60000000149,
+        "idleWindowEnd": 5310.699999999255,
+        "idleWindowDuration": 2007.0999999977648,
+        "duringIdleWindow": 0
+      },
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "startedAt": "2026-09-12T15:49:21.320Z",
+      "readyObserved": true,
+      "sceneState": "ready",
+      "injections": [
+        {
+          "url": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+          "matches": 1,
+          "originalBytes": 626541,
+          "originalSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d"
+        }
+      ],
+      "renderers": [
+        {
+          "id": 1,
+          "installedAt": 806.5
+        }
+      ],
+      "frames": [
+        {
+          "rendererId": 1,
+          "at": 1019.0999999977648,
+          "frame": 1,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        },
+        {
+          "rendererId": 1,
+          "at": 1182.5999999977648,
+          "frame": 2,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        }
+      ],
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3374.300000000745,
+        "idleWindowEnd": 5382.5,
+        "idleWindowDuration": 2008.199999999255,
+        "duringIdleWindow": 0
+      },
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "errors": [],
+      "failedRequests": []
+    },
+    {
+      "route": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "startedAt": "2026-09-12T15:49:26.768Z",
+      "readyObserved": true,
+      "sceneState": "ready",
+      "injections": [
+        {
+          "url": "http://127.0.0.1:4324/_astro/resources.Hp3WgvWT.js",
+          "matches": 1,
+          "originalBytes": 626541,
+          "originalSha256": "1873117fc7090319ae3e9c29075125ec37fbcf6d2686b8e3e44f09f85d6a8a1d"
+        }
+      ],
+      "renderers": [
+        {
+          "id": 1,
+          "installedAt": 861.3999999985099
+        }
+      ],
+      "frames": [
+        {
+          "rendererId": 1,
+          "at": 1054.8999999985099,
+          "frame": 1,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        },
+        {
+          "rendererId": 1,
+          "at": 1198.699999999255,
+          "frame": 2,
+          "calls": 59,
+          "triangles": 3588,
+          "points": 0,
+          "lines": 2048,
+          "autoReset": true
+        }
+      ],
+      "glDraws": {
+        "total": 118,
+        "idleWindowStart": 3349.5,
+        "idleWindowEnd": 5356.89999999851,
+        "idleWindowDuration": 2007.3999999985099,
+        "duringIdleWindow": 0
+      },
+      "webgl": [
+        {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        }
+      ],
+      "errors": [],
+      "failedRequests": []
+    }
+  ],
+  "browser": {
+    "name": "Chromium",
+    "version": "153.0.8010.12",
+    "executablePath": "/home/vinicius/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome"
+  },
+  "passed": true,
+  "finishedAt": "2026-09-12T15:49:32.137Z"
+}

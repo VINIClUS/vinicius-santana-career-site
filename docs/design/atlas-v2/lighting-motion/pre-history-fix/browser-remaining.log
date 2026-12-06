@@ -1,0 +1,65 @@
+npm notice run vinicius-santana-career-site@1.1.0 test:explorer
+npm notice run playwright test tests/browser/observatory.spec.ts tests/browser/release-integration.spec.ts tests/browser/visual-alignment.spec.ts --workers=1 --retries=0 --reporter=list
+
+Running 12 tests using 1 worker
+
+(node:429162) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/browser/observatory.spec.ts:10:1 › the three projects support keyboard selection, canonical links, fragments and history (9.2s)
+(node:429325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/observatory.spec.ts:33:1 › unknown fragments clear selection and legacy domain fragments replace the route (2.0s)
+  ✓   3 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 390px without WebGL and with reduced motion (745ms)
+  ✓   4 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 390px (736ms)
+  ✓   5 tests/browser/observatory.spec.ts:51:3 › three projects stay usable at 1440px without WebGL and with reduced motion (1.0s)
+  ✓   6 tests/browser/observatory.spec.ts:72:3 › project summaries and secondary context survive without JavaScript at 1440px (838ms)
+  ✓   7 tests/browser/release-integration.spec.ts:30:3 › SO-09 release journey at 1440×900 (10.7s)
+  ✓   8 tests/browser/release-integration.spec.ts:30:3 › SO-09 release journey at 390×844 (8.5s)
+  ✓   9 tests/browser/visual-alignment.spec.ts:5:3 › SO-10 route and visual contracts at 1440 (9.9s)
+  ✓  10 tests/browser/visual-alignment.spec.ts:5:3 › SO-10 route and visual contracts at 390 (7.8s)
+  ✓  11 tests/browser/visual-alignment.spec.ts:64:1 › CnesData detail write, replay, conflict and reset (1.4s)
+  ✓  12 tests/browser/visual-alignment.spec.ts:83:1 › detail transcripts and destinations survive without JavaScript (386ms)
+
+
+  1) tests/browser/observatory.spec.ts:10:1 › the three projects support keyboard selection, canonical links, fragments and history 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('#district-infrastructure')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('#district-infrastructure') with timeout 5000ms
+      - waiting for locator('#district-infrastructure')
+        13 × locator resolved to <article tabindex="-1" data-selected="true" id="district-infrastructure" data-district-detail="infrastructure" class="explorer-area area-infrastructure" aria-labelledby="district-title-infrastructure">…</article>
+           - unexpected value "inactive"
+
+
+      28 |   await expect(page.locator('[data-district-link="limnopulse"]')).toHaveAttribute('aria-current', 'true');
+      29 |   await page.goForward();
+    > 30 |   await expect(page.locator('#district-infrastructure')).toBeFocused();
+         |                                                          ^
+      31 | });
+      32 |
+      33 | test('unknown fragments clear selection and legacy domain fragments replace the route', async ({ page }) => {
+        at /home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2/tests/browser/observatory.spec.ts:30:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/observatory-the-three-proj-dbf3e-links-fragments-and-history/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/observatory-the-three-proj-dbf3e-links-fragments-and-history/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/observatory-the-three-proj-dbf3e-links-fragments-and-history/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/observatory-the-three-proj-dbf3e-links-fragments-and-history/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/observatory.spec.ts:10:1 › the three projects support keyboard selection, canonical links, fragments and history 
+  11 passed (54.8s)

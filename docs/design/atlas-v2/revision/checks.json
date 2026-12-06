@@ -1,0 +1,42 @@
+{
+  "startedAt": "2026-09-12T17:15:48.828081+00:00",
+  "root": "/home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2",
+  "checks": [
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "log": "build.log",
+      "note": "Already executed successfully after final generation and before unchanged-build captures."
+    },
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 4.82,
+      "log": "unit.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 1.978,
+      "log": "smoke.log"
+    },
+    {
+      "name": "browser",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- --workers=1 --retries=0 --reporter=list,./.superpowers/sdd/continuation-plan/collect-revision-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 160.233,
+      "log": "browser.log"
+    },
+    {
+      "name": "gallery",
+      "command": "rtk npm run gallery:verify",
+      "exitCode": 0,
+      "seconds": 5.084,
+      "log": "gallery.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T17:18:40.948057+00:00"
+}

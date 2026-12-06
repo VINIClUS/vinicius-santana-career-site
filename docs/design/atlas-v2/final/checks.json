@@ -1,0 +1,53 @@
+{
+  "startedAt": "2026-09-12T16:47:16.993644+00:00",
+  "root": "/home/vinicius/code/vinicius-santana-career-site/.worktrees/atlas-v2",
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 4.916,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.429,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 1.865,
+      "log": "smoke.log"
+    },
+    {
+      "name": "browser",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- --workers=1 --retries=0",
+      "exitCode": 0,
+      "seconds": 159.714,
+      "log": "browser.log"
+    },
+    {
+      "name": "gallery",
+      "command": "rtk npm run gallery:verify",
+      "exitCode": 0,
+      "seconds": 4.075,
+      "log": "gallery.log"
+    }
+  ],
+  "finishedAt": "2026-09-12T16:50:09.994910+00:00",
+  "summary": {
+    "unitPassed": 46,
+    "unitBuildOnlySkipped": 1,
+    "builtPages": 13,
+    "smokeAssetChecksPassed": 16,
+    "browserPassed": 97,
+    "browserWorkers": 1,
+    "browserRetries": 0,
+    "galleryPassed": true,
+    "buildAdvisory": "Existing minified chunk >500 kB; build succeeded."
+  }
+}

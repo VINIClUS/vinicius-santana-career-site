@@ -1,0 +1,158 @@
+{
+  "startedAt": "2026-09-12T19:15:00.490Z",
+  "finishedAt": "2026-09-12T19:26:19.549Z",
+  "passed": true,
+  "sourceReports": [
+    "checks-unit-build-smoke.json",
+    "checks-smoke.json",
+    "checks-gallery.json",
+    "checks-browser-pages.json",
+    "checks-browser-atlas.json"
+  ],
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 5.153366053,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.6018103960000007,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 2.5503023949999997,
+      "log": "smoke.log"
+    },
+    {
+      "name": "gallery",
+      "command": "rtk proxy node docs/design/atlas-v2/lighting-motion/verify-gallery.mjs",
+      "exitCode": 0,
+      "seconds": 4.833904103000001,
+      "log": "gallery.log"
+    },
+    {
+      "name": "browser-pages",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/compatibility.spec.ts tests/browser/explorer.spec.ts tests/browser/home-preview.spec.ts tests/browser/infrastructure-3d.spec.ts tests/browser/infrastructure.spec.ts tests/browser/integrated-system-view.spec.ts tests/browser/limnopulse.spec.ts --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 113.09393815600001,
+      "log": "browser-pages.log"
+    },
+    {
+      "name": "browser-atlas",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/ambient-motion.spec.ts tests/browser/ambient-motion-preference.spec.ts tests/browser/observatory-3d.spec.ts tests/browser/observatory.spec.ts tests/browser/release-integration.spec.ts tests/browser/visual-alignment.spec.ts --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 286.395533222,
+      "log": "browser-atlas.log"
+    }
+  ],
+  "browser": {
+    "files": [
+      "ambient-motion-preference.spec.ts",
+      "ambient-motion.spec.ts",
+      "compatibility.spec.ts",
+      "explorer.spec.ts",
+      "home-preview.spec.ts",
+      "infrastructure-3d.spec.ts",
+      "infrastructure.spec.ts",
+      "integrated-system-view.spec.ts",
+      "limnopulse.spec.ts",
+      "observatory-3d.spec.ts",
+      "observatory.spec.ts",
+      "release-integration.spec.ts",
+      "visual-alignment.spec.ts"
+    ],
+    "groups": {
+      "browser-pages": 61,
+      "browser-atlas": 51
+    },
+    "passed": 112,
+    "failed": 0,
+    "retries": 0,
+    "workers": 1
+  },
+  "unit": {
+    "passed": 49,
+    "failed": 0,
+    "buildOnlySkipped": 1,
+    "buildOnlyExecutedInSmoke": true
+  },
+  "build": {
+    "pages": 13,
+    "htmlFiles": [
+      "404.html",
+      "about/index.html",
+      "explore/cnesdata/index.html",
+      "explore/index.html",
+      "explore/infrastructure/index.html",
+      "explore/limnopulse/index.html",
+      "index.html",
+      "privacy/index.html",
+      "resume/index.html",
+      "work/cnesdata/index.html",
+      "work/index.html",
+      "work/infrastructure/index.html",
+      "work/limnopulse/index.html"
+    ]
+  },
+  "smoke": {
+    "assetTestsPassed": 16
+  },
+  "geometry": {
+    "cases": 110,
+    "widths": [
+      320,
+      360,
+      390,
+      700,
+      701,
+      768,
+      779,
+      780,
+      1440,
+      1920
+    ],
+    "maxLabelPosterRuntimeDeltaCssPx": 0,
+    "maxSelectedOutlineDeltaCssPx": 3.0517578125e-05
+  },
+  "sourceScope": "The full112-case browser suite used the integrated build inventoried before verification. Unit/build/smoke were finalized in the detached verification snapshot after concurrent unfinished tests changed in the original worktree. Source and build manifests reproduce that integrated browser-tested version exactly. This is acceptance of that frozen Atlas delivery, not a claim that unrelated ongoing work passes.",
+  "verificationSnapshot": "integration/verification-snapshot.json",
+  "sourceManifestSha256": "6f97a306a744194d5f5bb1c8c2edb792b672fa91930c54a1fb9d421d7d3e8258",
+  "builtManifestSha256": "166bf1b3e3f253a65f2a9e610600186d36a236a9930b63e69f93f64bb2b8fc99",
+  "snapshotReproducesBrowserTestedSourceAndBuild": true,
+  "galleryPortAdaptation": "The existing4323preview remains untouched. verify-gallery.mjs changes only four hardcoded port literals on a temporary verifier copy; all repository assertions are preserved. See gallery-port.json.",
+  "historicalEvidence": [
+    "initial-validation/",
+    "pre-history-fix/",
+    "pre-final-integration/",
+    "candidate-before-mql-fix/",
+    "integration/concurrent-in-progress/"
+  ],
+  "unrelatedInProgressFailure": "The direct original-worktree unit attempt found a newly added System View test importing relationKey before implementation. That new test and a concurrent browser-test rewrite were preserved outside this frozen snapshot. Their failed/mixed attempts remain archived and are not relabeled as passes.",
+  "postFixReport": "checks-post-mql-fix.json",
+  "sourceReportSelections": {
+    "checks-unit-build-smoke.json": [
+      "unit",
+      "build"
+    ],
+    "checks-smoke.json": [
+      "smoke"
+    ],
+    "checks-gallery.json": [
+      "gallery"
+    ],
+    "checks-browser-pages.json": [
+      "browser-pages"
+    ],
+    "checks-browser-atlas.json": [
+      "browser-atlas"
+    ]
+  }
+}

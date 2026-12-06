@@ -1,0 +1,109 @@
+{
+  "startedAt": "2026-09-12T18:16:21.662Z",
+  "finishedAt": "2026-09-12T18:24:59.890Z",
+  "passed": true,
+  "sourceReports": [
+    "checks-unit-build-smoke-gallery.json",
+    "checks-browser-pages.json",
+    "checks-browser-atlas.json"
+  ],
+  "checks": [
+    {
+      "name": "unit",
+      "command": "rtk npm test",
+      "exitCode": 0,
+      "seconds": 4.779969616000001,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "rtk npm run build",
+      "exitCode": 0,
+      "seconds": 2.1457023469999994,
+      "log": "build.log"
+    },
+    {
+      "name": "smoke",
+      "command": "rtk npm run smoke",
+      "exitCode": 0,
+      "seconds": 1.9263462639999998,
+      "log": "smoke.log"
+    },
+    {
+      "name": "gallery",
+      "command": "rtk npm run gallery:verify",
+      "exitCode": 0,
+      "seconds": 4.086420042000001,
+      "log": "gallery.log"
+    },
+    {
+      "name": "browser-pages",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/compatibility.spec.ts tests/browser/explorer.spec.ts tests/browser/home-preview.spec.ts tests/browser/infrastructure-3d.spec.ts tests/browser/infrastructure.spec.ts tests/browser/limnopulse.spec.ts --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 87.048446715,
+      "log": "browser-pages.log"
+    },
+    {
+      "name": "browser-atlas",
+      "command": "rtk proxy env EXPLORER_BASE_URL=http://127.0.0.1:4324 npm run test:explorer -- tests/browser/ambient-motion.spec.ts tests/browser/observatory-3d.spec.ts tests/browser/observatory.spec.ts tests/browser/release-integration.spec.ts tests/browser/visual-alignment.spec.ts --workers=1 --retries=0 --reporter=list,./docs/design/atlas-v2/lighting-motion/collect-evidence.mjs",
+      "exitCode": 0,
+      "seconds": 200.753359515,
+      "log": "browser-atlas.log"
+    }
+  ],
+  "browser": {
+    "files": [
+      "ambient-motion.spec.ts",
+      "compatibility.spec.ts",
+      "explorer.spec.ts",
+      "home-preview.spec.ts",
+      "infrastructure-3d.spec.ts",
+      "infrastructure.spec.ts",
+      "limnopulse.spec.ts",
+      "observatory-3d.spec.ts",
+      "observatory.spec.ts",
+      "release-integration.spec.ts",
+      "visual-alignment.spec.ts"
+    ],
+    "groups": {
+      "browser-pages": 57,
+      "browser-atlas": 49
+    },
+    "passed": 106,
+    "failed": 0,
+    "retries": 0,
+    "workers": 1
+  },
+  "unit": {
+    "passed": 49,
+    "failed": 0,
+    "buildOnlySkipped": 1,
+    "buildOnlyExecutedInSmoke": true
+  },
+  "build": {
+    "pages": 13
+  },
+  "smoke": {
+    "assetTestsPassed": 16
+  },
+  "geometry": {
+    "cases": 110,
+    "widths": [
+      320,
+      360,
+      390,
+      700,
+      701,
+      768,
+      779,
+      780,
+      1440,
+      1920
+    ],
+    "maxLabelPosterRuntimeDeltaCssPx": 0,
+    "maxSelectedOutlineDeltaCssPx": 3.0517578125e-05
+  },
+  "history": "Earlier failed/interrupted runs remain in initial-validation/ and pre-history-fix/.",
+  "sourceScope": "Complete106-test source freeze before the final reduced-motion cache correction; the corrected module and its callers were reverified by15covering cases with matching RED/GREEN proof. No art/assets/navigation source changed after this full suite.",
+  "postFixReport": "checks-post-mql-fix.json"
+}

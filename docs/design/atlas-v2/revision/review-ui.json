@@ -1,0 +1,77 @@
+{
+  "url": "http://localhost:4325/revision-review.html",
+  "cases": [
+    {
+      "version": "Assets revisados",
+      "state": "3D inicial",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets revisados",
+      "state": "2D / sem JavaScript",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets revisados",
+      "state": "3D · CnesData selecionado",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets revisados",
+      "state": "View 2D · seleção preservada",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets atuais · base 773022d",
+      "state": "3D inicial",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets atuais · base 773022d",
+      "state": "2D / sem JavaScript",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets atuais · base 773022d",
+      "state": "3D · CnesData selecionado",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Assets atuais · base 773022d",
+      "state": "View 2D · seleção preservada",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Iteração rejeitada",
+      "state": "3D inicial",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Iteração rejeitada",
+      "state": "2D / sem JavaScript",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Iteração rejeitada",
+      "state": "3D · CnesData selecionado",
+      "images": 10,
+      "allLoaded": true
+    },
+    {
+      "version": "Iteração rejeitada",
+      "state": "View 2D · seleção preservada",
+      "images": 10,
+      "allLoaded": true
+    }
+  ]
+}
