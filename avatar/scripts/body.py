@@ -16,10 +16,28 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, "avatar/work/body")
 MOLE_SIDE = 1          # +1 = character's left (image right in sheet 7); flip if the photo was mirrored
 HEIGHT = 1.80
-CORNER_LIFT, LID_LIFT = 0.0012, 0.0006      # a touch of warmth: mouth corners and lower lids
+CORNER_LIFT, LID_LIFT = 0.0012, 0.0006      # a touch of warmth: mouth corners and lower lids (see MOUTH_CORNER_DROP)
 CORNER_RELAX = 3
 COLOUR_LIGHT = 0.8
+# ---- face measurements (metres at 1.80 m). Retune here; the build prints what it got.
+GONION = (0.064, -0.058, 1.593)     # jaw corner below the ear: |x|, y, z (top of the rounded corner)
+BIZYGOMATIC = 0.1545                # cheek width just in front of the ear (0.1545 = unchanged cheeks)
+# the three thirds: hairline - brow - nose base - chin bottom (heights)
+HAIRLINE_Z = 1.742                  # saved on the scene as "av_hairline_z" for the hair module
+BROW_CENTRE_Z = 1.6935              # brow CENTRE line, inner and middle (lower edge 1.6885); the tail follows
+NOSE_Z = 1.631                      # reference only (the nose is not moved): used for the printed thirds
+CHIN_Z = 1.5547
+JAW_HOLD_Z = 1.583                  # the jaw keeps nearly full width down to here, then tapers
+CHIN_OUT = 0.0036                   # forward projection of the chin
+RAMUS_DEG = 60.0                    # ear lobe to corner, from horizontal, down and forward
+LOBE_Z, LOBE_Y = 1.620, -0.050      # ear lobe bottom (lower half of the ear is stretched down to it)
 EYE_DROP, BROW_DROP = 0.002, 0.005
+EYE_OUTER_IN = 0.0015               # outer eye corners towards the nose, per eye
+MOUTH_CORNER_DROP = 0.0010
+CHEEK_SMILE = 0.0007                # apple of the cheek forward: keeps a faint friendly look
+NOSE_WING_OUT = 0.0008              # per side
+NOSE_TIP_OUT = 0.0                  # 0.003 tried (joint solve): profile better, photo-matched views no different
+EYE_OUTER_X = 0.0490 - EYE_OUTER_IN
 MOLE_AT, MOLE_VERT = (0.0416, 1.594), 11837     # |x|, z on the final skin; cage vertex that carries its motion
 N_BODY = 13380         # base-mesh vertices [0, N_BODY) are the body; the rest are helpers/joints
 
@@ -420,7 +438,7 @@ def judge3_offset(co):
     zn = z + d[:, 2]
     d[:, 1] += (0.0010 * np.exp(-((zn - lid_line(ax) - 0.0033) / 0.0009) ** 2)
                 - 0.0005 * np.exp(-((zn - lid_line(ax) - 0.0055) / 0.0013) ** 2)) * across
-    new_x = np.interp(ax, [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1], [0, 0.008, 0.0165, 0.0325, 0.0490, 0.062, 1])
+    new_x = np.interp(ax, [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1], [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1])
     d[:, 0] += sx * (new_x - ax) * smooth(0.020, 0.008, np.abs(z - 0.0 - 1.6795)) * orbit
     # the lids slide over the eyeball: keep their clearance in front of the sphere
     def front_of_eye(px, pz):
@@ -457,13 +475,80 @@ def judge3_offset(co):
     # ---- lower jaw 4 mm in per side, a 3 mm step under the jaw line from chin to ear, neck 6% narrower
     d[:, 0] -= sx * 0.0034 * smooth(1.548, 1.565, z) * smooth(1.604, 1.590, z) * smooth(0.012, 0.042, ax) \
         * smooth(0.11, 0.085, ax) * smooth(-0.045, -0.075, y)
-    line = np.interp(y, [-0.14, -0.125, -0.10, -0.075, -0.06, -0.05], [1.5565, 1.5575, 1.5655, 1.5785, 1.5940, 1.6080])
-    under = np.exp(-((line - z - 0.0075) / 0.0048) ** 2) * smooth(-0.048, -0.062, y) * smooth(0.090, 0.075, ax)
-    d[:, 0] -= sx * 0.0026 * under * smooth(0.008, 0.028, ax)
-    d[:, 1] += 0.0017 * under
-    d[:, 2] += 0.0008 * under
     neck = smooth(1.488, 1.515, z) * smooth(1.566, 1.540, z) * smooth(-0.098, -0.070, y) * smooth(0.090, 0.072, ax)
     d[:, 0] -= x * 0.060 * neck
+    d[N_BODY:] = 0
+    return d
+
+
+# The mandible is one edge loop (+X side), chin to ear: snapped to the border curve, it is what reads as a defined
+# jaw. Under it a second loop is tucked in (the step to the neck). Everything between them and the fixed skin
+# (cheeks above 1.63, ear, mouth, front of chin, neck) follows harmonically.
+JAW_LOOP = [7622, 7463, 10364, 7462, 7461, 7460, 7459, 7613]
+JAW_LOOP_Y = [-0.113, -0.106, -0.0985, -0.0905, -0.0825, -0.0750, -0.0675, -0.060]   # the last is the corner
+JAW_UNDER = [7688, 7689, 10363, 7694, 7693, 7695, 7692, 7691]                     # same order, one loop lower
+JAW_RAMUS = 7458                                           # a point of the ramus, between lobe and corner
+JAW_BEHIND = 7690                                          # behind and below the ramus: tucked so its edge shows
+STEP_IN, STEP_DOWN = 0.0078, 0.0045
+
+
+def jaw_offset(co, faces):
+    """Jaw border out and back to GONION, chin bottom to CHIN_Z, cheek width to BIZYGOMATIC. Head skin only."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    sx, ax = np.sign(x), np.abs(x)
+    gx, gy, gz = GONION
+    # border in side view: y -> |x|, z (front to back)
+    cy = np.array([-0.140, -0.118, -0.100, -0.086, -0.074, gy])
+    w = np.array([0.0, 0.0, 0.3, 0.6, 0.85, 1.0])                                     # how much each follows GONION
+    cx = np.array([0.012, 0.025, 0.044, 0.056, 0.0625, 0.064]) + w * (gx - 0.064)
+    cz = np.array([1.5560, 1.5610, 1.5700, 1.5785, JAW_HOLD_Z + 0.003, 1.593]) + w * (gz - 1.593)
+
+    def mirror(i):
+        return int(np.argmin(np.linalg.norm(co[:N_BODY] - co[i] * (-1, 1, 1), axis=1)))
+
+    d = np.zeros_like(co)
+    fixed = np.zeros(len(co), bool)
+
+    def pin(i, target):
+        for j, s_ in ((i, 1), (mirror(i), -1)):
+            d[j] = (np.array(target) - (ax[i], y[i], z[i])) * (s_, 1, 1)
+            fixed[j] = True
+
+    head = np.zeros(len(co), bool)
+    head[:N_BODY] = (z[:N_BODY] > 1.50) & (z[:N_BODY] < 1.70)
+    zline = np.interp(y, cy, cz)
+    free = head & (ax > 0.008) & (ax < 0.085) & (y > -0.130) & (y < -0.040) & (z < 1.630) & (z > zline - 0.020)
+    fixed[~free] = True
+    for i, u, yy in zip(JAW_LOOP, JAW_UNDER, JAW_LOOP_Y):
+        yy += (gy + 0.060) * np.interp(yy, [-0.113, -0.060], [0, 1])
+        t = np.array((np.interp(yy, cy, cx), yy, np.interp(yy, cy, cz)))
+        pin(i, t)
+        fade = np.interp(yy, [-0.113, -0.090, -0.076, -0.060], [0.15, 1.0, 0.8, 0.2])
+        pin(u, t + fade * np.array((-STEP_IN, 0.002, -STEP_DOWN)))
+    rz = 1.6075                                                           # the corner starts to round below this
+    pin(JAW_RAMUS, (gx + 0.0025, LOBE_Y - (LOBE_Z - rz) / math.tan(math.radians(RAMUS_DEG)), rz))
+    pin(JAW_BEHIND, (gx - 0.0030, y[JAW_BEHIND], z[JAW_BEHIND]))
+    w = (~fixed).astype(float)
+    w[N_BODY:] = 0
+    e = np.array(sorted({(min(a, b), max(a, b)) for f in faces for a, b in zip(f, f[1:] + f[:1])
+                         if a < N_BODY and b < N_BODY}))
+    deg = np.bincount(e.ravel(), minlength=len(co)).astype(float)
+    for _ in range(300):
+        acc = np.zeros_like(d)
+        np.add.at(acc, e[:, 0], d[e[:, 1]])
+        np.add.at(acc, e[:, 1], d[e[:, 0]])
+        d = np.where((w > 0)[:, None], acc / np.maximum(deg, 1)[:, None], d)
+    d[:, 2] += (CHIN_Z - 1.5567) * smooth(1.515, 1.535, z) * smooth(1.582, 1.562, z) * smooth(-0.112, -0.132, y) * smooth(0.050, 0.028, ax)
+    P = np.c_[ax, y, z]
+    d[:, 1] -= CHIN_OUT * gauss(P, (0.0, -0.135, 1.567), (0.024, 0.030, 0.012)) * smooth(-0.110, -0.125, y)
+    ear = smooth(0.0650, 0.0705, ax) * smooth(-0.068, -0.060, y) * smooth(-0.028, -0.040, y) \
+        * smooth(1.606, 1.614, z) * smooth(1.660, 1.630, z)
+    d[:, 2] += (LOBE_Z - 1.6277) * ear
+    d[:, 0] += sx * NOSE_WING_OUT * gauss(P, (0.0180, -0.157, 1.637), (0.006, 0.014, 0.009)) * smooth(0.004, 0.010, ax)
+    d[:, 1] -= NOSE_TIP_OUT * gauss(P, (0.0, -0.177, 1.646), (0.012, 0.018, 0.012))
+    d[:, 1] -= CHEEK_SMILE * gauss(P, (0.036, -0.142, 1.640), (0.013, 0.030, 0.012))
+    cheek = gauss(np.c_[ax, y, z], (0.074, -0.062, 1.658), (0.016, 0.040, 0.022))
+    d[:, 0] += sx * (BIZYGOMATIC - 0.1545) / 2 * cheek
     d[N_BODY:] = 0
     return d
 
@@ -490,7 +575,7 @@ def blink_delta(rest):
     eyeball onto the lower lid line, fading to nothing 11 mm above its edge. Smooth function of position."""
     x, y, z = rest[:, 0], rest[:, 1], rest[:, 2]
     ax = np.abs(x)
-    old_ax = np.interp(ax, [0, 0.008, 0.0165, 0.0325, 0.0490, 0.062, 1], [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1])
+    old_ax = np.interp(ax, [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1], [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1])
     up = lid_line(old_ax)
     low = np.interp(old_ax * 1000, LID[:, 0], LID[:, 2]) / 1000 + LID_LIFT * smooth(0.018, 0.027, ax) * smooth(0.049, 0.041, ax)
     mid = (up + low) / 2
@@ -648,7 +733,7 @@ PALETTE = {"AVM_Skin": ("E0A07C", 0.55), "AVM_Hair": ("241914", 0.5),
            "AVM_Tank": ("171717", 0.8), "AVM_Denim": ("2F4E82", 0.8), "AVM_ShoeDark": ("1C1D1F", 0.6),
            "AVM_EyeWhite": ("CDBDB1", 0.55), "AVM_Iris": ("2E1B13", 0.55), "AVM_Pupil": ("1A0F0B", 0.6),
            "AVM_Glint": ("F4F4F4", 0.3), "AVM_Brow": ("2C1D17", 0.95), "AVM_Lash": ("2B1C17", 0.8),
-           "AVM_Lip": ("C07A6C", 0.55),
+           "AVM_Lip": ("B4665C", 0.55),
            "AVM_Teeth": ("E8E2D6", 0.35), "AVM_Tongue": ("B4605C", 0.5), "AVM_Mole": ("5A3526", 0.6)}
 
 
@@ -777,7 +862,10 @@ def brow_shape(eye, k):
         # full to t = 0.6, then the thickness itself tapers to a point
         th = np.interp(t, [0.6, 0.7, 0.8, 0.9, 1.0], [0.0106, 0.0089, 0.0064, 0.0038, 0.0015])
         th = np.where(t < 0.6, 0.0068 + 0.0038 * smooth(0.0, 0.18, t), th)
-        return (np.interp(ax, fine, line), th)
+        inner = BROW_CENTRE_Z + np.interp(ax, [BROW_IN, 0.040], [0.0, 0.0004])            # inner and middle at BROW_CENTRE_Z
+        follow = smooth(0.040, BROW_OUT, ax)                                         # tail keeps its own fall
+        z = inner * (1 - follow) + (np.interp(ax, fine, line) - 0.0030) * follow
+        return (z, th)
     return at
 
 
@@ -1240,6 +1328,71 @@ def cull_hidden(body):
 
 
 # ---------------------------------------------------------------- build
+def report_measures(co):
+    v = co[:N_BODY]
+    ax = np.abs(v[:, 0])
+
+    def out(y, z):                                          # outermost skin near (y, z)
+        m = (np.hypot(v[:, 1] - y, v[:, 2] - z) < 0.008) & (ax > 0.02) & (ax < 0.085)
+        return float(ax[m].max()) if m.any() else float("nan")
+
+    cheek = float(ax[(np.abs(v[:, 2] - 1.655) < 0.004) & (np.abs(v[:, 1] + 0.060) < 0.006) & (ax < 0.085)].max())
+    chin = float(v[(ax < 0.006) & (v[:, 1] < -0.132) & (v[:, 2] < 1.575) & (v[:, 2] > 1.535), 2].min())
+    brow = bpy.data.objects["AV_Brows"]
+    print("MEASURE gonion target x %.4f y %.4f z %.4f | skin half width there %.4f" % (*GONION, out(*GONION[1:])))
+    print("MEASURE bizygomatic target %.4f skin %.4f" % (BIZYGOMATIC, 2 * cheek))
+    mid = [c.co.z for c in brow.data.vertices if 0.030 < abs(c.co.x) < 0.036]
+    b = (min(mid) + max(mid)) / 2
+    top, m_, low = HAIRLINE_Z - BROW_CENTRE_Z, BROW_CENTRE_Z - NOSE_Z, NOSE_Z - chin
+    t = top + m_ + low
+    print("MEASURE brow line %.4f (brow mesh mid %.4f) nose base %.4f chin %.4f hairline %.4f" % (BROW_CENTRE_Z, b, NOSE_Z, chin, HAIRLINE_Z))
+    print("MEASURE thirds mm %.1f %.1f %.1f pct %.1f %.1f %.1f" % (top * 1000, m_ * 1000, low * 1000, top / t * 100, m_ / t * 100, low / t * 100))
+
+
+def report_real(co):
+    """The person's tape measurements, printed in real millimetres (model / 0.973)."""
+    r = lambda m: m / 0.973 * 1000
+    v = co[:N_BODY]
+    tip = v[(np.abs(v[:, 0]) < 0.002) & (v[:, 1] < -0.130) & (v[:, 2] < 1.575) & (v[:, 2] > 1.535)]
+    tip_i = int(np.argmin(np.linalg.norm(v - tip[np.argmin(tip[:, 2])], axis=1)))
+    tip = v[tip_i]
+    adj = {}
+    for e in bpy.data.objects["AV_Body"].data.edges:                        # before culling: base indices
+        i, j = e.vertices
+        l = float(np.linalg.norm(co[i] - co[j]))
+        adj.setdefault(i, []).append((j, l)); adj.setdefault(j, []).append((i, l))
+    end = JAW_LOOP[0]
+    dist, q = {end: 0.0}, [(0.0, end)]
+    while q:
+        d0, i = heapq.heappop(q)
+        if i == tip_i:
+            break
+        for j, l in adj[i]:
+            if co[j, 0] > -0.001 and d0 + l < dist.get(j, 9.0):
+                dist[j] = d0 + l
+                heapq.heappush(q, (d0 + l, j))
+    length = dist[tip_i] + sum(float(np.linalg.norm(co[i] - co[j])) for i, j in zip(JAW_LOOP, JAW_LOOP[1:]))
+    widths = []
+    for wz in (1.601, 1.593, 1.583, 1.575, 1.565):
+        m_ = (np.abs(v[:, 2] - wz) < 0.004) & (v[:, 1] < -0.050) & (v[:, 1] > -0.110) & (np.abs(v[:, 0]) < 0.080)
+        widths.append("z %.3f: %.1f" % (wz, np.abs(v[m_, 0]).max() * 1000))
+    print("REAL jaw half width, model mm: " + ", ".join(widths))
+    lobe = v[(np.abs(v[:, 0]) > 0.070) & (v[:, 1] > -0.068) & (v[:, 1] < -0.035) & (v[:, 2] > 1.605) & (v[:, 2] < 1.66)]
+    lobe = lobe[np.argmin(lobe[:, 2])]
+    g, ram = co[JAW_LOOP[-1]], co[JAW_RAMUS]
+    rows = [("hairline - brow lower edge", HAIRLINE_Z - (BROW_CENTRE_Z - 0.0048), "55"), ("brow lower edge - nose base", BROW_CENTRE_Z - 0.0048 - NOSE_Z, "57.5"),
+            ("nose base - chin", NOSE_Z - tip[2], "agrees"), ("hairline - chin", HAIRLINE_Z - tip[2], "agrees"),
+            ("taper starts above chin bottom", JAW_HOLD_Z - tip[2], "30"), ("corner - chin tip along edge", length, "120"),
+            ("lobe bottom - corner", float(np.linalg.norm(np.abs(lobe) - np.abs(g))), "20")]
+    for name, m, his in rows:
+        print("REAL %-32s model %6.1f mm  real %6.1f mm  person %s" % (name, m * 1000, r(m), his))
+    bend = np.array((lobe[1] - (lobe[2] - 1.601) / math.tan(math.radians(RAMUS_DEG)), 1.601))
+    b = float(np.linalg.norm((bend[0] - lobe[1], bend[1] - lobe[2])))
+    print("REAL %-32s model %6.1f mm  real %6.1f mm  person 20 (computed from RAMUS_DEG)" % ("lobe bottom - start of bend", b * 1000, r(b)))
+    print("REAL ramus edge lobe to mid ramus %.0f deg from horizontal (person 60); lobe z %.4f y %.4f; corner y %.4f z %.4f" % (
+        math.degrees(math.atan2(lobe[2] - ram[2], abs(ram[1] - lobe[1]))), lobe[2], lobe[1], g[1], g[2]))
+
+
 def build(full_body=False):
     h = mpfb_base()
     base = symmetrize(coords(h))
@@ -1258,6 +1411,7 @@ def build(full_body=False):
     final += judge3_offset(final)
     final = relax_corners(before, final, faces)
     final = smooth_lip_border(final, faces)
+    final += jaw_offset(final, faces)
     weights, joints = rig_data(h, final)
     final = symmetrize(arm_pose(final, weights, joints))
     bpy.data.objects.remove(h)
@@ -1287,6 +1441,9 @@ def build(full_body=False):
     make_lashes(bvh)
     make_clothes(body, final)
     eye_c = eye
+    bpy.context.scene["av_hairline_z"] = HAIRLINE_Z
+    report_measures(final)
+    report_real(final)
     if not full_body:
         i_body = cull_hidden(body)
 
@@ -1360,7 +1517,7 @@ def smooth_lip_border(co, faces):
     pin[N_BODY:] = 0
     out[:, 2] += 0.0009 * pin
     # corners up a little: still neutral
-    out[:, 2] += CORNER_LIFT * corner_weight(np.abs(out[:, 0]), out[:, 2]) * smooth(-0.138, -0.143, out[:, 1]) \
+    out[:, 2] += (CORNER_LIFT - MOUTH_CORNER_DROP) * corner_weight(np.abs(out[:, 0]), out[:, 2]) * smooth(-0.138, -0.143, out[:, 1]) \
         * (np.arange(len(out)) < N_BODY)
     return out
 
@@ -1393,7 +1550,7 @@ def paint(body, faces, eye):
     top, bottom = lip_paths(co, faces)
     outline = [(abs(co[i, 0]), co[i, 2]) for i in top + bottom[::-1]]
 
-    col = np.tile(np.array(srgb("DDA083")[:3]), (N_BODY, 1))
+    col = np.tile(np.array(srgb("D79270")[:3]), (N_BODY, 1))
 
     def blend(hex_, w):
         col[:] = col + (np.array(srgb(hex_)[:3]) - col) * np.clip(w, 0, 1)[:, None]
@@ -1401,26 +1558,26 @@ def paint(body, faces, eye):
     blush = gauss(P, (0.045, -0.138, 1.641), (0.021, 0.040, 0.017))
     blush = np.maximum(blush, gauss(P, (0.0, -0.177, 1.645), (0.016, 0.018, 0.013)))
     ear = smooth(0.074, 0.086, P[:, 0]) * smooth(-0.085, -0.060, co[:, 1]) * smooth(1.595, 1.615, z) * smooth(1.715, 1.695, z)
-    blend("D4846A", 0.32 * np.maximum(blush, ear))
+    blend("C4705E", 0.32 * np.maximum(blush, ear))
     beard = np.maximum(gauss(P, (0.0, -0.140, 1.572), (0.040, 0.050, 0.020)),
                        gauss(P, (0.0, -0.165, 1.6205), (0.022, 0.022, 0.0050)))
     beard = np.maximum(beard, 0.7 * gauss(P, (0.052, -0.095, 1.578), (0.020, 0.050, 0.022)))
-    blend("938883", 0.09 * beard * (1 - smooth(0.05, 0.30, lip)))
+    blend("8E7A70", 0.09 * beard * (1 - smooth(0.05, 0.30, lip)))
     # soft shade under the brow hairs, lid crease, lid rim
     at = brow_shape(eye - (0, 0, BROW_DROP), HEAD_SCALE)
     zc, th = at(P[:, 0])
     w = np.exp(-((z - zc) / (th * 0.42)) ** 2) * smooth(BROW_IN - 0.001, BROW_IN + 0.009, P[:, 0]) \
         * smooth(BROW_OUT + 0.001, BROW_OUT - 0.008, P[:, 0]) * smooth(-0.11, -0.13, co[:, 1])
-    blend("7A5242", 0.30 * w)
+    blend("744632", 0.30 * w)
     across = smooth(0.017, 0.024, P[:, 0]) * smooth(0.051, 0.043, P[:, 0]) * smooth(-0.130, -0.140, co[:, 1])
     zl = lid_line(P[:, 0])
-    blend("9C5F50", 0.55 * np.exp(-((z - zl - 0.0033) / 0.0008) ** 2) * across)
+    blend("95533C", 0.55 * np.exp(-((z - zl - 0.0033) / 0.0008) ** 2) * across)
     # nostrils: dark, soft edged, on the recessed vertices (6 x 4 mm)
     r_ = np.hypot((P[:, 0] - 0.0100) / 0.0036, (co[:, 1] + 0.1668) / 0.0032)
     facing_down = smooth(-0.15, -0.55, np.array([v.normal.z for v in body.data.vertices]))
     blend("4A2620", facing_down * smooth(1.45, 0.75, r_) * smooth(0.0050, 0.0030, np.abs(z - 1.6415)))
     # deep-set, hooded orbit: a faint shade between the brow and the upper lid
-    blend("B87660", 0.22 * gauss(P, (0.026, -0.156, 1.6915), (0.017, 0.022, 0.0050)))
+    blend("B06848", 0.22 * gauss(P, (0.026, -0.156, 1.6915), (0.017, 0.022, 0.0050)))
     rough = 0.6 - 0.15 * gauss(P, (0.0, -0.170, 1.648), (0.016, 0.022, 0.022))
     r = body.data.attributes.new("av_rough", "FLOAT", "POINT")
     r.data.foreach_set("value", rough.astype(np.float32))
@@ -1451,11 +1608,11 @@ def paint(body, faces, eye):
             lip_faces.append(p)
     within = np.zeros(N_BODY, bool)
     within[[v for p in lip_faces for v in p.vertices]] = True
-    blend("C07A6C", smooth(-0.00125, 0.00125, np.where(within, dist, -dist)))
+    blend("B4665C", smooth(-0.00125, 0.00125, np.where(within, dist, -dist)))
     a = body.data.color_attributes.new("av_color", "FLOAT_COLOR", "POINT")
     a.data.foreach_set("color", np.c_[col, np.ones(N_BODY)].astype(np.float32).ravel())
     lipcol = col.copy()
-    line = 1.6092 + CORNER_LIFT * corner_weight(P[:, 0], z)
+    line = 1.6092 + (CORNER_LIFT - MOUTH_CORNER_DROP) * corner_weight(P[:, 0], z)
     slit = np.exp(-((z - line) / 0.0012) ** 2) * smooth(0.0285, 0.0245, P[:, 0])
     lipcol += (np.array(srgb("8A4A44")[:3]) - lipcol) * slit[:, None]
     a = body.data.color_attributes.new("av_lip", "FLOAT_COLOR", "POINT")
