@@ -8,15 +8,15 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 
 | Aspecto | Escolha |
 |---|---|
-| Critério | Semelhança e humanidade, sem precisão milimétrica |
+| Critério | Estética e humanidade em primeiro lugar, depois semelhança; as medidas da cabeça podem mudar |
 | Idade aparente | 21 a 24 anos |
-| Olhos | Cerca de 10% maiores que o real (a variante cartoon usava 16,5%) |
+| Olhos | De 0 a 8% maiores que o real, o que parecer mais natural |
 | Mandíbula | Masculina e definida, com canto arredondado |
 | Identidade | Rosto longo, sobrancelhas grossas e baixas, nariz quase reto, pinta no lado esquerdo do personagem |
 | Cabelo | Risca no meio, franja aberta para os lados, laterais e nuca afinadas |
 | Luz | Estúdio suave único em `avatar/scripts/studio.py` |
 
-**Motivo:** proporções reais com olhos pequenos envelheceram o personagem em duas avaliações independentes. O cartoon rejuvenesceu, mas se afastou da pessoa.
+**Motivo:** proporções reais com olhos pequenos envelheceram o personagem em duas avaliações independentes. O cartoon (olhos 16,5% maiores) rejuvenesceu, mas o usuário o achou estranho e ele se afastou da pessoa. Por isso as medidas pessoais viraram ponto de partida, não regra.
 
 ## Ferramentas
 

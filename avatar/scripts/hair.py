@@ -1,15 +1,14 @@
-"""AV_Hair: one smooth hair mass with the finished silhouette, with long unbroken locks lying on it.
+"""Hybrid hair: AV_Hair_Base (volume shell) + AV_Hair_Locks (large modelled locks) + AV_Hair_Cards (borders),
+all reading one baked 2048 atlas. Full documentation: avatar/docs/HAIR.md.
 
     avatar/scripts/blender.sh --python avatar/scripts/hair.py -- --body avatar/work/body/body.blend
-Options: --out DIR (default avatar/work/hair) | --no-render | --stage mass|front|all | --clay | --tag NAME
 
-Everything lives in one map (s, t) per side of the head: t runs from the mid part / crown whorl (0) to the
-hem (1), s runs along the part from the forehead opening (0) round the side to the back centre (8). Nine
-hand-placed guides give direction and height over the scalp; the mass is the grid of that map and every
-lock is a narrow strip of it, so all hair shares one flow field and no lock can start mid-surface.
+Options: --out DIR (default avatar/work/hair) | --textures DIR (default avatar/textures; baked by hair_bake.py
+when missing, or with --rebake) | --no-render | --stage base|locks|cards|full | --mode shaded|silhouette|clay|layers
+| --tag NAME and --views a,b (quick iteration renders only, nothing saved).
 
-The body file is only read. Outputs: hair.blend (AV_Hair only), hair_guides.json, stats.json, renders/,
-sheet.png. Character's left = +X; az 0 = front (-Y), +90 = left.
+The body file is only read. Outputs in --out: hair.blend (the three objects), hair.glb, hair_guides.json,
+stats.json, sheet.png, layers.png, shading.png, reimport.png. Character's left = +X; az 0 = front (-Y).
 """
 import argparse
 import json
@@ -17,17 +16,19 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-COLOUR = "3B2A20"
-BUDGET = 12000
-SEED = 11
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hair_bake  # noqa: E402
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isdir(os.path.join(ROOT, "avatar", "scripts")) and os.path.dirname(ROOT) != ROOT:
+    ROOT = os.path.dirname(ROOT)
 MM = 0.001
+TEXTURES = os.path.join(ROOT, "avatar/textures")
 
 
 def smooth(a, b, x):
@@ -40,13 +41,29 @@ def v_az(az, el):
     return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
 
 
-def v_top(lat, phi):
-    """phi 0 = front, 90 = up, 180 = back; lat leans towards +X."""
-    l, p = math.radians(lat), math.radians(phi)
-    return Vector((math.sin(l), -math.cos(l) * math.cos(p), math.cos(l) * math.sin(p)))
+def curve(knots, x):
+    """Monotone-safe cubic through (x, y...) knots."""
+    k = np.asarray(knots, float)
+    xs, ys = k[:, 0], k[:, 1:]
+    x = min(xs[-1], max(xs[0], x))
+    i = min(len(xs) - 2, max(0, int(np.searchsorted(xs, x, "right")) - 1))
+    h = xs[i + 1] - xs[i]
+    t = (x - xs[i]) / h
+
+    def slope(j):
+        a, b = max(0, j - 1), min(len(xs) - 1, j + 1)
+        return (ys[b] - ys[a]) / (xs[b] - xs[a])
+
+    t2, t3 = t * t, t * t * t
+    v = ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * slope(i)
+         + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * slope(i + 1))
+    return v if len(v) > 1 else float(v[0])
 
 
-# ---------------------------------------------------------------- head
+# ================================================================ head fit
+# Everything below is authored in head-relative coordinates, so a new head only needs a rebuild:
+#   az  degrees round the head centre, 0 = front (-Y), 90 = his left (+X)
+#   u   height, 0 = eye centre, 1 = top of the skull
 
 class Head:
     def __init__(self):
@@ -59,842 +76,618 @@ class Head:
             return [o.matrix_world @ v.co for v in o.data.vertices], o
 
         eye, _ = pts("AV_Eye_L")
-        self.eye_z = (min(p.z for p in eye) + max(p.z for p in eye)) / 2
+        self.eye_lo, self.eye_hi = min(p.z for p in eye), max(p.z for p in eye)
+        self.eye_z = (self.eye_lo + self.eye_hi) / 2
         self.eye_outer = max(p.x for p in eye)
-        self.brow_co, br = pts("AV_Brows")
-        self.brow = max(p.z for p in self.brow_co)
-        self.brow_bvh = BVHTree.FromPolygons(self.brow_co, [list(p.vertices) for p in br.data.polygons])
+        brow, br = pts("AV_Brows")
+        self.brow = max(p.z for p in brow)
+        self.brow_bvh = BVHTree.FromPolygons(brow, [list(p.vertices) for p in br.data.polygons])
         self.top = max(p.z for p in co)
-        self.hairline = float(bpy.context.scene.get("av_hairline_z", self.eye_z + 0.0615))
-        ez = self.eye_z
-        band = [p for p in co if ez + 0.035 < p.z < ez + 0.055]
+        band = [p for p in co if self.eye_z + 0.035 < p.z < self.eye_z + 0.055]
         self.half = max(abs(p.x) for p in band)
-        yc = (min(p.y for p in band) + max(p.y for p in band)) / 2
-        self.C = Vector((0, yc, ez + 0.012))
+        self.C = Vector((0, (min(p.y for p in band) + max(p.y for p in band)) / 2, self.eye_z + 0.012))
+        self.k = self.half / 0.0826                 # size of this head against the one the mm values were set on
         self._grid()
+        self._hem = {}
+
+    def hem_el(self, az):
+        """Elevation of the base hem at azimuth az (cached per degree)."""
+        a = int(round(abs(az))) * (1 if az >= 0 else -1)
+        if a not in self._hem:
+            self._hem[a] = self.el_at(a, self.z(curve(HEM, abs(a))))
+        return self._hem[a]
+
+    def z(self, u):
+        return self.eye_z + u * (self.top - self.eye_z)
+
+    def skin_r(self, d):
+        hit = self.bvh.ray_cast(self.C, d, 0.4)
+        return hit[3] if hit[0] is not None else 0.1
 
     def _grid(self):
-        """Scalp radius from the head centre, smoothed."""
-        na, ne = 72, 55
-        r = np.full((na, ne), np.nan)
-        for i in range(na):
-            for j in range(ne):
-                h = self.bvh.ray_cast(self.C, v_az(i * 5, -72 + j * 3), 0.4)
-                if h[0] is not None:
-                    r[i, j] = h[3]
-        r = np.minimum(np.where(np.isnan(r), np.nanmedian(r), r), 0.16)
-        for _ in range(4):
-            med = np.median(np.stack([np.roll(np.roll(r, a, 0), b, 1) for a in (-1, 0, 1) for b in (-1, 0, 1)]), 0)
-            med[:, 0], med[:, -1] = r[:, 0], r[:, -1]
-            r = med * 0.7 + r * 0.3
-        for _ in range(8):                                  # hair hides small skull bumps
+        """Scalp radius, smoothed so that the shell hides small skull bumps."""
+        r = np.array([[min(0.16, self.skin_r(v_az(i * 5, -72 + j * 3))) for j in range(55)] for i in range(72)])
+        for _ in range(12):
             m = (np.roll(r, 1, 0) + np.roll(r, -1, 0) + np.c_[r[:, :1], r[:, :-1]] + np.c_[r[:, 1:], r[:, -1:]]) / 4
             r = np.maximum((r + m) / 2, r - 0.0008)
         self.R = r
 
-    def radius(self, d):
+    def scalp_r(self, d):
         a = (math.degrees(math.atan2(d.x, -d.y)) % 360) / 5
         e = min(53.999, max(0.0, (math.degrees(math.asin(max(-1, min(1, d.z)))) + 72) / 3))
         i, j = int(a), int(e)
         fa, fe = a - i, e - j
-        R, n = self.R, self.R.shape[0]
-        return float((R[i % n, j] * (1 - fa) + R[(i + 1) % n, j] * fa) * (1 - fe)
-                     + (R[i % n, j + 1] * (1 - fa) + R[(i + 1) % n, j + 1] * fa) * fe)
+        R = self.R
+        return float((R[i % 72, j] * (1 - fa) + R[(i + 1) % 72, j] * fa) * (1 - fe)
+                     + (R[i % 72, j + 1] * (1 - fa) + R[(i + 1) % 72, j + 1] * fa) * fe)
 
     def point(self, d, h):
-        r = self.radius(d)
-        if d.y < -0.4 and h > 0:                  # hair hanging over the brow rides on it, not under it
+        """Point at height h (metres) over the scalp along d. Thin hair follows the real skin."""
+        skin = self.skin_r(d)
+        r = self.scalp_r(d)
+        if abs(skin - r) < 0.012:
+            r = skin + (r - skin) * smooth(0.002, 0.010, h)
+        else:
+            r = skin
+        if h > 0 and d.y < -0.4:                    # hair over the brow rides on it
             hit = self.brow_bvh.ray_cast(self.C, d, 0.3)
             if hit[0] is not None:
                 h = max(h, hit[3] - r + 0.0025)
-        return self.C + d * (r + h)
+        return self.C + d * max(r + h, skin + min(h, 0.0008))
 
-    def resolve(self, spec):
-        """Guide point spec -> (unit direction from the head centre, height in metres)."""
-        kind, a, b, h = spec
-        if kind == "T":
-            d = v_top(a, b)
-        elif kind == "A":
-            d = v_az(a, b)
-        elif kind == "F":                       # seen from the front at (x, z)
-            hit = self.bvh.ray_cast(Vector((a, -0.5, b)), Vector((0, 1, 0)))[0]
-            p = hit if hit is not None else Vector((a, self.C.y - 0.06, b))
-            d = (p - self.C).normalized()
-        else:                                   # "Z": azimuth and world height
-            lo, hi = -70.0, 85.0
-            for _ in range(40):
-                m = (lo + hi) / 2
-                if self.point(v_az(a, m), 0).z < b:
-                    lo = m
-                else:
-                    hi = m
-            d = v_az(a, lo)
-        return d, h * MM
+    def el_at(self, az, z):
+        """Elevation at which the skin under azimuth az is at height z."""
+        lo, hi = -70.0, 89.0
+        for _ in range(30):
+            m = (lo + hi) / 2
+            d = v_az(az, m)
+            if self.C.z + d.z * self.skin_r(d) < z:
+                lo = m
+            else:
+                hi = m
+        return lo
 
 
-# ---------------------------------------------------------------- the (s, t) map
+# ================================================================ atlas layout (see hair_bake.py)
+def uv_lock(strip, u, across):
+    """across 0..1 within one of the six lock strips."""
+    return (0.002 + 0.996 * u, 0.25 + 0.125 * strip + 0.004 + 0.117 * across)
 
-# Nine guides for his left side (+X), front to back: root on the part, then down to the hem.
-# (kind, a, b, height over scalp in mm). g0 is the edge of the forehead opening.
-WHORL = ("T", 0, 112, 15)
-GUIDES = [
-    # g0 is the visible lower edge of the curtain: high near the part, brow at its outer third, eye height outside
-    [("F", 0, "HL+7", 8), ("F", .010, 1.7430, 14), ("F", .021, 1.7330, 14), ("F", .033, 1.7195, 12),
-     ("F", .043, 1.7045, 9), ("Z", 42, 1.6900, 6), ("Z", 48, 1.6780, 4)],
-    # g1-g2 lie above it and travel sideways over the temple towards the ear
-    [("T", 0, 58, 14), ("T", 12, 55, 18), ("F", .045, 1.7520, 20), ("Z", 50, 1.7290, 10),
-     ("Z", 63, 1.7080, 7), ("Z", 74, 1.6880, 4)],
-    [("T", 0, 80, 16), ("T", 20, 70, 16), ("Z", 45, 1.7640, 13), ("Z", 62, 1.7460, 17),
-     ("Z", 74, 1.7130, 7), ("Z", 83, 1.6820, 3.5)],
-    # g3 narrow sideburn, g4 ear top, g5 close behind the ear, g6-g8 narrow thin nape
-    [("T", 0, 96, 17), ("T", 30, 88, 11), ("Z", 68, 1.7580, 10), ("Z", 81, 1.7280, 6),
-     ("Z", 84, 1.6920, 4), ("Z", 82, 1.6580, 2)],
-    [WHORL, ("A", 112, 62, 11), ("Z", 96, 1.7580, 10), ("Z", 96, 1.7150, 5), ("Z", 98, 1.6870, 3.5)],
-    [WHORL, ("A", 140, 56, 12), ("Z", 122, 1.7450, 11), ("Z", 118, 1.6980, 5), ("Z", 108, 1.6700, 3)],
-    [WHORL, ("A", 156, 52, 18), ("Z", 146, 1.7360, 12), ("Z", 145, 1.6900, 5), ("Z", 149, 1.6450, 1.5)],
-    [WHORL, ("A", 171, 50, 17), ("Z", 163, 1.7300, 12), ("Z", 166, 1.6780, 5), ("Z", 169, 1.6260, 1.2)],
-    [WHORL, ("A", 180, 49, 17), ("Z", 180, 1.7300, 12), ("Z", 180, 1.6740, 5), ("Z", 180, 1.6240, 1.2)],
+
+def uv_base(u, across):
+    return (0.002 + 0.996 * u, 0.125 + 0.004 + 0.117 * across)
+
+
+def uv_card(tile, u, across):
+    return ((tile + 0.01 + 0.98 * u) / 8, 0.002 + 0.121 * across)
+
+
+# ================================================================ layer 1: base shell
+# The volume of the haircut and nothing else. Two zones: a lifted top that overhangs, and short tight sides and
+# nape under it. It stops well short of the fringe tips; the locks draw that edge.
+
+# hem height u against |az|: front hairline, temple recess, broken diagonal to the sideburn, over the ear, nape
+HEM = [(0, .55), (8, .50), (18, .57), (32, .52), (44, .34), (54, .25), (64, .06), (69, -.17), (75.5, -.09), (83, .27),
+       (96, .31), (108, .22), (118, -.02), (132, -.22), (150, -.33), (165, -.40), (180, -.42)]
+# thickness in mm over the scalp, rows = elevation, columns = |az|
+AZ = (0, 30, 55, 80, 105, 140, 180)
+THICK = {90: (20, 21, 20, 19, 18, 17, 17),
+         65: (22, 24, 24, 20, 18, 18, 17),
+         45: (14, 23, 23, 17, 15, 17, 18),
+         28: (6, 13, 14, 9, 8, 13, 16),
+         10: (2, 7, 6, 4, 4, 8, 11),
+         -10: (1, 3, 3, 3, 3, 4, 5),
+         -45: (1, 2, 2, 2, 2, 2, 3)}
+FULLER_LEFT = 1.07
+
+
+def thickness(H, az, el, x):
+    """Base volume in metres at azimuth az (signed degrees), elevation el."""
+    a = abs(az)
+    rows = sorted(THICK)
+    by_az = [curve([(AZ[i], THICK[r][i]) for i in range(len(AZ))], a) for r in rows]
+    h = curve(list(zip(rows, by_az)), el)
+    if az > 0:
+        h *= 1.0 + (FULLER_LEFT - 1.0) * smooth(5, 40, a)
+    front = 1.0 - smooth(100, 150, a)
+    h *= 1.0 - 0.32 * math.exp(-(x / (9 * MM)) ** 2) * front * smooth(35, 55, el)       # the part
+    return h * MM * H.k
+
+
+def base_columns(n):
+    """Signed azimuths, denser at the front and sides where the hem turns."""
+    half = curve([(0, 0), (0.45, 70), (0.75, 120), (1, 180)], 0) if False else None
+    m = n // 2
+    pos = [float(curve([(0, 0), (.3, 45), (.6, 95), (1, 180)], i / m)) for i in range(m + 1)]
+    return pos + [-p for p in pos[-2:0:-1]]
+
+
+def make_base(H, cols=40, rows=16):
+    V, F, UV = [], [], []
+    azs = base_columns(cols)
+    apex_el = 90.0
+    apex = H.point(v_az(0, apex_el), thickness(H, 0, 89, 0.02))
+    V.append(apex)
+    for az in azs:
+        a = abs(az)
+        u = curve(HEM, a)
+        el_h = H.el_at(az, H.z(u))
+        for j in range(1, rows + 1):
+            v = j / rows
+            v = 0.55 * v + 0.45 * v * v * (3 - 2 * v)             # rows gather at the crown and at the hem
+            el = apex_el + (el_h - apex_el) * v
+            d = v_az(az, el)
+            x = d.x * (H.scalp_r(d))
+            h = thickness(H, az, el, x)
+            edge = smooth(1.0, 0.72, v)                            # thin out into the hem
+            h = h * edge + 1.3 * MM * (1 - edge)
+            V.append(H.point(d, h))
+    n = len(azs)
+
+    def uvs(c, j):
+        t = (c / 5.0) % 2.0
+        v = j / rows
+        return uv_base(0.55 * v + 0.45 * v * v * (3 - 2 * v), 2.0 - t if t > 1.0 else t)
+
+    def vid(c, j):
+        return 1 + (c % n) * rows + j - 1
+
+    for c in range(n):
+        F.append((0, vid(c + 1, 1), vid(c, 1)))
+        UV.append((uvs(c + 0.5, 0), uvs(c + 1, 1), uvs(c, 1)))
+        for j in range(1, rows):
+            F.append((vid(c, j), vid(c + 1, j), vid(c + 1, j + 1), vid(c, j + 1)))
+            UV.append((uvs(c, j), uvs(c + 1, j), uvs(c + 1, j + 1), uvs(c, j + 1)))
+    return V, F, UV
+
+
+def surface(H, d):
+    """Radius of the outside of the base along d; the bare skin where the base has ended."""
+    az = math.degrees(math.atan2(d.x, -d.y))
+    el = math.degrees(math.asin(max(-1.0, min(1.0, d.z))))
+    hem = H.hem_el(az)
+    h = thickness(H, az, el, d.x * H.scalp_r(d)) * smooth(hem - 2, hem + 16, el)
+    return (H.point(d, h) - H.C).length
+
+
+# ================================================================ layer 2: large locks
+# Each lock is authored on its own: (az, el, lift mm) control points from the root on the part or whorl to the
+# tip. lift is the height of the lock's crest over the base (over the skin where the base has ended).
+# az signed: + his left, - his right. width in mm is the widest point. twist in degrees turns the section.
+
+LOCKS = [
+    # ---- left curtain, front to back
+    ("L1", 22, 0, [(2, 41, -2), (8, 48, 11), (13, 36, 13), (18, 21, 8), (20, 7, 5)]),
+    ("L2", 34, 12, [(2, 50, -2), (11, 57, 9), (20, 41, 16), (25, 23, 12), (29, 9, 8), (41, -3, 7)]),
+    ("L3", 30, -10, [(4, 63, -2), (22, 65, 10), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
+    ("L4", 17, 20, [(3, 48, -1), (24, 59, 10), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
+    ("L5", 36, -8, [(10, 74, -2), (46, 66, 11), (64, 50, 10), (69, 36, 6), (66, 24, 3)]),
+    ("L6", 30, 6, [(30, 84, -2), (72, 68, 9), (86, 52, 8), (87, 37, 6), (82, 27, 3)]),
+    # ---- right curtain, a little flatter
+    ("R1", 24, -6, [(-2, 40, -2), (-8, 47, 9), (-13, 35, 11), (-18, 21, 8), (-20, 7, 5)]),
+    ("R2", 36, -12, [(-2, 51, -2), (-11, 57, 9), (-21, 41, 14), (-26, 23, 11), (-30, 9, 8), (-42, -4, 6)]),
+    ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 10), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
+    ("R4", 16, -24, [(-3, 47, -1), (-22, 52, 9), (-40, 35, 10), (-47, 18, 11), (-42, 6, 8)]),
+    ("R5", 36, 8, [(-12, 76, -2), (-50, 66, 10), (-66, 50, 9), (-70, 36, 6), (-68, 23, 3)]),
+    ("R6", 28, -4, [(-36, 83, -2), (-76, 68, 8), (-88, 52, 7), (-89, 37, 5), (-83, 27, 3)]),
+    # ---- crown and sides, from the whorl forward and down
+    ("CL", 38, 10, [(160, 66, -2), (132, 70, 9), (108, 55, 8), (106, 39, 5), (105, 27, 2)]),
+    ("CR", 36, -10, [(-165, 68, -2), (-134, 70, 8), (-110, 55, 8), (-108, 39, 5), (-108, 26, 2)]),
+    ("TL", 22, 14, [(12, 84, -2), (70, 82, 12), (118, 64, 11), (138, 46, 7), (142, 34, 4)]),
+    ("TR", 20, -18, [(-30, 82, -2), (-90, 76, 13), (-128, 60, 10), (-136, 42, 6), (-132, 30, 3)]),
+    # ---- back, whorl to nape
+    ("B1", 36, 8, [(175, 66, -2), (145, 58, 8), (122, 36, 7), (118, 14, 4), (122, 2, 2)]),
+    ("B2", 34, -6, [(178, 70, -2), (162, 48, 9), (146, 24, 7), (140, 2, 5), (142, -12, 3)]),
+    ("B3", 40, 6, [(-175, 72, -2), (178, 46, 9), (168, 20, 7), (162, -2, 5), (164, -17, 3)]),
+    ("B4", 32, -8, [(-172, 66, -2), (-160, 46, 8), (-164, 22, 7), (-172, 0, 5), (-176, -15, 3)]),
+    ("B5", 36, 8, [(-168, 68, -2), (-140, 50, 8), (-140, 26, 7), (-150, 4, 4), (-152, -10, 3)]),
+    ("B6", 34, -10, [(-160, 72, -2), (-122, 56, 8), (-116, 34, 7), (-118, 14, 4), (-126, 2, 2)]),
+    # ---- two that cross the flow and lift off the crown outline
+    # the one loose strand: from the part down across the right of the forehead, ending above the brow
+    ("S1", 4.2, 20, [(3, 42, 0), (-2, 35, 7), (-9, 26, 5), (-10, 17, 4), (-5, 11, 4)]),
+    ("X2", 16, -30, [(170, 60, -1), (-156, 62, 7), (-132, 50, 9), (-122, 36, 8), (-120, 26, 4)]),
 ]
-NG = len(GUIDES)
-NT = 41                                          # samples along each guide
+SEG = 16
+WIDTH = 1.22                      # scales every lock
+MAX_WIDTH = 39.0                  # mm on the reference head
+# S-curve of each lock, mm of sideways swing at its two halves (+ towards one side, then the other)
+SWAY = dict(L1=2, L2=-5, L3=6, L4=-4, L5=5, L6=-3, R1=-2, R2=5, R3=-6, R4=4, R5=-5, R6=3,
+            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=1.5)
+TOP_U = (-1.0, -0.62, 0.0, 0.62, 1.0)
+BOT_U = (0.55, 0.0, -0.55)
 
 
-def blend(y, x):
-    """Catmull-Rom through y (n, ...) at integer knots, sampled at x. The weights depend on x only, so a line of
-    constant s is as smooth along t as the guides themselves."""
-    n = len(y)
-    m = np.empty_like(y)
-    m[1:-1] = (y[2:] - y[:-2]) / 2
-    m[0], m[-1] = y[1] - y[0], y[-1] - y[-2]
-    if y.ndim == 3:                              # where neighbours coincide (the whorl), do not overshoot
-        d = np.linalg.norm(np.diff(y[..., :3], axis=0), axis=2)
-        m[1:-1] *= np.clip(np.minimum(d[1:], d[:-1]) / 0.08, 0, 1)[..., None]
-    i = np.clip(np.floor(x).astype(int), 0, n - 2)
-    f = (x - i).reshape((-1,) + (1,) * (y.ndim - 1))
-    f2, f3 = f * f, f * f * f
-    return (y[i] * (2 * f3 - 3 * f2 + 1) + m[i] * (f3 - 2 * f2 + f) + y[i + 1] * (-2 * f3 + 3 * f2)
-            + m[i + 1] * (f3 - f2))
-
-
-def spline(P, n):
-    """Centripetal Catmull-Rom through P (k, c), resampled to n points evenly spaced by xyz length."""
-    P = np.asarray(P, float)
-    Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+def catmull(P, n):
+    """Centripetal Catmull-Rom through the points, resampled to n+1 points evenly by length."""
+    P = [np.asarray(p, float) for p in P]
+    P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
     out = []
-    for s in range(len(P) - 1):
-        p0, p1, p2, p3 = Q[s:s + 4]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1:i + 3]
         t = [0.0]
         for a, b in ((p0, p1), (p1, p2), (p2, p3)):
-            t.append(t[-1] + max(1e-6, np.linalg.norm(b[:3] - a[:3])) ** 0.5)
-        u = np.linspace(t[1], t[2], 24, endpoint=False)[:, None]
-
-        def L(a, b, ta, tb):
-            return (tb - u) / (tb - ta) * a + (u - ta) / (tb - ta) * b
-
-        a1, a2, a3 = L(p0, p1, t[0], t[1]), L(p1, p2, t[1], t[2]), L(p2, p3, t[2], t[3])
-        b1, b2 = L(a1, a2, t[0], t[2]), L(a2, a3, t[1], t[3])
-        out.append(L(b1, b2, t[1], t[2]))
-    out = np.vstack(out + [P[-1:]])
-    arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, :3], axis=0), axis=1))]
-    at = np.linspace(0, arc[-1], n)
-    return np.stack([np.interp(at, arc, out[:, c]) for c in range(out.shape[1])], 1)
+            t.append(t[-1] + max(1e-6, np.linalg.norm((b - a)[:3])) ** 0.5)
+        for x in np.linspace(t[1], t[2], 24, endpoint=False):
+            def lerp(a, b, ta, tb):
+                return a * ((tb - x) / (tb - ta)) + b * ((x - ta) / (tb - ta))
+            a1, a2, a3 = lerp(p0, p1, t[0], t[1]), lerp(p1, p2, t[1], t[2]), lerp(p2, p3, t[2], t[3])
+            out.append(lerp(lerp(a1, a2, t[0], t[2]), lerp(a2, a3, t[1], t[3]), t[1], t[2]))
+    out.append(P[-2])
+    out = np.array(out)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, :3], axis=0), axis=1))]
+    s = np.linspace(0, d[-1], n + 1)
+    return np.stack([np.interp(s, d, out[:, k]) for k in range(out.shape[1])], 1)
 
 
-class Map:
-    """P(side, s, t): side +1 = his left."""
-
-    def __init__(self, H):
-        self.H = H
-        self.G = {}
-        for side in (1, -1):
-            guides = []
-            for k, g in enumerate(GUIDES):
-                pts = []
-                for i, (kind, a, b, h) in enumerate(g):
-                    if b == "HL+7":
-                        b = H.hairline + 0.007
-                    # left side a touch fuller than the right, nothing differs on the part or back centre
-                    if i and k not in (0, NG - 1):
-                        h *= 1.10 if side > 0 else 0.93
-                    d, hh = H.resolve((kind, a, b, h))
-                    q = H.point(d, hh) - H.C
-                    pts.append([q.x, q.y, q.z, hh])
-                c = spline(pts, NT)
-                for _ in range(60):                  # relax corners; root and tip stay put
-                    c[1:-1, :3] = c[1:-1, :3] * 0.5 + (c[:-2, :3] + c[2:, :3]) * 0.25
-                d = c[:, :3] / np.linalg.norm(c[:, :3], axis=1, keepdims=True)
-                guides.append(np.c_[d, c[:, 3]])
-            self.G[side] = np.array(guides)
-
-    def raw(self, side, s, t):
-        """(direction, height) at (s, t); t beyond 1 and s below 0 extrapolate."""
-        col = blend(self.G[side], np.array([min(max(s, 0.0), NG - 1.0)]))[0]
-        if s < 0:
-            nxt = blend(self.G[side], np.array([0.25]))[0]
-            col = col + (nxt - col) * (s / 0.25)
-        x = min(t, 1.0) * (NT - 1)
-        i = min(int(x), NT - 2)
-        v = col[i] + (col[i + 1] - col[i]) * (x - i)
-        if t > 1:
-            v = col[-1] + (col[-1] - col[-4]) / 3 * (t - 1) * (NT - 1)
-            v[3] = max(0.0015, col[-1, 3])
-        d = Vector(v[:3]).normalized()
-        if side < 0:
-            d.x = -d.x
-        w = v_top(WHORL[1], WHORL[2])
-        th = d.angle(w, 0.0)
-        d = Matrix.Rotation(0.75 * math.exp(-((th / 0.55) ** 2)), 3, w) @ d
-        return d, float(v[3])
-
-    def point(self, side, s, t, dh=0.0, floor=None):
-        d, h = self.raw(side, s, t)
-        h += dh
-        if floor is not None:
-            h = max(h, floor)
-        return self.H.point(d, h)
+def lock_path(H, ctrl):
+    """Centreline on the head: directions and lifts interpolated, then measured from the base surface."""
+    pts = [(*(v_az(a, e) * 0.1), h * MM) for a, e, h in ctrl]
+    path, lift = [], []
+    for row in catmull(pts, SEG):
+        d = Vector(row[:3]).normalized()
+        path.append(H.C + d * (surface(H, d) + row[3] * H.k))
+        lift.append(row[3] * H.k)
+    for _ in range(2):                                   # the base has small steps; a lock does not
+        path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, SEG)] + [path[-1]]
+    return path, lift
 
 
-# ---------------------------------------------------------------- geometry
-
-class Mesh:
-    def __init__(self):
-        self.V, self.F, self.UV, self.ST, self.TONE = [], [], [], [], []
-        self.islands = []                        # (first face, last face)
-
-    def vert(self, p, tone=1.0):
-        self.V.append(Vector(p))
-        self.TONE.append(tone)
-        return len(self.V) - 1
-
-    def face(self, idx, uv, st):
-        self.F.append(list(idx))
-        self.UV.append(list(uv))
-        self.ST.append(list(st))
+def clear(H, p, gap):
+    """Push p out so that it stays gap metres over the skin and brows."""
+    d = (p - H.C).normalized()
+    r = H.skin_r(d)
+    if d.y < -0.4:
+        hit = H.brow_bvh.ray_cast(H.C, d, 0.3)
+        if hit[0] is not None:
+            r = max(r, hit[3] + 0.002)
+    return H.C + d * max((p - H.C).length, r + gap)
 
 
-def mass_hem(side, s):
-    """How far down the mass goes at s: short of the lock tips, with a few broad uneven scallops."""
-    k = s + (0 if side > 0 else 0.37) * smooth(NG - 1, NG - 2, s)
-    return 0.915 + 0.022 * math.sin(k * 3.7 + 0.6) + 0.014 * math.sin(k * 8.3 + 2.0) - 0.06 * smooth(0.6, 0.0, s) + 0.02 * smooth(3.8, 4.6, s)
-
-
-def make_mass(M, mesh):
-    H = M.H
-    COLS, ROWS = 48, 20                          # per side
-
-    def s_of(i):                                  # denser at the opening edge
-        x = i / COLS
-        return (NG - 1) * (0.55 * x + 0.45 * x ** 1.5)
-
-    def t_of(side, s, j):
-        x = j / ROWS
-        return mass_hem(side, s) * (0.7 * x + 0.3 * x ** 0.6 if x else 0.0)
-
-    cache = {}
-
-    def get(p, uv_key=None):
-        key = tuple(int(round(c * 20000)) for c in p)
-        if key not in cache:
-            cache[key] = mesh.vert(p, 0.97)
-        return cache[key]
-
-    def grid(side, ci, rj, inner):
-        out = []
-        for i in ci:
-            col = []
-            for j in rj:
-                s = s_of(i)
-                t = t_of(side, s, j)
-                lo = 0.24 * smooth(0.38, 0.68, t)
-                s = lo + s * (1 - lo / (NG - 1))
-                d, h = M.raw(side, s, t)
-                if inner:
-                    hh = max(h - 0.008, -0.0015) if t > 0.05 else -0.002
-                    col.append((H.point(d, hh), t, s))
-                else:
-                    # faint ribs running with the flow, so light catches the mass even between locks
-                    rib = 0.0005 * math.sin(s * 2 * math.pi * 1.9 + 0.8) * smooth(0.08, 0.3, t)
-                    col.append((H.point(d, max(0.0008, h - 0.0012 * smooth(0.0, 0.12, t) + rib)), t, s))
-            out.append(col)
-        return out
-
-    def emit(side, g, flip, record):
-        idx = [[get(p) for p, _t, _s in col] for col in g]
-        arc = []
-        for col in g:
-            a = [0.0]
-            for k in range(1, len(col)):
-                a.append(a[-1] + (col[k][0] - col[k - 1][0]).length)
-            arc.append(a)
-        first = len(mesh.F)
-        for i in range(len(g) - 1):
-            for j in range(len(g[0]) - 1):
-                q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
-                if flip:
-                    q = q[::-1]
-                vs, uv, st = [], [], []
-                for a, b in q:
-                    if idx[a][b] in vs:
-                        continue
-                    s = g[a][b][2]
-                    vs.append(idx[a][b])
-                    uv.append((arc[a][b], side * 0 + s * 0.045 * record))
-                    st.append((arc[a][b] / 0.06, side * s * 2.2))
-                if len(vs) > 2:
-                    mesh.face(vs, uv, st)
-        mesh.islands.append((first, len(mesh.F)))
-        return idx
-
-    loops = {}
-    for inner in (False, True):
-        ci = list(range(0, COLS + 1, 4 if inner else 1))
-        rj = list(range(0, ROWS + 1, 4 if inner else 1))
-        idx = {}
-        for side in (1, -1):
-            g = grid(side, ci, rj, inner)
-            idx[side] = emit(side, g, (side > 0) == inner, 0.35 if inner else 1.0)
-        L, R = idx[1], idx[-1]
-        # boundary: left opening edge down, left hem back, right hem forward, right opening edge up
-        loop = L[0][:] + [c[-1] for c in L[1:]] + [c[-1] for c in R[::-1][1:]] + R[0][::-1][1:-1]
-        loops[inner] = loop
-
-    # stitch the two boundaries by arc length fraction
-    A, B = loops[False], loops[True]
-
-    def fr(loop):
-        a = [0.0]
-        for k in range(1, len(loop) + 1):
-            a.append(a[-1] + (mesh.V[loop[k % len(loop)]] - mesh.V[loop[k - 1]]).length)
-        return [x / a[-1] for x in a]
-
-    fa, fb = fr(A), fr(B)
-    i = j = 0
-    first = len(mesh.F)
-    run = 0.0
-    while i < len(A) or j < len(B):
-        a0, b0 = A[i % len(A)], B[j % len(B)]
-        if j >= len(B) or (i < len(A) and fa[i + 1] <= fb[j + 1]):
-            tri = [A[(i + 1) % len(A)], a0, b0]
-            fr3 = [(fa[i + 1], 0), (fa[i], 0), (fb[j], 1)]
-            i += 1
-        else:
-            tri = [b0, B[(j + 1) % len(B)], a0]
-            fr3 = [(fb[j], 1), (fb[j + 1], 1), (fa[i], 0)]
-            j += 1
-        if len(set(tri)) == 3:
-            mesh.face(tri, [(f * 0.6, v * 0.008) for f, v in fr3], [(f * 8, v * 0.4) for f, v in fr3])
-    mesh.islands.append((first, len(mesh.F)))
-
-
-TOP_U = (-1.0, -0.55, 0.0, 0.55, 1.0)
-BOT_U = (0.0,)
-
-
-def make_lock(M, mesh, lk, rings=17):
-    """A lens-section strip of the map: sunk edges, lifted ridge, free pointed tip over the last quarter."""
-    H = M.H
-    side, s0, hw, tip = lk["side"], lk["s"], lk["hw"], lk["tip"]
-    t0 = lk.get("t0", 0.015)
-    ring_t = [t0 + (tip - t0) * (0.6 * x + 0.4 * x * x * (3 - 2 * x)) for x in np.linspace(0, 1, rings)]
-    centre_s, verts, path, widths = [], [], [], []
-
-    def metric(sc, t):
-        """Metres per unit of s, across the lock."""
-        lo, hi = max(-0.6, sc - 0.12), min(NG - 1.0, sc + 0.12)
-        across = M.point(side, hi, t) - M.point(side, lo, t)
-        fwd = (M.point(side, sc, t + 0.03) - M.point(side, sc, max(0, t - 0.03))).normalized()
-        return max(1e-4, (across - fwd * across.dot(fwd)).length / (hi - lo))
-
-    full = min(hw * metric(max(0.0, s0), 0.6), lk["max_mm"] * MM / 2)
-    for k, t in enumerate(ring_t):
-        x = (t - t0) / (tip - t0)
-        sc = (s0 + lk["sway"] * math.sin(math.pi * min(1, x * 1.15) * lk["wave"]) * x
-              + lk["drift"] * (smooth(0.15, 0.85, x) - 0.35 * smooth(0.0, 0.3, x))
-              + lk["hook"] * smooth(0.45, 1.0, x))
-        sc = min(NG - 1.0, max(lk.get("low", 0.0), sc))
-        taper = smooth(-0.05, 0.35, x) * 0.7 + 0.3
-        taper *= 1.0 - smooth(0.66, 1.0, x) ** lk.get("blunt", 1.15) if x < 1 else 0.0
-        half = full * taper
-        ds = min(half / metric(sc, t), 1.6 * hw)
-        free = smooth(0.70, 0.86, x)
-        hug = 1.0 - 0.6 * smooth(1.8, 3.6, s0) * smooth(0.30, 0.70, t)
-        lift = lk["lift"] * MM * smooth(0.0, 0.32, x) * (1 - 0.45 * smooth(0.6, 1.0, x)) * hug
-        lift += lk.get("flick", 0.0) * MM * smooth(0.45, 1.0, x) ** 1.5
-        sink = 2.3 * MM + 1.2 * MM * smooth(0.12, 0.0, x)
-        ring = []
-        uvals = TOP_U + BOT_U
-        for n, u in enumerate(uvals):
-            top = n < len(TOP_U)
-            v = u + lk["skew"] * (1 - u * u)          # ridge off centre
-            s = sc + v * ds
-            if top:
-                prof = (1 - u * u) ** 0.75
-                dh = -sink * u * u + lift * prof + 0.25 * MM
-                if abs(u - 0.0) < 0.01:
-                    dh -= lk["crease"] * MM * smooth(0.15, 0.4, x) * (1 - free)
-                dh = dh * (1 - free) + (lift * (0.55 + 0.45 * prof)) * free
-            else:
-                sunk = -sink - 1.2 * MM
-                lens = lift - (2.4 * MM) * (1 - smooth(0.85, 1.0, x))
-                dh = sunk * (1 - free) + lens * free
-                if lk.get("flick"):
-                    dh += lk["flick"] * MM * smooth(0.55, 1.0, x) * (1 - free)
-            if x >= 0.999:
-                dh = lift * (0.95 if lk.get("flick") else 0.6)
-            ring.append(M.point(side, min(NG - 1, s), t, dh, floor=0.0008 if top else 0.0002))
-        centre_s.append(sc)
-        path.append(M.point(side, min(NG - 1, sc), t, lift))
-        widths.append(2 * half)
-        verts.append(ring)
-    n = len(TOP_U) + len(BOT_U)
-    tone = lk["tone"]
-    arc = [0.0]
-    for k in range(1, rings):
-        arc.append(arc[-1] + (path[k] - path[k - 1]).length)
-    ids = [[mesh.vert(p, tone) for p in ring] for ring in verts[:-1]]
-    tip_pt = sum(verts[-1], Vector()) / n
-    ids_tip = mesh.vert(tip_pt, tone * 1.06)
-    cross = [0.0]
-    ref = verts[rings // 2]
-    for k in range(1, n + 1):
-        cross.append(cross[-1] + max(0.0015, (ref[k % n] - ref[k - 1]).length))
-    first = len(mesh.F)
-
-    def uvst(k, c):
-        return (arc[k], cross[c] * (0.35 if c > len(TOP_U) else 1.0) + (0 if c <= len(TOP_U) else cross[len(TOP_U)] * 0.65)), \
-               (arc[k] / 0.06 + lk["phase"], cross[c] / 0.014 + lk["phase"] * 3)
-
-    for k in range(rings - 2):
+def make_locks(H, under_base):
+    V, F, UV, VU, guides = [], [], [], [], []
+    for li, (name, width, twist, ctrl) in enumerate(LOCKS):
+        path, lift = lock_path(H, ctrl)
+        rings, widths = [], []
+        for i in range(SEG + 1):
+            x = i / SEG
+            T = (path[min(SEG, i + 1)] - path[max(0, i - 1)]).normalized()
+            N = (path[i] - H.C).normalized()
+            N = (N - T * N.dot(T)).normalized()
+            B = T.cross(N).normalized()
+            p0 = path[i] + B * (SWAY[name] * MM * H.k * math.sin(2 * math.pi * x) * (1 - 0.3 * x))
+            a = math.radians(twist) * math.sin(math.pi * x)
+            N, B = N * math.cos(a) + B * math.sin(a), B * math.cos(a) - N * math.sin(a)
+            w = min(MAX_WIDTH, width * WIDTH) * MM * H.k / 2 * (0.55 + 0.45 * smooth(0.0, 0.3, x)) * (1 - 0.88 * smooth(0.55, 1.0, x) ** 1.3)
+            dome = min(0.36 * w + 0.6 * MM, 6.5 * MM)
+            sink = smooth(0.0, 0.18, x)                  # the root is buried
+            ring = []
+            for u in TOP_U:
+                p = p0 + B * (w * u) + N * (-dome * abs(u) ** 1.8 - (1 - sink) * 1.5 * MM * abs(u))
+                ring.append(clear(H, p, 0.9 * MM))
+            for u in BOT_U:
+                p = p0 + B * (w * u) + N * (-dome - 1.6 * MM * (1 - u * u) * min(1.0, w / (6 * MM)))
+                ring.append(clear(H, p, 0.3 * MM))
+            rings.append(ring)
+            widths.append(2 * w)
+        tip = sum(rings[-1], Vector()) / len(rings[-1])
+        tip = path[-1] * 0.6 + tip * 0.4
+        base = len(V)
+        n = len(TOP_U) + len(BOT_U)
+        for ring in rings[:-1]:
+            V.extend(ring)
+        V.append(tip)
+        end = len(V) - 1
+        strip = (li * 5 + 1) % 6
+        across = [0.04 + 0.34 * (u + 1) for u in TOP_U] + [0.75 + 0.11 * (u + 1) for u in BOT_U]
+        for i in range(SEG):
+            VU.extend(uv_lock(strip, i / SEG, c) for c in across)
+        VU.append(uv_lock(strip, 1.0, 0.38))
+        hidden = [under_base(p) for p in V[base:end]] + [False]
+        faces = []
+        for i in range(SEG - 1):
+            for c in range(n):
+                a, b = base + i * n + c, base + i * n + (c + 1) % n
+                faces.append(((a, b, b + n, a + n), c >= len(TOP_U) - 1))
         for c in range(n):
-            d = (c + 1) % n
-            q = [(k, c), (k + 1, c), (k + 1, c + 1), (k, c + 1)]
-            vs = [ids[a][b % n] for a, b in q]
-            u = [uvst(a, b) for a, b in q]
-            mesh.face(vs, [p[0] for p in u], [p[1] for p in u])
-    k = rings - 2
-    for c in range(n):
-        u = [uvst(k, c), uvst(k + 1, c), uvst(k, c + 1)]
-        u[1] = ((arc[k + 1], (u[0][0][1] + u[2][0][1]) / 2), u[1][1])
-        mesh.face([ids[k][c], ids_tip, ids[k][(c + 1) % n]], [p[0] for p in u], [p[1] for p in u])
-    # root cap
-    u = [((-0.001 - 0.002 * math.sin(math.pi * c / (n - 1)), cross[c] * 0.6), (0, 0)) for c in range(n)]
-    mesh.face([ids[0][c] for c in range(n)], [p[0] for p in u], [p[1] for p in u])
-    mesh.islands.append((first, len(mesh.F)))
-    # make sure the closed tube faces outward
-    o = mesh.V[ids[0][0]]
-    vol = 0.0
-    for f in mesh.F[first:]:
-        for m in range(1, len(f) - 1):
-            vol += (mesh.V[f[0]] - o).dot((mesh.V[f[m]] - o).cross(mesh.V[f[m + 1]] - o))
-    if vol < 0:
-        for i in range(first, len(mesh.F)):
-            mesh.F[i].reverse()
-            mesh.UV[i].reverse()
-            mesh.ST[i].reverse()
-    lk.update(points=path, widths=widths, faces=(first, len(mesh.F)))
+            a, b = base + (SEG - 1) * n + c, base + (SEG - 1) * n + (c + 1) % n
+            faces.append(((a, b, end), c >= len(TOP_U) - 1))
+        for f, below in faces:
+            if all(hidden[v - base] for v in f) and (below or max(f) - base < 2 * n):
+                continue                                 # never seen: inside the base
+            F.append(f)
+            UV.append(tuple(VU[v] for v in f))
+        guides.append(dict(name=name, width_mm=width, points=[[round(c, 5) for c in p] for p in path],
+                           widths=[round(w, 5) for w in widths]))
+    used = sorted({v for f in F for v in f})
+    remap = {v: i for i, v in enumerate(used)}
+    return [V[v] for v in used], [tuple(remap[v] for v in f) for f in F], UV, guides
 
 
-# ---------------------------------------------------------------- lock layout
+# ================================================================ layer 3: border cards
+# Only at the borders, two deep: they feather the hem of the base and the ends of the locks. Each card is a strip
+# along a short path, curved across, dense at the root (hidden) and thinning in the atlas alpha towards the tip.
 
-def lock_specs(M, stage):
-    """Unequal locks along the hem of each side. Neighbours gather into groups of two or three that share one
-    point, so the hem breaks into soft unequal tufts and never into a comb."""
-    rng = np.random.default_rng(SEED)
+CARD_SEG = 4
+FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5")
+OTHER_TIPS = ("L6", "R6", "CL", "CR", "TL", "TR", "B1", "B2", "B3", "B4", "B5", "B6")
+# flyaways: (az, el, lift mm) paths
+FLY = [[(8, 52, 6), (26, 58, 19), (44, 50, 20), (54, 40, 17)],
+       [(-12, 62, 7), (-34, 66, 19), (-55, 54, 17), (-62, 44, 16)],
+       [(160, 70, 8), (120, 76, 19), (84, 66, 17), (74, 56, 16)],
+       [(44, 30, 11), (58, 24, 16), (70, 14, 13), (72, 6, 11)],
+       [(-150, 55, 8), (-128, 40, 14), (-122, 26, 11), (-126, 16, 10)],
+       [(-6, 45, 6), (-18, 50, 17), (-32, 40, 18), (-40, 30, 15)]]
+
+
+def surface_path(H, pts, n):
+    """(az, el, lift mm) points -> n+1 points over the hair surface."""
+    rows = [(*(v_az(a, e) * 0.1), h * MM * H.k) for a, e, h in pts]
     out = []
-    for side, weights, groups, crossers in (
-            (1, (1.0, 1.5, .6, 1.3, .55, 1.6, .9, .65, 1.4, .6, 1.25, 1.55, .7, 1.1, .6, 1.45, .8, 1.0),
-             (2, 3, 2, 2, 3, 2, 2, 2), {3: 1.1, 8: -1.0, 12: 1.2}),
-            (-1, (1.1, .7, 1.55, .6, 1.35, .9, .55, 1.5, .75, 1.4, .6, 1.2, 1.5, .65, 1.3, .6, 1.1, .8),
-             (2, 2, 3, 2, 3, 2, 2, 2), {2: -0.9, 7: 1.1, 13: -1.1})):
-        ss = np.linspace(0, NG - 1, 161)
-        P = [M.point(side, s, 0.6) for s in ss]
-        along = np.r_[0, np.cumsum([(P[i] - P[i - 1]).length for i in range(1, len(P))])]
-        w = np.array(weights)
-        edges = np.r_[0, np.cumsum(w)] / w.sum() * along[-1]
-        S = [float(np.interp((edges[i] + edges[i + 1]) / 2, along, ss)) for i in range(len(w))]
-        DS = [float(np.interp(edges[i + 1], along, ss) - np.interp(edges[i], along, ss)) for i in range(len(w))]
-        S[0] = 0.55 * DS[0]
-        first = 0
-        mine = []
-        for size in groups:
-            ids = range(first, min(first + size, len(w)))
-            first += size
-            lead = max(ids, key=lambda i: w[i])
-            meet = S[lead]
-            base = 1.0 + 0.045 * rng.uniform(-1, 1)
-            for i in ids:
-                s, ds = S[i], DS[i]
-                front = s < 2.6
-                tip = base + (0.04 if i == lead else -0.055 * rng.uniform(0.4, 1.2))
-                if s > 3.6:
-                    tip = min(tip, 1.02) + 0.015 * math.sin(i * 2.4 + side)
-                cross = crossers.get(i, 0.0) * ds
-                mine.append(dict(
-                    layer="lock", side=side, s=s, hw=ds * (0.68 if w[i] > 1 else 0.74), tip=tip,
-                    blunt=1.5 if i == lead else 2.1, max_mm=38,
-                    lift=((5.4 if w[i] > 1 else 2.6) if front else (4.4 if w[i] > 1 else 2.4))
-                    + 0.6 * rng.uniform(-1, 1) + (2.6 if cross else 0.0),
-                    skew=0.22 * rng.uniform(-1, 1), crease=1.8 if w[i] > 1.25 else 0.0,
-                    sway=ds * 0.22 * rng.uniform(-1, 1), wave=rng.uniform(0.8, 1.4),
-                    drift=cross if cross else ds * 0.3 * rng.uniform(-1, 1),
-                    hook=(meet - s) * 0.75, phase=float(rng.random()), tone=1.0 + 0.07 * rng.uniform(-1, 1)))
-        # the first lock is the visible edge of the curtain: it follows g0 to its point
-        mine[0].update(lift=4.0, tip=1.04, hook=-0.7 * mine[0]["s"], sway=0.0, drift=0.0, blunt=1.2)
-        for k, (tip, past) in enumerate(((0.66, 0.24), (0.86, 0.24), (1.05, 0.17)), 1):
-            mine[k].update(tip=tip, blunt=1.2, hook=-(mine[k]["s"] + past) + mine[k]["hw"] * 0.3, drift=0.0,
-                           sway=0.0, low=-past)
-        out += [lk for lk in mine if stage != "front" or lk["s"] <= 4.0]
+    for row in catmull(rows, n):
+        d = Vector(row[:3]).normalized()
+        out.append(H.C + d * (surface(H, d) + row[3]))
     return out
 
 
-def accent_specs(M):
-    rng = np.random.default_rng(SEED + 5)
-    out = []
-    # thin strands riding across the locks
-    for side, s, tip, w, drift in ((1, 2.2, 1.02, 8, .5), (1, 4.8, 1.0, 8, -.55), (-1, 2.6, 1.0, 8, -.5),
-                                   (-1, 6.2, 1.0, 8, .5)):
-        out.append(dict(layer="accent", side=side, s=s, hw=0.2, tip=tip, max_mm=w, lift=5.6 + rng.uniform(-.5, .5),
-                        skew=0.0, crease=0.0, sway=0.08 * rng.uniform(-1, 1), wave=1.3, drift=drift, hook=0.0,
-                        phase=float(rng.random()), tone=1.04, t0=0.05))
-    # short tufts from the part and whorl whose tips lift off the crown
-    for side, s, tip, w, flick in ((1, 3.6, .50, 10, 5), (-1, 3.3, .42, 9, 6), (1, 5.6, .34, 9, 7),
-                                   (-1, 4.9, .48, 9, 5)):
-        out.append(dict(layer="accent", side=side, s=s, hw=0.3, tip=tip, max_mm=w, lift=5.0, flick=flick,
-                        skew=0.0, crease=0.0, sway=0.0, wave=1.0, drift=0.25 * rng.uniform(-1, 1), hook=0.0,
-                        phase=float(rng.random()), tone=1.04, t0=0.04))
-    return out
+def make_cards(H, guides):
+    rng = np.random.default_rng(31)
+    V, F, UV, specs = [], [], [], []
 
+    def card(path, w0, w1, tile, bow=1.0, gap=0.5):
+        base = len(V)
+        n = len(path) - 1
+        for i, p in enumerate(path):
+            x = i / n
+            T = (path[min(n, i + 1)] - path[max(0, i - 1)]).normalized()
+            N = (p - H.C).normalized()
+            B = T.cross(N).normalized()
+            w = (w0 + (w1 - w0) * x) * MM * H.k / 2
+            for u in (-1.0, 0.0, 1.0):
+                q = p + B * (w * u) + N * ((1 - u * u) * bow * MM)
+                V.append(clear(H, q, gap * MM))
+        for i in range(n):
+            for k in range(2):
+                a = base + i * 3 + k
+                quad = [a, a + 3, a + 4, a + 1]
+                uv = [uv_card(tile, i / n, k / 2), uv_card(tile, (i + 1) / n, k / 2),
+                      uv_card(tile, (i + 1) / n, (k + 1) / 2), uv_card(tile, i / n, (k + 1) / 2)]
+                nrm = (V[quad[1]] - V[quad[0]]).cross(V[quad[3]] - V[quad[0]])
+                if nrm.dot(V[a] - H.C) < 0:
+                    quad.reverse()
+                    uv.reverse()
+                F.append(tuple(quad))
+                UV.append(tuple(uv))
+        specs.append(n)
 
-def make_sideburn(M, mesh, side, rings=8, sides=4):
-    """Short tapering tuft in front of the ear, rooted under the curtain."""
-    H = M.H
-    pts = []
-    for az, z, h, w in ((72, 1.7350, 4, 10.0), (79, 1.7070, 4, 10.5), (81, 1.6820, 3, 7.5), (78, 1.6580, 1.5, 0.6)):
-        d, hh = H.resolve(("Z", side * az, z, h))
-        skin = H.bvh.ray_cast(H.C, d, 0.4)
-        if skin[0] is not None:
-            hh = max(hh, skin[3] - H.radius(d) + h * MM * 0.6)
-        q = H.point(d, hh) - H.C
-        pts.append([q.x, q.y, q.z, w * MM])
-    c = spline(pts, rings)
-    line = [H.C + Vector(p[:3]) for p in c]
-    ids, arc = [], [0.0]
-    for i, p in enumerate(line):
-        if i:
-            arc.append(arc[-1] + (p - line[i - 1]).length)
-        tan = (line[min(i + 1, rings - 1)] - line[max(0, i - 1)]).normalized()
-        nrm = (p - H.C).normalized()
-        sd = tan.cross(nrm).normalized()
-        nn = sd.cross(tan).normalized()
-        r = float(c[i, 3])
-        ids.append([mesh.vert(p + sd * r * math.cos(a) + nn * min(r * 0.35, 0.0022) * math.sin(a), 0.99)
-                    for a in (2 * math.pi * k / sides for k in range(sides))])
-    first = len(mesh.F)
-    for i in range(rings - 1):
-        for k in range(sides):
-            q = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
-            mesh.face([ids[a][b % sides] for a, b in q], [(arc[a], b * 0.004) for a, b in q],
-                      [(arc[a] / 0.06, b * 0.3) for a, b in q])
-    ring_uv = [(0.004 * math.cos(2 * math.pi * k / sides), 0.004 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
-    mesh.face(ids[0][::-1], [(u - 0.008, v) for u, v in ring_uv], [(0, 0)] * sides)
-    mesh.face(ids[-1], [(u + arc[-1] + 0.008, v) for u, v in ring_uv], [(0, 0)] * sides)
-    mesh.islands.append((first, len(mesh.F)))
-    return dict(layer="sideburn", side=side, s=3.0, points=line, widths=[2 * float(w) for w in c[:, 3]],
-                faces=(first, len(mesh.F)))
-
-
-def make_stray(M, mesh, rings=12, sides=4):
-    """The one loose strand: from the front of the part across the forehead."""
-    H = M.H
-    z0 = H.hairline + 0.012
-    ctrl = [("F", .001, z0, 8), ("F", -.0045, H.hairline - .004, 9), ("F", -.0105, H.hairline - .019, 5),
-            ("F", -.0125, H.brow + .010, 3.0), ("F", -.0095, H.brow - .002, 2.2)]
-    pts = []
-    for c in ctrl:
-        d, h = H.resolve(c)
-        q = H.point(d, h) - H.C
-        pts.append([q.x, q.y, q.z])
-    line = [H.C + Vector(p) for p in spline(pts, rings)]
-    ids = []
-    arc = [0.0]
-    for i, p in enumerate(line):
-        if i:
-            arc.append(arc[-1] + (p - line[i - 1]).length)
-        tan = (line[min(i + 1, rings - 1)] - line[max(0, i - 1)]).normalized()
-        nrm = (p - H.C).normalized()
-        sd = tan.cross(nrm).normalized()
-        nn = sd.cross(tan).normalized()
-        r = 0.0013 * (1 - 0.85 * (i / (rings - 1)) ** 2)
-        ids.append([mesh.vert(p + sd * r * math.cos(a) + nn * r * 0.6 * math.sin(a), 1.05)
-                    for a in (2 * math.pi * k / sides for k in range(sides))])
-    first = len(mesh.F)
-    for i in range(rings - 1):
-        for k in range(sides):
-            q = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
-            mesh.face([ids[a][b % sides] for a, b in q], [(arc[a], b * 0.0015) for a, b in q],
-                      [(arc[a] / 0.06, b * 0.1) for a, b in q])
-    mesh.face(ids[0][::-1], [(-0.0025 + 0.001 * math.cos(2 * math.pi * k / sides), 0.001 * math.sin(2 * math.pi * k / sides)) for k in range(sides)], [(0, 0)] * sides)
-    mesh.face(ids[-1], [(arc[-1] + 0.0025 + 0.001 * math.cos(2 * math.pi * k / sides), 0.001 * math.sin(2 * math.pi * k / sides)) for k in range(sides)], [(0, 0)] * sides)
-    mesh.islands.append((first, len(mesh.F)))
-    return dict(layer="stray", side=-1, points=line, widths=[0.0026 * (1 - 0.85 * (i / (rings - 1)) ** 2)
-                                                           for i in range(rings)], faces=(first, len(mesh.F)))
-
-
-# ---------------------------------------------------------------- UVs and material
-
-def pack(mesh, pad=0.0012):
-    """Shelf-pack every island (U along the hair) into the unit square."""
-    boxes = []
-    for k, (a, b) in enumerate(mesh.islands):
-        u = [p for f in mesh.UV[a:b] for p in f]
-        lo = (min(p[0] for p in u), min(p[1] for p in u))
-        hi = (max(p[0] for p in u), max(p[1] for p in u))
-        boxes.append((k, lo, hi[0] - lo[0], hi[1] - lo[1]))
-    boxes.sort(key=lambda b: -b[3])
-
-    def place(scale):
-        x = y = pad
-        row = 0.0
-        out = {}
-        for k, _lo, w, h in boxes:
-            w, h = w * scale, h * scale
-            if w + 2 * pad > 1:
-                return None
-            if x + w + pad > 1:
-                x, y, row = pad, y + row + pad, 0.0
-            if y + h + pad > 1:
-                return None
-            out[k] = (x, y)
-            x += w + pad
-            row = max(row, h)
-        return out
-
-    lo, hi = 0.05, 40.0
-    for _ in range(40):
-        m = (lo + hi) / 2
-        if place(m) is None:
-            hi = m
+    # hem: sideburns, round the ears and the nape; two layers, the upper one shorter and offset
+    for side in (1, -1):
+        for layer, (first, step, up, down, lift) in enumerate(((42, 7.0, 9.0, 4.5, 0.8), (45.5, 8.0, 15.0, 0.5, 2.0))):
+            az = first + (0 if side > 0 else 2.5)
+            while az <= 180:
+                hem = H.hem_el(side * az)
+                nape = smooth(105, 140, az)
+                burn = smooth(62, 70, az) * smooth(92, 84, az)
+                back = 3.5 * smooth(40, 62, az) * smooth(95, 80, az) + 2.0 * smooth(100, 115, az) * smooth(175, 140, az)
+                drop = down * (1 + 0.5 * nape + 0.3 * burn) * rng.uniform(0.7, 1.25)
+                root = (side * (az - back), H.hem_el(side * (az - back)) + up + 2 * nape, -0.4)
+                tip = (side * (az + rng.uniform(-2, 2)), hem - drop, 0.7)
+                mid = (side * (az - back * 0.4), (root[1] + tip[1]) / 2, lift + 0.4)
+                width = rng.uniform(17, 22) * (1 - 0.15 * burn)
+                card(surface_path(H, [root, mid, tip], CARD_SEG), width * 0.85, width * 0.85, int(rng.integers(0, 3)))
+                az += step * rng.uniform(0.85, 1.1)
+    # front hairline and part: short, sweeping out from the middle
+    for side in (1, -1):
+        for az, lift in ((2, 1.0), (6, 1.7), (11, 1.1), (16, 1.8), (21, 1.0), (26, 1.7), (31, 1.2), (37, 1.6)):
+            hem = H.hem_el(side * az)
+            pts = [(side * max(1, az - 3), hem + 9, -0.4), (side * (az + 3), hem + 5, lift + 0.8),
+                   (side * (az + 8), hem - rng.uniform(2.0, 6.0), 0.8)]
+            card(surface_path(H, pts, CARD_SEG), rng.uniform(9, 13), 7, int(rng.integers(3, 6)))
+    # lock ends: the card carries on where the lock stops
+    for g in guides:
+        name = g["name"]
+        P = [Vector(p) for p in g["points"]]
+        W = g["widths"]
+        if name in FRINGE:
+            layers = ((-6, 10.0, 0.62, 0.2), (-4, 5.0, 0.42, 1.2))
+        elif name in OTHER_TIPS:
+            layers = ((-5, 8.0, 0.62, 0.3),)
         else:
-            lo = m
-    pos = place(lo)
-    for k, blo, _w, _h in boxes:
-        a, b = mesh.islands[k]
-        ox, oy = pos[k]
-        for i in range(a, b):
-            mesh.UV[i] = [(ox + (p[0] - blo[0]) * lo, oy + (p[1] - blo[1]) * lo) for p in mesh.UV[i]]
+            continue
+        for k, (start, beyond, wk, lift) in enumerate(layers):
+            T = (P[-1] - P[-3]).normalized()
+            T = (T + Vector((0, 0, -0.25))).normalized()
+            path = [P[start], P[(start - 1) // 2], P[-1], P[-1] + T * beyond * MM * 0.5, P[-1] + T * beyond * MM]
+            path = [p + (p - H.C).normalized() * (lift * min(1.0, i / 1.5) - 0.8 * (i == 0)) * MM for i, p in enumerate(path)]
+            width = max(7.0, W[start] / MM / H.k * wk * (1 + 0.3 * k))
+            card(path, width, width * 0.6, (4, 5)[k] if name in FRINGE else int(rng.integers(3, 5)), gap=0.8)
+    for k, pts in enumerate(FLY):
+        card(surface_path(H, [(a, e, h * 0.42) for a, e, h in pts], 5), 13, 9, 6, bow=0.6)
+    return V, F, UV
 
 
-def srgb(h):
-    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1.0]
+# ================================================================ materials
+# Both materials share the three textures, so base, locks and cards have the same colour. Everything colour
+# related is already in the textures: glTF keeps image -> socket links, not colour-mixing nodes.
+
+ALPHA_CUTOFF = 0.35
+ANISOTROPY = 0.45
 
 
-def strand_images(n=256):
-    """Tileable strand grooves along U: albedo and tangent-space normal map."""
-    u, v = np.meshgrid(np.arange(n) / n, np.arange(n) / n)
-    rng = np.random.default_rng(SEED)
-    h = np.zeros((n, n))
-    for k, amp in ((3, 0.5), (5, 1.0), (7, 0.7), (11, 0.45), (17, 0.2)):
-        h += amp * np.sin(2 * np.pi * (k * v + rng.random()) + 0.12 * np.sin(2 * np.pi * (u + rng.random())))
-    h /= np.abs(h).max()
-    slope = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * n / (4 * np.pi * 10)
-    nrm = np.dstack([np.zeros_like(h), -slope, np.ones_like(h)])
-    nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-    out = []
-    for name, rgb in (("hair_strand_col", np.dstack([0.92 + 0.08 * h] * 3)), ("hair_strand_nrm", nrm * 0.5 + 0.5)):
-        img = bpy.data.images.new(name, n, n, alpha=True)
-        img.colorspace_settings.name = "Non-Color"
-        img.pixels.foreach_set(np.dstack([rgb, np.ones((n, n))]).astype(np.float32).ravel())
-        img.pack()
-        out.append(img)
-    return out
-
-
-def material():
-    old = bpy.data.materials.get("AVM_Hair")
-    if old:
-        old.name = "AVM_Hair_old"
-    m = bpy.data.materials.new("AVM_Hair")
+def hair_material(name, textures, cards=False, tint=None, textured=True):
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Roughness"].default_value = 0.68
-    b.inputs["Specular IOR Level"].default_value = 0.16
-    col, nrm = strand_images()
-    uv = nt.nodes.new("ShaderNodeUVMap")
-    uv.uv_map = "strand"
-    tc, tn = nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeTexImage")
-    tc.image, tn.image = col, nrm
-    nt.links.new(uv.outputs["UV"], tc.inputs["Vector"])
-    nt.links.new(uv.outputs["UV"], tn.inputs["Vector"])
-    nm = nt.nodes.new("ShaderNodeNormalMap")
-    nm.uv_map = "strand"
-    nm.inputs["Strength"].default_value = 0.3
-    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
-    nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
-    att = nt.nodes.new("ShaderNodeAttribute")
-    att.attribute_name = "hair_tone"
-    mul = nt.nodes.new("ShaderNodeVectorMath")
-    mul.operation = "MULTIPLY"
-    mul.inputs[0].default_value = [c / 0.92 for c in srgb(COLOUR)[:3]]
-    nt.links.new(att.outputs["Color"], mul.inputs[1])
-    mul2 = nt.nodes.new("ShaderNodeVectorMath")
-    mul2.operation = "MULTIPLY"
-    nt.links.new(mul.outputs["Vector"], mul2.inputs[0])
-    nt.links.new(tc.outputs["Color"], mul2.inputs[1])
-    nt.links.new(mul2.outputs["Vector"], b.inputs["Base Color"])
-    m.diffuse_color = srgb(COLOUR)
+    b.inputs["Specular IOR Level"].default_value = 0.22
+    b.inputs["Specular Tint"].default_value = (0.80, 0.56, 0.40, 1.0)      # warm sheen, never grey plastic
+
+    def image(file, data=True):
+        n = nt.nodes.new("ShaderNodeTexImage")
+        img = bpy.data.images.load(os.path.join(textures, file), check_existing=True)
+        if data:
+            img.colorspace_settings.name = "Non-Color"
+        n.image = img
+        return n
+
+    col = image("hair_color.png", data=False)
+    if tint:
+        b.inputs["Base Color"].default_value = (*tint, 1)
+        b.inputs["Roughness"].default_value = 0.6
+    else:
+        nt.links.new(col.outputs["Color"], b.inputs["Base Color"])
+    if cards:
+        less = nt.nodes.new("ShaderNodeMath")
+        less.operation = "LESS_THAN"
+        less.inputs[1].default_value = ALPHA_CUTOFF
+        inv = nt.nodes.new("ShaderNodeMath")
+        inv.operation = "SUBTRACT"
+        inv.inputs[0].default_value = 1.0
+        nt.links.new(col.outputs["Alpha"], less.inputs[0])
+        nt.links.new(less.outputs[0], inv.inputs[1])
+        nt.links.new(inv.outputs[0], b.inputs["Alpha"])
+        m.surface_render_method = "DITHERED"
+    m.use_backface_culling = not cards                 # only the cards are double sided
+    if not textured:
+        return m
+    orm = image("hair_orm.png")
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(orm.outputs["Color"], sep.inputs["Color"])
+    nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nmap.uv_map = "UVMap"
+    nt.links.new(image("hair_normal.png").outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], b.inputs["Normal"])
+    tangent = nt.nodes.new("ShaderNodeTangent")
+    tangent.direction_type, tangent.uv_map = "UV_MAP", "UVMap"
+    nt.links.new(tangent.outputs["Tangent"], b.inputs["Tangent"])
+    b.inputs["Anisotropic"].default_value = ANISOTROPY
+    group = bpy.data.node_groups.get("glTF Material Output")
+    if group is None:
+        group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+        group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        group.nodes.new("NodeGroupInput")
+    occ = nt.nodes.new("ShaderNodeGroup")
+    occ.node_tree = group
+    nt.links.new(sep.outputs["Red"], occ.inputs["Occlusion"])
     return m
 
 
-def build(H, stage):
-    M = Map(H)
-    mesh = Mesh()
-    make_mass(M, mesh)
-    mass_faces = len(mesh.F)
-    locks = []
-    if stage != "mass":
-        for lk in lock_specs(M, stage):
-            make_lock(M, mesh, lk)
-            locks.append(lk)
-    if stage == "all":
-        for lk in accent_specs(M):
-            make_lock(M, mesh, lk, rings=8)
-            locks.append(lk)
-        locks += [make_sideburn(M, mesh, 1), make_sideburn(M, mesh, -1)]
-        locks.append(make_stray(M, mesh))
-    for i, lk in enumerate(locks):
-        lk["id"] = "%s_%02d" % (lk["layer"], i)
-    pack(mesh)
-    for o in list(bpy.data.objects):
-        if o.name.startswith("AV_Hair"):
-            bpy.data.objects.remove(o)
-    me = bpy.data.meshes.new("AV_Hair")
-    me.from_pydata(mesh.V, [], mesh.F)
-    assert not me.validate(), "invalid geometry"
-    for name, data in (("UVMap", mesh.UV), ("strand", mesh.ST)):
-        layer = me.uv_layers.new(name=name)
-        layer.data.foreach_set("uv", [c for f in data for uv in f for c in uv])
-    me.uv_layers.active_index = 0
-    me.materials.append(material())
-    val = np.array(mesh.TONE, dtype=np.float32)
-    att = me.color_attributes.new("hair_tone", "FLOAT_COLOR", "POINT")
-    att.data.foreach_set("color", np.c_[val, val, val, np.ones_like(val)].ravel())
-    me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(75))
-    o = bpy.data.objects.new("AV_Hair", me)
+# ================================================================ scene objects
+
+def new_object(name, V, F, UV, mat):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(p) for p in V], [], F)
+    me.update()
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv", [c for face in UV for uv in face for c in uv])
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
-    return o, locks, mesh, mass_faces
+    return o
 
 
-# ---------------------------------------------------------------- checks
-
-def uv_overlap(uvs, res=2048):
-    hit = np.zeros((res, res), dtype=np.int32)
-    for f in uvs:
-        for k in range(1, len(f) - 1):
-            a, b, c = (np.array(f[i]) * res for i in (0, k, k + 1))
-            lo = np.floor(np.minimum(np.minimum(a, b), c)).astype(int)
-            hi = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int)
-            xs, ys = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
-            area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-            if abs(area) < 1e-9 or xs.size == 0:
-                continue
-            inside = np.ones(xs.shape, bool)
-            for p, q in ((a, b), (b, c), (c, a)):
-                e = ((q[0] - p[0]) * (ys - p[1]) - (q[1] - p[1]) * (xs - p[0])) * np.sign(area)
-                inside &= e > 0.15 * np.linalg.norm(q - p)
-            np.add.at(hit, (ys[inside].astype(int), xs[inside].astype(int)), 1)
-    return int((hit > 1).sum()), float((hit > 0).mean())
-
-
-def check(H, o, locks, mesh, mass_faces):
+def outward(o, centre):
     me = o.data
-    me.calc_loop_triangles()
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    open_edges = sum(1 for e in bm.edges if not e.is_manifold)
-    bm.free()
-    stray = set()
-    for lk in locks:
-        if lk["layer"] == "stray":
-            stray.update(range(*lk["faces"]))
-    co = [v.co.copy() for v in me.vertices]
-    solid = BVHTree.FromPolygons(co, [list(p.vertices) for p in me.polygons if p.index not in stray])
+    s = sum((p.center - centre).dot(p.normal) * p.area for p in me.polygons)
+    if s < 0:
+        me.flip_normals()
+
+
+def tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def flat_material(name, rgb, rough=0.6, emission=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    if emission:
+        b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        b.inputs["Specular IOR Level"].default_value = 0
+        b.inputs["Emission Color"].default_value = (*rgb, 1)
+        b.inputs["Emission Strength"].default_value = 1
+    else:
+        b.inputs["Base Color"].default_value = (*rgb, 1)
+        b.inputs["Roughness"].default_value = rough
+    return m
+
+
+# ================================================================ checks
+
+def check(H, objs, textures):
+    img = bpy.data.images.load(os.path.join(textures, "hair_color.png"), check_existing=True)
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    alpha = px.reshape(h, w, 4)[..., 3]
+    trees = []
+    for o in objs:
+        me = o.data
+        V = [v.co.copy() for v in me.vertices]
+        uv = np.empty(len(me.loops) * 2, np.float32)
+        me.uv_layers[0].data.foreach_get("uv", uv)
+        T, U = [], []
+        me.calc_loop_triangles()
+        for t in me.loop_triangles:
+            T.append(tuple(t.vertices))
+            U.append([Vector(uv[2 * l:2 * l + 2].tolist()) for l in t.loops])
+        trees.append((o.name.endswith("Cards"), BVHTree.FromPolygons(V, T), V, T, U))
 
     def covered(x, z):
-        a = solid.ray_cast(Vector((x, -0.5, z)), Vector((0, 1, 0)))
-        b = H.bvh.ray_cast(Vector((x, -0.5, z)), Vector((0, 1, 0)))
-        return a[0] is not None and (b[0] is None or a[3] < b[3])
+        """Is the face at front point (x, z) hidden by hair? Card texels below the cutoff do not count."""
+        start, aim = Vector((x, -0.5, z)), Vector((0, 1, 0))
+        skin = H.bvh.ray_cast(start, aim)
+        limit = skin[3] if skin[0] is not None else 1e9
+        for is_card, tree, V, T, U in trees:
+            o = start.copy()
+            for _ in range(8):
+                hit = tree.ray_cast(o, aim)
+                if hit[0] is None or (hit[0] - start).length >= limit:
+                    break
+                if not is_card:
+                    return True
+                i = hit[2]
+                a, b, c = (V[k] for k in T[i])
+                n = (b - a).cross(c - a)
+                s = (b - a).cross(hit[0] - a).dot(n) / n.length_squared
+                t = (hit[0] - a).cross(c - a).dot(n) / n.length_squared
+                uv = U[i][0] * (1 - s - t) + U[i][1] * t + U[i][2] * s
+                if alpha[min(h - 1, int(uv.y * h)), min(w - 1, int(uv.x * w))] >= ALPHA_CUTOFF:
+                    return True
+                o = hit[0] + aim * 1e-4
+        return False
 
     eyes = {}
     for name, s in (("left", 1), ("right", -1)):
-        pts = [(s * x, z) for x in np.arange(.014, H.eye_outer, .0015) for z in np.arange(H.eye_z - .010, H.eye_z + .0085, .0015)]
+        pts = [(s * x, z) for x in np.arange(.014, H.eye_outer, .0015)
+               for z in np.arange(H.eye_z - .010, H.eye_hi - .012, .0015)]
         eyes[name] = round(100 * sum(covered(*p) for p in pts) / len(pts), 1)
     opening = {}
-    for name, z in (("brow_top+16", H.brow + .016), ("brow_top+8", H.brow + .008), ("brow_top", H.brow),
-                    ("brow_top-6", H.brow - .006)):
+    for name, z in (("brow+8", H.brow + .008), ("brow", H.brow), ("brow-6", H.brow - .006)):
         edge = []
         for s in (1, -1):
-            x = 0.0
+            x = 0.012                      # past the loose strand
             while x < 0.09 and not covered(s * x, z):
                 x += 0.0005
             edge.append(round(1000 * x, 1))
         opening[name] = dict(left=edge[0], right=edge[1], width=round(sum(edge), 1))
-    inside = 0
-    for v in co:
-        q, qn, _i, dist = H.bvh.find_nearest(v)
-        inside += (v - q).dot(qn) < 0 and dist > 0.0025
-    over, used = uv_overlap(mesh.UV)
-    main = [lk for lk in locks if lk["layer"] == "lock"]
-    widths = [1000 * max(lk["widths"]) for lk in main]
-    v = np.array([p[:] for p in co])
-    by_z = {}
-    for z in (1.64, 1.66, 1.68, 1.70, 1.72, 1.74, 1.76, 1.78):
-        band = v[np.abs(v[:, 2] - z) < 0.006]
-        by_z["%.2f" % z] = [round(1000 * float(band[:, 0].max())), round(-1000 * float(band[:, 0].min()))] if len(band) else None
-    M_ = Map(H)
-    edge = [[round(1000 * p.x), round(p.z, 3)] for p in (M_.point(1, 0, t) for t in np.linspace(0, 1, 11))]
-    print("EDGE g0 (x mm, z)", edge, "HALFWIDTH [left,right] by z", by_z)
-    side_tips = {}
-    for name, sg in (("left", 1), ("right", -1)):
-        front = [lk for lk in locks if lk["layer"] not in ("stray", "sideburn") and lk["side"] == sg and lk["s"] <= 3.3]
-        side_tips[name] = round(min((float(lk["points"][-1].z) for lk in front), default=0), 4)
-    low = {}
-    for name, sel in (("left", v[:, 0] > H.eye_outer), ("right", v[:, 0] < -H.eye_outer)):
-        front = sel & (v[:, 1] < H.C.y - 0.045)
-        low[name] = round(float(v[front, 2].min()), 4) if front.any() else None
-    return dict(
-        tris=len(me.loop_triangles), mass_faces=mass_faces, locks=len(main),
-        accents=sum(lk["layer"] == "accent" for lk in locks),
-        lock_max_width_mm=[round(min(widths), 1), round(float(np.median(widths)), 1), round(max(widths), 1)] if widths else None,
-        non_manifold_edges=open_edges, degenerate_faces=sum(1 for p in me.polygons if p.area < 1e-10),
-        verts_deeper_than_2_5mm=int(inside), uv_overlap_texels=over, uv_used=round(used, 3),
-        eye_covered_pct=eyes, opening_mm=opening, temple_lowest_tip_z=side_tips, outer_front_low_z=low, eye_z=round(H.eye_z, 4),
-        top_z=round(float(v[:, 2].max()), 4), skull_top_z=round(H.top, 4), lowest_z=round(float(v[:, 2].min()), 4),
-        width_mm=round(float(v[:, 0].max() - v[:, 0].min()) * 1000, 1))
+    out = dict(eye_covered_pct=eyes, opening_mm=opening, triangles={o.name: tris(o) for o in objs},
+               total=sum(tris(o) for o in objs))
+    out["degenerate_faces"] = sum(p.area < 1e-10 for o in objs for p in o.data.polygons)
+    co = [v.co for o in objs for v in o.data.vertices]
+    out["width_mm"] = round(1000 * (max(p.x for p in co) - min(p.x for p in co)), 1)
+    out["above_skull_mm"] = round(1000 * (max(p.z for p in co) - H.top), 1)
+    return out
 
 
-def save_guides(path, locks, H):
-    r = lambda v: [round(float(x), 5) for x in v]
-    data = dict(
-        head=dict(centre=r(H.C), eye_z=round(H.eye_z, 5), brow_z=round(H.brow, 5), hairline_z=round(H.hairline, 5)),
-        note="metres, world space; points run root (part/whorl) to tip; half_width per point",
-        locks=[dict(id=lk["id"], layer=lk["layer"], side="L" if lk["side"] > 0 else "R",
-                    points=[r(p) for p in lk["points"]], half_width=r([w / 2 for w in lk["widths"]]),
-                    normals=[r((p - H.C).normalized()) for p in lk["points"]]) for lk in locks])
-    with open(path, "w") as f:
-        json.dump(data, f, separators=(",", ":"))
+# ================================================================ renders
 
-
-# ---------------------------------------------------------------- preview renders
-
-VIEWS = [("face_front", 0, 0), ("face_34", 35, 0), ("face_34_other", -35, 0), ("face_profile", 90, 0),
-         ("back", 180, 8), ("top", 0, 88), ("profile_other", -90, 0), ("back_34", 140, 10)]
+VIEWS = [("front", 0, 0), ("34_l", 35, 0), ("34_r", -35, 0), ("prof_l", 90, 0),
+         ("prof_r", -90, 0), ("back", 180, 8), ("top", 0, 88), ("back_34", 140, 10)]
 
 
 def studio_setup():
-    """Camera plus the shared studio (avatar/scripts/studio.py); plain suns if that file is missing."""
     sc = bpy.context.scene
     for o in list(sc.collection.all_objects):
         if o.type in ("LIGHT", "CAMERA"):
@@ -903,33 +696,13 @@ def studio_setup():
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam.data.lens = 120
-    try:
-        sys.path.insert(0, os.path.join(ROOT, "avatar/scripts"))
-        import studio
-        studio.setup(sc, samples=32)
-        return sc, cam, studio.aim
-    except ImportError:
-        pass
-    sc.render.engine = "BLENDER_EEVEE"
-    sc.view_settings.view_transform = "Standard"
-    lamps = []
-    for direction, energy in (((-0.4, 0.5, 0.75), 2.2), ((0.7, 0.0, 0.7), 1.1), ((0.7, 0.35, -0.6), 1.5)):
-        li = bpy.data.lights.new("l", "SUN")
-        li.energy, li.angle = energy, math.radians(45)
-        o = bpy.data.objects.new("l", li)
-        sc.collection.objects.link(o)
-        lamps.append((o, Vector(direction)))
-
-    def aim(camera):
-        bpy.context.view_layer.update()
-        basis = camera.matrix_world.to_3x3().normalized()
-        for o, d in lamps:
-            o.rotation_euler = (basis @ d).to_track_quat("Z", "Y").to_euler()
-
-    return sc, cam, aim
+    sys.path.insert(0, os.path.join(ROOT, "avatar/scripts"))
+    import studio
+    studio.setup(sc, samples=24)
+    return sc, cam, studio.aim
 
 
-def render(H, folder, views, size):
+def render(H, folder, views, size, dist=1.18):
     sc, cam, aim = studio_setup()
     os.makedirs(folder, exist_ok=True)
     target = Vector((0, H.C.y - 0.005, H.eye_z + 0.012))
@@ -938,91 +711,264 @@ def render(H, folder, views, size):
         if name not in views:
             continue
         d = v_az(az, el)
-        cam.location = target + d * 1.18
+        cam.location = target + d * dist
         cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         aim(cam)
         sc.render.filepath = os.path.join(folder, name + ".png")
         bpy.ops.render.render(write_still=True)
 
 
-def sheet(folder, path, views):
-    tiles = []
-    for name in views:
-        img = bpy.data.images.load(os.path.join(folder, name + ".png"))
-        a = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
-        img.pixels.foreach_get(a)
-        a = a.reshape(img.size[1], img.size[0], 4)
-        if img.size[0] == 800:
-            a = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
-        tiles.append(a)
-        bpy.data.images.remove(img)
-    if len(tiles) > 4:
-        tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 4)
-    rows = [np.concatenate(tiles[i:i + 4], 1) for i in range(0, len(tiles), 4)]
-    full = np.concatenate(rows[::-1], 0).astype(np.float32)
-    img = bpy.data.images.new("sheet", full.shape[1], full.shape[0], alpha=True)
-    img.pixels.foreach_set(full.ravel())
-    img.filepath_raw = path
-    img.file_format = "PNG"
-    img.save()
+# ================================================================ main
+
+def load_body(path):
+    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(path))
+    for o in list(bpy.data.objects):
+        if o.name.startswith("AV_Hair"):
+            bpy.data.objects.remove(o)
+    for m in list(bpy.data.materials):                  # the body file has a placeholder AVM_Hair
+        if m.name.startswith("AVM_Hair"):
+            bpy.data.materials.remove(m)
+
+
+def build(H, stage, mats):
+    V, F, UV = make_base(H)
+    base = new_object("AV_Hair_Base", V, F, UV, mats[0])
+    outward(base, H.C)
+    objs, guides = [base], []
+    bvh = BVHTree.FromPolygons(V, F)
+
+    def under_base(p):
+        d = (p - H.C).normalized()
+        hit = bvh.ray_cast(H.C, d, 0.4)
+        return hit[0] is not None and (p - H.C).length < hit[3] - 0.4 * MM
+
+    if stage != "base":
+        V2, F2, UV2, guides = make_locks(H, under_base)
+        objs.append(new_object("AV_Hair_Locks", V2, F2, UV2, mats[1]))
+        me = objs[-1].data
+        print("lock crest faces outward: %.2f" % (sum((p.center - H.C).dot(p.normal) > 0 for p in me.polygons) / len(me.polygons)))
+    if stage in ("cards", "full"):
+        V3, F3, UV3 = make_cards(H, guides)
+        cards = new_object("AV_Hair_Cards", V3, F3, UV3, mats[2])
+        # shade as one mass with the base: take its normals
+        def base_normal(p):
+            q, n, _i, _d = bvh.find_nearest(p)
+            radial = (p - H.C).normalized()
+            if n.dot(radial) < 0:
+                n = -n
+            return (n + radial).normalized()
+
+        cards.data.normals_split_custom_set_from_vertices([tuple(base_normal(p)) for p in V3])
+        objs.append(cards)
+    return objs, guides
+
+
+def materials(mode, textures):
+    if mode in ("shaded",):
+        solid = hair_material("AVM_Hair", textures)
+        return [solid, solid, hair_material("AVM_HairCards", textures, cards=True)]
+    if mode == "silhouette":
+        pal = [(0.001, 0.001, 0.001)] * 3
+    elif mode == "clay":
+        pal = [(0.35, 0.35, 0.36)] * 3
+    else:
+        pal = [(0.05, 0.2, 0.6), (0.7, 0.25, 0.03), (0.1, 0.55, 0.12)]
+    mats = []
+    for i, c in enumerate(pal):
+        if i == 2:
+            mats.append(hair_material("AVM_%s_%d" % (mode, i), textures, cards=True, tint=c, textured=False))
+        else:
+            mats.append(flat_material("AVM_%s_%d" % (mode, i), c, emission=mode == "silhouette"))
+    return mats
+
+
+# ================================================================ outputs
+# The body file is only read. hair.blend holds the three hair objects alone, with relative texture paths.
+
+LAYER_COLOURS = [(0.05, 0.2, 0.6), (0.7, 0.25, 0.03), (0.1, 0.55, 0.12)]
+
+
+def read_png(path):
+    img = bpy.data.images.load(path, check_existing=False)
+    img.colorspace_settings.name = "Non-Color"
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(img.size[1], img.size[0], 4)[::-1]
     bpy.data.images.remove(img)
+    return (a[..., :3] * 255 + 0.5).astype(np.uint8)
+
+
+def compose(path, rows, tile):
+    """rows of png paths -> one image, tiles downscaled by a whole factor to about `tile` px."""
+    out = []
+    for row in rows:
+        imgs = []
+        for f in row:
+            a = read_png(f).astype(np.float32)
+            k = max(1, a.shape[0] // tile)
+            a = sum(a[i::k, j::k] for i in range(k) for j in range(k)) / (k * k)
+            imgs.append(a)
+        out.append(np.concatenate(imgs, 1))
+    hair_bake.write_png(path, np.concatenate(out, 0).astype(np.uint8))
+
+
+def layer_sheet(H, objs, folder, out):
+    """Each layer in its own colour, then the same with its wireframe."""
+    views = ["front", "34_l", "prof_l", "back", "top"]
+    keep = [o.data.materials[0] for o in objs]
+    for i, o in enumerate(objs):
+        m = (hair_material("layer%d" % i, TEXTURES, cards=True, tint=LAYER_COLOURS[i], textured=False) if i == 2
+             else flat_material("layer%d" % i, LAYER_COLOURS[i]))
+        o.data.materials[0] = m
+    render(H, os.path.join(folder, "layers"), views, 800)
+    black = flat_material("wire", (0.0, 0.0, 0.0), emission=True)
+    plain = [flat_material("plain%d" % i, c) for i, c in enumerate(LAYER_COLOURS)]
+    wires = []
+    for i, o in enumerate(objs):
+        o.data.materials[0] = plain[i]                      # cards as whole quads here
+        w = o.copy()
+        w.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(w)
+        w.data.materials[0] = black
+        mod = w.modifiers.new("wire", "WIREFRAME")
+        mod.thickness, mod.use_even_offset = 0.00022, False
+        wires.append(w)
+    render(H, os.path.join(folder, "wire"), views, 800)
+    for w in wires:
+        bpy.data.objects.remove(w)
+    for o, m in zip(objs, keep):
+        o.data.materials[0] = m
+    compose(os.path.join(out, "layers.png"),
+            [[os.path.join(folder, d, v + ".png") for v in views] for d in ("layers", "wire")], 400)
+
+
+def shading_sheet(H, folder, out):
+    """Rows: the studio, one hard light from the side, backlit. Columns: front, 34, back 34."""
+    views = ["front", "34_l", "back_34"]
+    sc, cam, aim = studio_setup()
+    sc.render.resolution_x = sc.render.resolution_y = 800
+    target = Vector((0, H.C.y - 0.005, H.eye_z + 0.012))
+    rows = []
+    for name, sun in (("studio", None), ("side", (1.0, 0.25, 0.15)), ("backlit", (0.25, 0.55, -1.0))):
+        aim(cam)
+        lamps = [o for o in sc.collection.objects if o.name.startswith("ST_")]
+        for o in lamps:
+            o.hide_render = sun is not None
+        extra = None
+        if sun:
+            light = bpy.data.lights.new("test", "SUN")
+            light.energy, light.angle = (4.5 if name == "side" else 6.0), math.radians(3)
+            extra = bpy.data.objects.new("test", light)
+            sc.collection.objects.link(extra)
+        row = []
+        for v, az, el in VIEWS:
+            if v not in views:
+                continue
+            d = v_az(az, el)
+            cam.location = target + d * 1.18
+            cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+            aim(cam)
+            if extra:
+                basis = cam.matrix_world.to_3x3().normalized()
+                extra.rotation_euler = (basis @ Vector(sun)).to_track_quat("Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(folder, "shading", name + "_" + v + ".png")
+            bpy.ops.render.render(write_still=True)
+            row.append(sc.render.filepath)
+        rows.append(row)
+        if extra:
+            bpy.data.objects.remove(extra)
+    compose(os.path.join(out, "shading.png"), rows, 400)
+
+
+def export_glb(objs, path):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
+                              export_tangents=True, export_normals=True)
+    blob = open(path, "rb").read()
+    doc = json.loads(blob[20:20 + int.from_bytes(blob[12:16], "little")])
+    mats = {}
+    for m in doc["materials"]:
+        pbr = m.get("pbrMetallicRoughness", {})
+        mats[m["name"]] = dict(alphaMode=m.get("alphaMode", "OPAQUE"), alphaCutoff=m.get("alphaCutoff"),
+                               doubleSided=m.get("doubleSided", False), baseColorTexture="baseColorTexture" in pbr,
+                               roughnessTexture="metallicRoughnessTexture" in pbr, normalTexture="normalTexture" in m,
+                               occlusionTexture="occlusionTexture" in m,
+                               extensions={k: v for k, v in m.get("extensions", {}).items()})
+    prims = [sorted(p["attributes"]) for mesh in doc["meshes"] for p in mesh["primitives"]]
+    return dict(bytes=len(blob), materials=mats, attributes=prims, images=len(doc.get("images", [])))
+
+
+def reimport_check(body, glb, folder, out):
+    load_body(body)
+    H = Head()
+    bpy.ops.import_scene.gltf(filepath=glb)
+    views = ["front", "34_l", "prof_r", "back"]
+    render(H, os.path.join(folder, "reimport"), views, 800)
+    compose(os.path.join(out, "reimport.png"), [[os.path.join(folder, "reimport", v + ".png") for v in views]], 400)
+
+
+def save_blend(objs, path):
+    for o in list(bpy.data.objects):
+        if o not in objs:
+            bpy.data.objects.remove(o)
+    bpy.ops.outliner.orphans_purge(do_recursive=True)
+    bpy.context.preferences.filepaths.save_version = 0          # no .blend1
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
+    bpy.ops.file.make_paths_relative()
+    bpy.ops.wm.save_mainfile(compress=True)
 
 
 def main():
+    global TEXTURES
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", default=os.path.join(ROOT, "avatar/work/body/body.blend"))
     ap.add_argument("--out", default=os.path.join(ROOT, "avatar/work/hair"))
-    ap.add_argument("--stage", choices=("mass", "front", "all"), default="all")
-    ap.add_argument("--clay", action="store_true", help="grey preview renders; hair.blend not saved")
-    ap.add_argument("--tag", help="iteration preview: 400 px sheet in renders/<tag>.png, nothing else saved")
-    ap.add_argument("--views", help="comma list, with --tag")
+    ap.add_argument("--textures", default=os.path.join(ROOT, "avatar/textures"))
+    ap.add_argument("--stage", default="full", choices=["base", "locks", "cards", "full"])
+    ap.add_argument("--mode", default="shaded", choices=["shaded", "silhouette", "clay", "layers"])
+    ap.add_argument("--views", default=",".join(v[0] for v in VIEWS))
+    ap.add_argument("--tag", default="", help="only render this iteration into out/renders/TAG")
+    ap.add_argument("--size", type=int, default=800)
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--rebake", action="store_true")
     a = ap.parse_args(argv)
-    out = os.path.abspath(a.out)
-    os.makedirs(os.path.join(out, "renders"), exist_ok=True)
-    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.body))
-    for ob in bpy.data.objects:
-        if ob.name.startswith("AV_Hair"):
-            ob.hide_render = True
+    TEXTURES = os.path.abspath(a.textures)
+    body, out = os.path.abspath(a.body), os.path.abspath(a.out)
+    if a.rebake or not os.path.exists(os.path.join(TEXTURES, "hair_color.png")):
+        hair_bake.bake(TEXTURES)
+    os.makedirs(out, exist_ok=True)
+    load_body(body)
     H = Head()
-    o, locks, mesh, mass_faces = build(H, a.stage)
-    stats = check(H, o, locks, mesh, mass_faces)
-    print("STATS", json.dumps(stats))
-    if a.clay:
-        m = bpy.data.materials.new("clay")
-        m.use_nodes = True
-        b = m.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = (0.32, 0.32, 0.32, 1)
-        b.inputs["Roughness"].default_value = 0.65
-        o.data.materials[0] = m
-    names = [v[0] for v in VIEWS]
-    if a.tag:
-        views = a.views.split(",") if a.views else names
-        folder = os.path.join(out, "renders", "tmp_" + a.tag)
-        render(H, folder, views, 400)
-        sheet(folder, os.path.join(out, "renders", a.tag + ".png"), [n for n in names if n in views])
+    objs, guides = build(H, a.stage, materials(a.mode, TEXTURES))
+    stats = check(H, objs, TEXTURES)
+    renders = os.path.join(out, "renders")
+    views = a.views.split(",")
+    if a.tag or a.stage != "full" or a.mode != "shaded":
+        print("STATS", json.dumps(stats))
+        render(H, os.path.join(renders, a.tag or a.mode), views, a.size)
         return
+    with open(os.path.join(out, "hair_guides.json"), "w") as f:
+        json.dump(dict(units="m", head=dict(centre=list(H.C), eye_z=H.eye_z, top_z=H.top), locks=guides), f)
     if not a.no_render:
-        render(H, os.path.join(out, "renders"), names, 800)
-        sheet(os.path.join(out, "renders"), os.path.join(out, "sheet.png"), names)
-    if a.clay or a.stage != "all":
-        return
-    save_guides(os.path.join(out, "hair_guides.json"), locks, H)
+        render(H, os.path.join(renders, "final"), views, 800)
+        final = [os.path.join(renders, "final", v + ".png") for v in views]
+        compose(os.path.join(out, "sheet.png"), [final[i:i + 4] for i in range(0, len(final), 4)], 400)
+        layer_sheet(H, objs, renders, out)
+        shading_sheet(H, renders, out)
+    glb = os.path.join(out, "hair.glb")
+    stats["glb"] = export_glb(objs, glb)
+    stats["textures_bytes"] = {f: os.path.getsize(os.path.join(TEXTURES, f))
+                               for f in ("hair_color.png", "hair_normal.png", "hair_orm.png")}
     with open(os.path.join(out, "stats.json"), "w") as f:
         json.dump(stats, f, indent=1)
-    for ob in list(bpy.data.objects):
-        if ob != o:
-            bpy.data.objects.remove(ob)
-    for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.images, bpy.data.worlds):
-        for block in list(coll):
-            if block != o.data and block not in list(o.data.materials) and not block.name.startswith("hair_strand"):
-                coll.remove(block)
-    bpy.data.orphans_purge(do_recursive=True)
-    o.data.materials[0].name = "AVM_Hair"
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "hair.blend"), compress=True)
-    assert stats["tris"] <= BUDGET, "over budget: %d" % stats["tris"]
+    print("STATS", json.dumps(stats))
+    save_blend(objs, os.path.join(out, "hair.blend"))
+    if not a.no_render:
+        reimport_check(body, glb, renders, out)
 
 
 main()
