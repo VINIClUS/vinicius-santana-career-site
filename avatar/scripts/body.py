@@ -26,16 +26,16 @@ TARGETS = {
     "head/head-rectangular": 0.2, "head/head-oval": 0.45, "head/head-invertedtriangular": 0.2,
     "chin/chin-width-incr": 0.35, "chin/chin-height-incr": 0.35, "chin/chin-bones-incr": 0.45,
     "chin/chin-prominent-incr": 0.2,
-    "nose/nose-point-width-incr": 0.35,
+    "nose/nose-point-width-incr": 0.55,
     "nose/nose-hump-decr": 0.2, "nose/nose-flaring-decr": 0.2,
-    "mouth/mouth-lowerlip-volume-incr": 0.8, "mouth/mouth-upperlip-volume-incr": 0.35,
+    "mouth/mouth-lowerlip-volume-incr": 0.8, "mouth/mouth-upperlip-volume-incr": 0.6,
     "mouth/mouth-scale-horiz-incr": 0.35, "mouth/mouth-angles-up": 0.25,
     "eyebrows/eyebrows-trans-down": 0.4,
     "eyes/*-eye-height2-incr": 0.45, "eyes/*-eye-bag-decr": 0.6, "eyes/*-eye-scale-incr": 0.5,
-    "cheek/*-cheek-volume-incr": 0.35, "cheek/*-cheek-bones-incr": 0.15, "ears/*-ear-shape-round": 0.6,
+    "cheek/*-cheek-volume-incr": 0.12, "cheek/*-cheek-bones-incr": 0.15, "ears/*-ear-shape-round": 0.6,
     "ears/*-ear-scale-incr": 0.25, "ears/*-ear-wing-incr": 0.35,
     "neck/measure-neck-height-incr": 0.45, "neck/measure-neck-circ-incr": 0.35,
-    "torso/torso-vshape-incr": 0.6, "torso/measure-shoulder-dist-incr": 0.45,
+    "torso/torso-vshape-incr": 0.6, "torso/measure-shoulder-dist-incr": 0.3,
     "torso/torso-muscle-pectoral-incr": 0.8,
     "torso/torso-muscle-dorsi-incr": 0.15,
     "hip/hip-scale-horiz-decr": 0.3,
@@ -45,7 +45,7 @@ TARGETS = {
 
 S = dict(               # custom sculpt, metres in the pre-normalisation mesh
     head_scale=1.14, eye_scale=1.42, leg_stretch=1.035,
-    jaw_out=0.0045, jaw_down=0.002, chin_wide=0.14, chin_flat=0.005, lip_full=0.0022, jaw_under=0.004, face_long=0.0, face_narrow=0.09, chin_drop=0.006,
+    jaw_out=0.0045, jaw_down=0.002, chin_wide=0.14, chin_flat=0.005, lip_full=0.0022, jaw_under=0.0055, face_long=0.0, face_narrow=0.09, chin_drop=0.006,
     lid_drop=0.0006, brow_flat=0.0025, ear_out=0.003, neck_thick=0.03,
 )
 
@@ -194,6 +194,258 @@ def smoothing_offset(co, faces, L):
     return out - co
 
 
+# Judge pass, in final space before the 0.95 head scale. Landmarks of the v1 shape (metres):
+EYE_X, EYE_Z = 0.0318, 1.6767          # eye helper centre
+Z_MOUTH, Z_LL, Z_CHIN = 1.598, 1.585, 1.537
+HEAD_SCALE, NECK_Z = 0.95, 1.505       # final head scale and its pivot; body below is stretched back to HEIGHT
+HEAD_DROP = (1.80 - NECK_Z) * (1 - HEAD_SCALE)
+
+
+def sculpt(p):
+    """Pure spatial warp of final-space coordinates (proportions of face, neck, shoulders, waist)."""
+    q = p.copy()
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    sx, ax = np.sign(x), np.abs(x)
+    P = np.c_[ax, y, z]
+
+    def g(c, r):
+        return gauss(P, c, r)
+
+    def both_sides(d):                  # d > 0 pushes away from the midline
+        q[:, 0] += sx * d
+
+    def scale_x(f, w):
+        q[:, 0] += x * (f - 1) * w
+
+    # fuller, rounded cranium above the temples
+    scale_x(1.10, smooth(1.675, 1.725, z) * smooth(0.12, 0.10, ax))
+    # shorter lower face: chin up 8 mm
+    w = smooth(Z_LL, Z_LL - 0.034, z) * smooth(1.478, 1.530, z) * smooth(-0.075, -0.135, y) * smooth(0.075, 0.035, ax)
+    q[:, 2] += 0.008 * w
+    q[:, 2] += 0.0035 * g((0.050, -0.10, 1.550), (0.020, 0.035, 0.018))
+    # narrower, rounder chin; slightly slimmer jaw
+    scale_x(0.88, g((0, -0.150, 1.548), (0.055, 0.060, 0.022)))
+    w = g((0.030, -0.158, 1.546), (0.012, 0.022, 0.012))
+    q[:, 1] += 0.0045 * w
+    both_sides(-0.0025 * w)
+    scale_x(0.950, g((0, -0.12, Z_MOUTH - 0.012), (0.20, 0.09, 0.030)) * smooth(0.11, 0.085, ax))
+
+    # eyes: outer corner in, relaxed upper lid
+    both_sides(-0.0022 * g((0.052, -0.138, EYE_Z), (0.009, 0.022, 0.011)))
+    q[:, 2] -= 0.0036 * g((EYE_X + 0.001, -0.158, EYE_Z + 0.0090), (0.015, 0.018, 0.0052))
+
+    # nose: wider wings and bridge, shorter rounder tip
+    scale_x(1.16, g((0, -0.170, 1.634), (0.022, 0.016, 0.011)))
+    both_sides(0.0016 * smooth(0.0, 0.007, ax) * g((0.008, -0.168, 1.662), (0.010, 0.022, 0.022)))
+    w = g((0, -0.185, 1.633), (0.012, 0.013, 0.010))
+    q[:, 2] += 0.004 * w
+    q[:, 1] += 0.0012 * g((0, -0.188, 1.634), (0.006, 0.010, 0.006))
+    scale_x(1.12, w)
+
+    # mouth: wider, a touch fuller, cupid's bow, faint smile
+    scale_x(1.09, g((0, -0.162, Z_MOUTH), (0.050, 0.030, 0.013)))
+    q[:, 2] += 0.06 * (z - Z_MOUTH) * g((0, -0.170, Z_MOUTH), (0.024, 0.022, 0.012))
+    w = g((0.0285, -0.158, Z_MOUTH), (0.009, 0.022, 0.0065))
+    q[:, 2] += 0.0027 * w
+    q[:, 1] += 0.0006 * w
+    q[:, 2] -= 0.0015 * g((0, -0.170, 1.607), (0.0042, 0.020, 0.0035))
+    q[:, 2] += 0.0007 * g((0.008, -0.170, 1.608), (0.0042, 0.020, 0.0035))
+
+    # ears: longer lobe, tucked towards the head
+    ear = smooth(0.072, 0.086, ax) * smooth(-0.075, -0.045, y) * smooth(1.595, 1.615, z)
+    low = smooth(1.678, 1.628, z) * ear
+    q[:, 2] -= 0.0042 * low
+    both_sides(-0.007 * low)
+
+    # slimmer neck
+    w = gauss(np.c_[x * 0, y * 0, z], (0, 0, 1.512), (1, 1, 0.028)) * smooth(0.095, 0.070, ax)
+    scale_x(0.94, w)
+    q[:, 1] += (y + 0.045) * -0.06 * w * smooth(-0.13, -0.10, y)
+
+    # shoulders in, waist out
+    both_sides(-0.010 * smooth(0.17, 0.23, ax) * gauss(np.c_[x * 0, y * 0, z], (0, 0, 1.43), (1, 1, 0.07)))
+    w = gauss(np.c_[x * 0, y * 0, z], (0, 0, 1.045), (1, 1, 0.075)) * smooth(0.24, 0.19, ax)
+    scale_x(1.05, w)
+    q[:, 1] += (y + 0.030) * 0.03 * w
+    return q
+
+
+def head_scale(p):
+    """The final 0.95 head scale, then stretch below the neck so the skull top stays at HEIGHT."""
+    pivot = np.array((0.0, -0.05, NECK_Z))
+    w = smooth(NECK_Z - 0.015, NECK_Z + 0.035, p[:, 2]) * smooth(0.17, 0.12, np.abs(p[:, 0]))
+    q = pivot + (p - pivot) * (1 - (1 - HEAD_SCALE) * w)[:, None]
+    z = q[:, 2]
+    q[:, 2] = np.where(z < NECK_Z, z * (NECK_Z + HEAD_DROP) / NECK_Z, z + HEAD_DROP)
+    return q
+
+
+def laplacian(co, faces, w, iters):
+    """Weighted Laplacian relaxation of body vertices."""
+    e = np.array(sorted({(min(a, b), max(a, b)) for f in faces for a, b in zip(f, f[1:] + f[:1])
+                         if a < N_BODY and b < N_BODY}))
+    deg = np.bincount(e.ravel(), minlength=len(co)).astype(float)
+    out = co.copy()
+    for _ in range(iters):
+        acc = np.zeros_like(out)
+        np.add.at(acc, e[:, 0], out[e[:, 1]])
+        np.add.at(acc, e[:, 1], out[e[:, 0]])
+        avg = np.where(deg[:, None] > 0, acc / np.maximum(deg, 1)[:, None], out)
+        out += (avg - out) * (0.6 * w)[:, None]
+    return out
+
+
+def relax_offset(co, faces):
+    """Constant offset on the sculpted shape (before head scale): frown ridges, eye bags, cheek hollow,
+    chest detail, armpit creases, upper teeth. Does not affect face-target deltas."""
+    x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
+    P = np.c_[x, y, z]
+    front = smooth(-0.07, -0.11, y)
+    w = gauss(P, (0, -0.165, EYE_Z + 0.014), (0.017, 0.05, 0.022)) * front                  # glabella
+    w = np.maximum(w, 0.95 * gauss(P, (EYE_X, -0.150, EYE_Z - 0.019), (0.019, 0.035, 0.0085)))   # bags
+    w = np.maximum(w, 0.8 * gauss(P, (0.050, -0.135, 1.630), (0.022, 0.035, 0.022)))        # cheek
+    w = np.maximum(w, 0.45 * gauss(P, (0.028, -0.150, 1.556), (0.026, 0.040, 0.016)))       # chin
+    w = np.maximum(w, 0.35 * gauss(P, (0.0, -0.16, 1.575), (0.022, 0.03, 0.008)))           # under lip
+    for c in ((EYE_X, -0.150, EYE_Z),):
+        w *= smooth(0.0175, 0.028, np.linalg.norm(P - c, axis=1) * 1.0)
+    w[N_BODY:] = 0
+    out = laplacian(co, faces, w, 22)
+    chest = smooth(1.19, 1.23, z) * smooth(1.45, 1.41, z) * smooth(0.19, 0.15, x) * smooth(-0.04, -0.09, y)
+    pit = gauss(P, (0.180, -0.02, 1.345), (0.030, 0.06, 0.035))
+    w = np.maximum(chest, 0.8 * pit)
+    w[N_BODY:] = 0
+    out = laplacian(out, faces, w, 500)
+    # fill the hollow under the cheekbone
+    w = gauss(P, (0.050, -0.135, 1.628), (0.017, 0.035, 0.018))
+    w[N_BODY:] = 0
+    n = np.c_[np.sign(co[:, 0]) * 0.55, -np.ones(len(co)) * 0.83, np.zeros(len(co))]
+    out += n * (0.0032 * w)[:, None]
+    out[15060:15128, 2] -= 0.0062                   # upper teeth show a little on an open jaw
+    return out - co
+
+
+def blink_fix(rest, delta):
+    """Corrective for the eyeBlink targets on this face: one level, even lid line (the raw target closes
+    stepped and climbs ~5 mm at the inner third). rest, delta: full-mesh final-space arrays. Returns delta."""
+    out = delta.copy()
+    closed = rest + delta
+    for side in (1, -1):
+        down = np.where((np.sign(rest[:, 0]) == side) & (np.arange(len(rest)) < N_BODY), -delta[:, 2], 0.0)
+        if down.max() < 0.002:
+            continue
+        rel = down / down.max()
+        margin = np.where(rel > 0.55)[0]
+        ax = np.abs(closed[:, 0])
+        xs = np.linspace(ax[margin].min(), ax[margin].max(), 9)
+        half = xs[1] - xs[0]
+        low = np.array([closed[margin[np.abs(ax[margin] - x) <= half], 2].min() for x in xs])
+        ref = np.median(low[len(xs) // 2:])
+        corr = ref + 0.0012 * smooth(xs[0] + 0.012, xs[0], xs) - low        # inner corner stays a bit higher
+        corr = np.convolve(np.pad(corr, 1, "edge"), (0.25, 0.5, 0.25), "valid")
+        w = smooth(0.2, 0.75, rel)
+        out[:, 2] += w * np.interp(ax, xs, corr)
+    return out
+
+
+def arm_pose(co, weights, joints):
+    """Relax the A-pose (43 deg), almost straight elbow and wrist; girth of arm and fingers.
+    weights: {bone: per-vertex weight}, joints: {bone: (head, tail)}. Left side is computed, both applied."""
+    out = co.copy()
+    for side, sfx in ((1, ".L"), (-1, ".R")):
+        def W(*prefixes):
+            tot = np.zeros(len(co))
+            for n, w in weights.items():
+                if n.endswith(sfx) and n.startswith(prefixes):
+                    tot += w
+            return np.clip(tot, 0, 1)
+        J = lambda n: np.array(joints[n + sfx][0])
+        hand_bones = ("wrist", "finger", "metacarpal")
+        w_hand, w_fore = W(*hand_bones), W("lowerarm", *hand_bones)
+        w_arm, w_up, w_low = W("upperarm", "lowerarm", *hand_bones), W("upperarm"), W("lowerarm")
+        S0, E, Wr = J("upperarm01"), J("lowerarm01"), J("wrist")
+        K = J("finger3-1")
+        pts = [S0, E, Wr, K]
+
+        def rotate(vec_from, vec_to, pivot_i, frac):
+            a, b = vec_from / np.linalg.norm(vec_from), vec_to / np.linalg.norm(vec_to)
+            axis = np.cross(a, b)
+            sn = np.linalg.norm(axis)
+            if sn < 1e-8:
+                return
+            axis, th = axis / sn, math.atan2(sn, float(a @ b))
+            O = pts[pivot_i].copy()
+
+            def rod(v, ang):
+                c, s_ = np.cos(ang)[..., None], np.sin(ang)[..., None]
+                return v * c + np.cross(axis, v) * s_ + axis * ((v @ axis)[..., None]) * (1 - c)
+            m = frac > 0
+            out[m] = O + rod(out[m] - O, th * frac[m])
+            for i in range(pivot_i + 1, len(pts)):
+                pts[i] = O + rod(pts[i] - O, np.array(th))
+
+        up = pts[1] - pts[0]
+        ang = math.radians(43)
+        horiz = np.array((side * math.sin(ang), up[1] / np.linalg.norm(up), 0.0))
+        rotate(up, np.array((side * math.sin(ang), up[1] / np.linalg.norm(up), -math.cos(ang))), 0, w_arm)
+        d1 = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
+        fwd = np.array((0.0, -1.0, 0.0)) - d1 * -d1[1]
+        fwd /= np.linalg.norm(fwd)
+        bend = math.radians(6)
+        rotate(pts[2] - pts[1], d1 * math.cos(bend) + fwd * math.sin(bend), 1, w_fore)
+        rotate(pts[3] - pts[2], pts[2] - pts[1], 2, w_hand)
+
+        def radial(a, b, w, factor, profile=None):
+            d = b - a
+            t = np.clip((out - a) @ d / (d @ d), 0, 1)
+            near = a + t[:, None] * d
+            f = factor if profile is None else np.interp(t, *profile)
+            out[:] = near + (out - near) * (1 + (np.asarray(f) - 1) * w)[:, None]
+        radial(pts[0], pts[1], w_up, 0.91)
+        radial(pts[1], pts[2], w_low, 1.0, ([0, 0.25, 0.6, 1.0], [1.06, 1.14, 1.11, 1.04]))
+        radial(pts[2], pts[3], W("wrist", "metacarpal"), 1.12)
+        for f in range(1, 6):
+            for seg in (1, 2, 3):
+                n = "finger%d-%d%s" % (f, seg, sfx)
+                head, tail = (np.array(v) for v in joints[n])
+                # follow the pose: move the bone like the vertices it dominates
+                m = weights[n] > 0.5
+                if m.sum() < 3:
+                    continue
+                c_old, c_new = co[m].mean(0), out[m].mean(0)
+                U, _, Vt = np.linalg.svd((co[m] - c_old).T @ (out[m] - c_new))
+                R = (U @ Vt).T
+                radial(R @ (head - c_old) + c_new, R @ (tail - c_old) + c_new, weights[n], 1.14)
+    return out
+
+
+def rig_data(h, co):
+    """MPFB default rig fitted to the sculpted mesh: per-bone weights and joint positions."""
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
+    h.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
+    h.data.update()
+    rig = HumanService.add_builtin_rig(h, "default")
+    joints = {b.name: (tuple(b.head_local), tuple(b.tail_local)) for b in rig.data.bones}
+    names = {g.index: g.name for g in h.vertex_groups}
+    weights = {n: np.zeros(len(co)) for n in joints}
+    for v in h.data.vertices:
+        for g in v.groups:
+            if names[g.group] in weights:
+                weights[names[g.group]][v.index] = g.weight
+    # helper and joint vertices carry no weights: copy the nearest body vertex in the arm region
+    from mathutils.kdtree import KDTree
+    tree = KDTree(N_BODY)
+    for i in range(N_BODY):
+        tree.insert(co[i], i)
+    tree.balance()
+    for i in range(N_BODY, len(co)):
+        if abs(co[i, 0]) > 0.17:
+            j = tree.find(co[i])[1]
+            for w in weights.values():
+                w[i] = w[j]
+    bpy.data.objects.remove(rig)
+    return weights, joints
+
+
 def normaliser(styled):
     zmin, zmax = styled[:N_BODY, 2].min(), styled[:N_BODY, 2].max()
     k = HEIGHT / (zmax - zmin)
@@ -201,8 +453,12 @@ def normaliser(styled):
 
 
 def styled_delta(base, delta, L, k):
-    """Face-target delta (full mesh, base units) -> delta in final avatar space."""
-    return (stylize(base + delta, L) - stylize(base, L)) * k
+    """Face-target delta (full mesh, base units) -> delta in final avatar space (head and neck)."""
+    s0 = stylize(base, L)
+    origin = normaliser(s0)[1]
+    a = head_scale(sculpt((s0 - origin) * k))
+    b = head_scale(sculpt((stylize(base + delta, L) - origin) * k))
+    return b - a
 
 
 # ---------------------------------------------------------------- objects
@@ -213,7 +469,7 @@ def srgb(hex_):
     return tuple(lin(int(hex_[i:i + 2], 16)) for i in (0, 2, 4)) + (1.0,)
 
 
-PALETTE = {"AVM_Skin": ("E0A07C", 0.55), "AVM_Hair": ("32231B", 0.55),
+PALETTE = {"AVM_Skin": ("E0A07C", 0.55), "AVM_Hair": ("241914", 0.5),
            "AVM_Tank": ("171717", 0.8), "AVM_Denim": ("2F4E82", 0.8), "AVM_ShoeDark": ("1C1D1F", 0.6),
            "AVM_EyeWhite": ("EDE8E4", 0.3), "AVM_Iris": ("4A2A17", 0.25), "AVM_Pupil": ("0C0806", 0.2),
            "AVM_Teeth": ("E8E2D6", 0.35), "AVM_Tongue": ("B4605C", 0.5), "AVM_Mole": ("5A3526", 0.6)}
@@ -267,8 +523,9 @@ def front_hit(bvh, x, z):
 # ---------------------------------------------------------------- eyes, brows, mole, lips
 def make_eye(name, centre, radius):
     seg, rings = 24, 16
-    cuts = [0, 6, 11, 17, 23, 29, 34]  # fine rings around pupil/iris, degrees from the -Y pole
-    angles = cuts + list(np.linspace(34, 180, rings - 6)[1:])
+    iris = math.degrees(math.asin(0.0083 * HEAD_SCALE / radius))
+    cuts = [0, iris * 0.22, iris * 0.44, iris * 0.62, iris * 0.8, iris, iris + 5]  # degrees from the -Y pole
+    angles = cuts + list(np.linspace(cuts[-1], 180, rings - 6)[1:])
     verts = [centre + np.array((0, -radius * 1.0, 0))]
     for a in angles[1:-1]:
         a = math.radians(a)
@@ -279,7 +536,7 @@ def make_eye(name, centre, radius):
     faces, fm = [], []
     def band(i):
         a = angles[i + 1]
-        return 2 if a <= 12 else 1 if a <= 30 else 0
+        return 2 if a <= iris * 0.45 else 1 if a <= iris + 0.1 else 0
     ring = lambda i, s: 1 + i * seg + s % seg
     for s in range(seg):
         faces.append([0, ring(0, s), ring(0, s + 1)]); fm.append(2)
@@ -311,17 +568,17 @@ def catmull(pts, n):
 def make_brows(body_bvh, eye_l, k):
     ex, ez = eye_l[0], eye_l[2]
     # (dx from eye centre, dz above eye, half-height) inner -> outer: thick, low, almost straight
-    spec = [(-0.0235, 0.0180, 0.0012), (-0.020, 0.0185, 0.0040), (-0.011, 0.0196, 0.0056), (0.004, 0.0200, 0.0053),
-            (0.019, 0.0207, 0.0040), (0.031, 0.0180, 0.0009)]
+    spec = [(-0.0213, 0.0197, 0.0017), (-0.0185, 0.0200, 0.0048), (-0.009, 0.0206, 0.0058), (0.003, 0.0215, 0.0051),
+            (0.019, 0.0218, 0.0034), (0.0325, 0.0180, 0.0007)]
     verts, faces = [], []
     n = 18
     for side in (1, -1):
         base = len(verts)
         path = catmull([(a, b, c) for a, b, c in spec], n)
         for dx, dz, hh in path:
-            hh = max(hh, 0.0006) * k
+            hh = max(hh * 1.08, 0.0006) * k
             x = side * (ex + dx * k)
-            for t, lift in ((-1, 0.0008), (-0.45, 0.0034), (0.45, 0.0034), (1, 0.0008)):
+            for t, lift in ((-1, 0.0004), (-0.45, 0.0024), (0.45, 0.0024), (1, 0.0004)):
                 p, nrm = front_hit(body_bvh, x, ez + dz * k + t * hh)
                 verts.append(p + nrm * lift)
         for i in range(n - 1):
@@ -334,12 +591,13 @@ def make_brows(body_bvh, eye_l, k):
     return o
 
 
-def make_mole(body_bvh, base, final, L):
-    target = np.array((MOLE_SIDE * 0.047, -0.135, L["eye_z"] - 0.082))
-    i = int(np.argmin(np.linalg.norm(base[:N_BODY] - target, axis=1)))
+def make_mole(body_bvh, pre, final):
+    """Small disc on the vertex found on the pre-sculpt cheek; returns that vertex index."""
+    target = np.array((MOLE_SIDE * 0.0455, -0.140, EYE_Z - 0.078))
+    i = int(np.argmin(np.linalg.norm(pre[:N_BODY] - target, axis=1)))
     loc, nrm, _, _ = body_bvh.find_nearest(Vector(final[i]))
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.0026)
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.0022)
     rot = Vector((0, 0, 1)).rotation_difference(nrm)
     for v in bm.verts:
         v.co = rot @ Vector((v.co.x, v.co.y, v.co.z * 0.4)) + loc + nrm * 0.0003
@@ -348,95 +606,140 @@ def make_mole(body_bvh, base, final, L):
     me.materials.append(mat("AVM_Mole"))
     o = bpy.data.objects.new("AV_Mole", me)
     bpy.context.scene.collection.objects.link(o)
-    return o
-
-
+    return i
 
 
 # ---------------------------------------------------------------- hair
-def make_hair(body_bvh, L):
-    ez, k = L["eye_z"], L["k"]
-    C = Vector((0, -0.052 * k, ez + 0.012 * k))
-    # hairline height (relative to eye) by azimuth from the front, degrees
-    az_k = [0, 25, 45, 62, 76, 86, 100, 112, 126, 150, 180]
-    hl_k = [0.068, 0.067, 0.058, 0.036, 0.000, 0.028, 0.031, 0.008, -0.038, -0.062, -0.068]
+def noise(a, b=0.0):
+    v = math.sin(a * 12.9898 + b * 78.233) * 43758.5453
+    return (v - math.floor(v)) * 2 - 1
 
-    def ray(az, el):
-        d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+
+def make_hair(body_bvh, eye, k):
+    """Placeholder: thin scalp layer with a ragged hairline under layered locks. Part on the character's
+    right (-X), long mass swept to the character's left (+X). az: 0 = front, +90 = character's left."""
+    ez = eye[2]
+    C = Vector((0, -0.052, ez + 0.012 * k))
+
+    def vec(az, el):
+        a, e = math.radians(az), math.radians(el)
+        return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+
+    def surface(d):
         hit = body_bvh.ray_cast(C + d * 0.3, -d)
-        return hit[0], d
+        return hit[0] if hit[0] is not None else C + d * 0.08
 
-    NA, NE = 96, 16
+    def hairline(az):
+        aa = abs((az + 180) % 360 - 180)
+        h = float(np.interp(aa, [0, 22, 42, 56, 63, 67, 75, 80, 92, 104, 116, 132, 152, 180],
+                            [0.069, 0.072, 0.063, 0.045, 0.010, -0.020, -0.021, 0.019, 0.023, 0.018, -0.006, -0.040, -0.052, -0.057]))
+        sa = (az + 180) % 360 - 180
+        h += 0.010 * math.exp(-((sa + 17) / 8.0) ** 2)          # open triangle at the part
+        h -= 0.004 * math.exp(-((sa - 2) / 6.0) ** 2)           # slight peak
+        h += 0.0028 * math.sin(math.radians(az) * 29) + 0.0022 * math.sin(math.radians(az) * 47 + 1.3)
+        return ez + h * k
+
+    NA, NE = 120, 14
     verts, faces = [], []
     for i in range(NA):
-        az = 2 * math.pi * i / NA
-        a = math.degrees(az)
-        aa = a if a <= 180 else 360 - a
-        zmin = ez + float(np.interp(aa, az_k, hl_k)) * k
-        lo, hi = math.radians(-60), math.radians(85)
-        for _ in range(24):
+        az = 360.0 * i / NA
+        zmin = hairline(az)
+        lo, hi = -60.0, 86.0
+        for _ in range(22):
             mid = (lo + hi) / 2
-            p, _d = ray(az, mid)
-            if p.z < zmin: lo = mid
+            if surface(vec(az, mid)).z < zmin: lo = mid
             else: hi = mid
         for j in range(NE):
             t = j / NE
-            el = hi + (math.radians(90) - hi) * t
-            p, d = ray(az, el)
-            front = max(0.0, math.cos(az))
-            side = abs(math.sin(az))
-            top = smooth(ez + 0.05, ez + 0.11, np.array(p.z)).item()
-            th = 0.009 + 0.015 * top + 0.010 * top * front - 0.003 * side * (1 - top)
-            th *= smooth(-0.05, 0.22, np.array(t)).item() * 0.9 + 0.1
-            # swept texture: broad grooves running from the parting
-            th *= 1 + 0.10 * math.sin(az * 11 + t * 7) * smooth(0.05, 0.3, np.array(t)).item()
+            el = hi + (90 - hi) * t
+            d = vec(az, el)
+            p = surface(d)
+            top = float(smooth(ez + 0.050 * k, ez + 0.105 * k, np.array(p.z)))
+            low = float(smooth(ez - 0.050 * k, ez + 0.020 * k, np.array(p.z)))
+            th = (0.0072 + 0.0068 * top + 0.002 * top * max(0.0, math.sin(math.radians(az)))) * (0.45 + 0.55 * low)
+            th *= 0.08 + 0.92 * float(smooth(0.0, 0.22, np.array(t)))
+            part = math.exp(-(((az + 180) % 360 - 180 + 17) / 7.0) ** 2) * (1 if math.cos(math.radians(az)) > 0 else 0)
+            th *= 1 - 0.6 * part
             verts.append(p + d * th * k)
-    p, d = ray(0, math.radians(90))
-    verts.append(p + d * 0.027 * k)
+    verts.append(surface(vec(0, 90)) + vec(0, 90) * 0.008)
     for i in range(NA):
         i2 = (i + 1) % NA
         for j in range(NE - 1):
             faces.append([i * NE + j, i2 * NE + j, i2 * NE + j + 1, i * NE + j + 1])
         faces.append([i * NE + NE - 1, i2 * NE + NE - 1, len(verts) - 1])
 
-    # fringe: tapered locks swept from the parting (character's left) across the forehead
-    locks = [  # list of (x, dz above eye, lift off skin, half width)
-        [(0.034, 0.108, 0.020, 0.016), (0.012, 0.090, 0.024, 0.020), (-0.020, 0.064, 0.016, 0.015), (-0.048, 0.040, 0.009, 0.001)],
-        [(0.030, 0.096, 0.020, 0.012), (0.000, 0.072, 0.021, 0.016), (-0.026, 0.050, 0.013, 0.010), (-0.038, 0.032, 0.008, 0.001)],
-        [(0.040, 0.112, 0.018, 0.016), (-0.006, 0.100, 0.022, 0.022), (-0.042, 0.076, 0.016, 0.016), (-0.068, 0.044, 0.008, 0.001)],
-        [(0.030, 0.098, 0.018, 0.012), (0.014, 0.075, 0.018, 0.012), (-0.002, 0.056, 0.012, 0.007), (-0.012, 0.037, 0.008, 0.0007)],
-        [(0.026, 0.110, 0.018, 0.014), (0.048, 0.090, 0.018, 0.017), (0.063, 0.066, 0.012, 0.012), (0.068, 0.038, 0.008, 0.001)],
-        [(0.022, 0.118, 0.016, 0.016), (-0.026, 0.114, 0.020, 0.022), (-0.060, 0.092, 0.014, 0.017), (-0.074, 0.052, 0.008, 0.001)],
-        [(0.030, 0.104, 0.018, 0.012), (0.040, 0.078, 0.017, 0.012), (0.046, 0.060, 0.012, 0.007), (0.052, 0.042, 0.008, 0.0008)],
-    ]
-    n, m = 16, 8
-    for lock in locks:
-        path = catmull(lock, n)
+    def lock(cps, width, lift=0.010, flat=0.44, seed=0, n=12, m=8, root=0.45):
+        """cps: [(az, el, extra lift)], a tapered chunk lying on the scalp."""
+        ctr = [(*vec(a + 2.5 * noise(seed, q), e + 2.0 * noise(q, seed)), x) for q, (a, e, x) in enumerate(cps)]
+        path = catmull(ctr, n)
         pts, nrms = [], []
-        for x, dz, lift, w in path:
-            q = Vector((x * k, -0.3, ez + dz * k))
-            hit = body_bvh.ray_cast(q, Vector((0, 1, 0)))
-            if hit[0] is None:
-                loc, nrm, _, _ = body_bvh.find_nearest(Vector((x * k, -0.1 * k, ez + dz * k)))
-            else:
-                loc, nrm = hit[0], hit[1]
-            pts.append(loc + nrm * lift * k); nrms.append(nrm)
+        for i, c in enumerate(path):
+            t = i / (n - 1)
+            d = Vector((c[0], c[1], c[2])).normalized()
+            h = (0.0058 + lift * math.sin(math.pi * min(1.0, 0.12 + 0.80 * t)) + c[3]) * k
+            pts.append(surface(d) + d * h)
+            nrms.append(d)
         base = len(verts)
-        for i, (p, nrm) in enumerate(zip(pts, nrms)):
-            t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
-            side = t.cross(nrm).normalized()
-            up = side.cross(t).normalized()
-            w = max(path[i][3], 0.0006) * k
+        for i, (p, d) in enumerate(zip(pts, nrms)):
+            t = i / (n - 1)
+            tan = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+            side = tan.cross(d).normalized()
+            up = side.cross(tan).normalized()
+            w = width * k * (1.0 if width < 0.004 else 1.18) * max(0.05, (root + (1 - root) * math.sin(math.pi * min(1.0, t / 0.8))) * (1 - t ** 3.6))
             for j in range(m):
                 a = 2 * math.pi * j / m
-                verts.append(p + side * math.cos(a) * w + up * math.sin(a) * w * 0.34)
+                verts.append(p + side * math.cos(a) * w + up * math.sin(a) * w * flat)
         for i in range(n - 1):
             for j in range(m):
                 a, b = base + i * m + j, base + i * m + (j + 1) % m
                 faces.append([a, b, b + m, a + m])
         faces.append([base + j for j in range(m)][::-1])
         faces.append([base + (n - 1) * m + j for j in range(m)])
+
+    X = 0.0
+    # fringe: sweeps from the part to the character's left and ends just above the brow
+    lock([(-13, 50, X), (4, 45, 0.001), (17, 29, 0.003), (24, 10, 0.002)], 0.0150, 0.010, seed=1)
+    lock([(-10, 60, X), (14, 52, 0.002), (32, 33, 0.004), (41, 11, 0.001)], 0.0165, 0.012, seed=2)
+    lock([(-13, 46, X), (-5, 39, 0.001), (5, 26, 0.002), (8, 12, 0.002)], 0.0110, 0.008, seed=3)
+    lock([(-6, 66, X), (26, 56, 0.002), (46, 37, 0.003), (55, 16, X)], 0.0170, 0.012, seed=4)
+    lock([(-14, 52, X), (10, 41, 0.003), (27, 23, 0.004), (33, 8, 0.001)], 0.0105, 0.012, seed=5)
+    lock([(2, 57, X), (19, 42, 0.004), (33, 22, 0.004), (42, 7, 0.001)], 0.0120, 0.009, seed=8.5)
+    lock([(-8, 55, X), (1, 40, 0.004), (13, 23, 0.005), (16, 8, 0.002)], 0.0115, 0.010, seed=9.5)
+    lock([(18, 58, X), (36, 43, 0.003), (47, 25, 0.003), (50, 11, 0.001)], 0.0130, 0.008, seed=11.5)
+    lock([(0, 62, X), (24, 50, 0.005), (38, 30, 0.004), (52, 20, 0.001)], 0.0150, 0.012, seed=12.5)
+    lock([(-9, 50, X), (7, 40, 0.004), (20, 29, 0.003), (27, 19, 0.001)], 0.0125, 0.008, seed=13.5)
+    lock([(6, 54, X), (23, 41, 0.005), (37, 29, 0.003), (46, 18, 0.001)], 0.0125, 0.008, seed=14.5)
+    lock([(-16, 52, X), (-12, 41, 0.003), (-4, 31, 0.003), (1, 21, 0.001)], 0.0095, 0.007, seed=15.5)
+    lock([(-13, 44, X), (-9, 31, 0.002), (-3, 20, 0.003), (-4, 6, 0.004)], 0.0022, 0.005, flat=0.7, seed=6)
+    # short side of the part
+    lock([(-19, 49, X), (-28, 40, 0.001), (-38, 26, 0.002), (-40, 11, X)], 0.0120, 0.007, seed=7)
+    lock([(-17, 46, X), (-20, 36, 0.001), (-24, 25, 0.002), (-28, 13, X)], 0.0080, 0.006, seed=7.5)
+    lock([(-22, 56, X), (-40, 44, X), (-55, 29, X), (-61, 12, X)], 0.0120, 0.007, seed=8)
+    lock([(-24, 66, X), (-48, 52, X), (-66, 34, X), (-74, 14, X)], 0.0120, 0.006, seed=9)
+    # top mass, part -> left and back
+    for i, (a0, e0, a1, e1, a2, e2) in enumerate((
+            (-20, 72, 40, 64, 76, 30), (-35, 82, 70, 68, 100, 32), (-80, 80, 100, 66, 120, 30),
+            (-10, 66, 45, 55, 66, 27), (-120, 76, 140, 60, 140, 28), (-25, 62, 20, 68, 70, 46),
+            (-60, 78, 40, 76, 98, 50))):
+        lock([(a0, e0, 0), ((a0 + a1) / 2, max(e0, e1) + 2, 0), (a1, e1, 0), (a2, e2, -0.002)], 0.0165, 0.007, seed=10 + i)
+    # sides: down and back, tapering at the temples and above the ears
+    for i, (s_, a0, e0, a1, e1) in enumerate((
+            (1, 52, 46, 72, 14), (1, 66, 50, 98, 20), (1, 84, 52, 122, 14), (1, 100, 56, 140, 2),
+            (-1, 44, 62, 80, 22), (-1, 62, 68, 100, 22), (-1, 88, 68, 124, 14), (-1, 104, 58, 142, 0),
+            (1, 40, 50, 60, 24), (-1, 56, 44, 72, 20))):
+        lock([(s_ * a0, e0, 0), (s_ * (a0 + a1) / 2, (e0 + e1) / 2 + 5, 0), (s_ * a1, e1, -0.002)], 0.0135, 0.0035, seed=20 + i)
+    # sideburn wedges to mid-ear
+    for s_ in (1, -1):
+        lock([(s_ * 64, 28, 0), (s_ * 69, 8, 0), (s_ * 71, -19, -0.002)], 0.0075, 0.002, flat=0.3, seed=31, root=0.9)
+    # back: layered rows down to the nape, wisps behind the lobes
+    for r, (e0, e1, e2) in enumerate(((82, 52, 26), (58, 30, 4), (34, 8, -20))):
+        for i, a in enumerate(range(128 - r * 8, 240 + r * 8, 22)):
+            lock([(a - 6, e0, 0), (a, e1, 0), (a + 7 * noise(i, r), e2 + 6 * noise(r, i), 0)], 0.0145, 0.0045, seed=40 + 9 * r + i)
+    for i, (a, e) in enumerate(((122, -36), (134, -44), (150, -47), (170, -46), (192, -48), (212, -46), (227, -43), (238, -35))):
+        lock([(a - 3, -10, -0.002), (a, (e - 10) / 2, 0), (a + 4 * noise(i, 3), e, 0.001)], 0.0062, 0.002, flat=0.35, seed=80 + i)
+
     o = new_obj("AV_Hair_Placeholder", verts, faces, ["AVM_Hair"])
+    o.data.set_sharp_from_angle(angle=math.radians(62)) if hasattr(o.data, "set_sharp_from_angle") else None
     recalc(o)
     return o
 
@@ -490,6 +793,22 @@ def shell(name, body, matname, keep, offset, snap=None, relax=6, shape=None, pla
         loc, nrm, _, _ = bvh.find_nearest(v.co)
         if (v.co - loc).dot(nrm) < offset * floor * 0.75:
             v.co = loc + nrm * offset * floor * 0.75
+    if plain:          # flat fabric over the chest: replace the front by a smooth fitted surface
+        front = [v for v in bm.verts if 1.20 < v.co.z < 1.43 and abs(v.co.x) < 0.16 and v.co.y < -0.06]
+        if front:
+            P = np.array([v.co for v in front])
+            def basis(c):
+                x2, z = (c[:, 0] / 0.16) ** 2, (c[:, 2] - 1.315) / 0.115
+                return np.c_[np.ones_like(z), x2, x2 ** 2, z, z * x2, z * z, z * z * x2, z ** 3]
+            fit = basis(P) @ np.linalg.lstsq(basis(P), P[:, 1], rcond=None)[0] - 0.002
+            w = smooth(1.20, 1.235, P[:, 2]) * smooth(1.43, 1.395, P[:, 2]) * smooth(0.16, 0.125, np.abs(P[:, 0])) \
+                * smooth(-0.06, -0.085, P[:, 1])
+            for v, y_, w_ in zip(front, P[:, 1] + (fit - P[:, 1]) * w, w):
+                v.co.y = float(y_)
+    if plain:          # iron out whatever detail the push-out brought back (stays well clear of the skin)
+        soft = [v for v in bm.verts if v not in boundary and plain(v.co) and v.co.z > 1.20 and v.co.y < -0.06 and abs(v.co.x) < 0.14]
+        for _ in range(40):
+            bmesh.ops.smooth_vert(bm, verts=soft, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.to_mesh(o.data); bm.free()
     o.data.polygons.foreach_set("use_smooth", np.ones(len(o.data.polygons), dtype=bool))
     return o
@@ -499,15 +818,15 @@ def make_clothes(body, rig_co):
     """rig_co: final full-mesh coordinates, used for joint cubes."""
     co = coords(body)
     zc = lambda a, b: co[(co[:, 2] > a) & (co[:, 2] < b)]
-    waist = 1.015
+    waist = 1.028
     sh_z = 1.50
 
     def arm_limit(z):           # |x| of the armhole edge, per height
-        return float(np.interp(z, [0.9, 1.15, 1.30, 1.36, 1.45, 1.55], [0.235, 0.20, 0.182, 0.168, 0.155, 0.150]))
+        return float(np.interp(z, [0.9, 1.165, 1.315, 1.375, 1.465, 1.565], [0.26, 0.232, 0.196, 0.172, 0.155, 0.150]))
 
     def neck_z(x, y):           # neckline height: scoop in front, higher behind
-        low = 1.465 if y < -0.02 else 1.515
-        return low + (1.545 - low) * min(1.0, (abs(x) / 0.085)) ** 2.5
+        low = 1.472 if y < -0.02 else 1.522
+        return low + (1.555 - low) * min(1.0, (abs(x) / 0.085)) ** 2.5
 
     def tank_keep(c):
         return waist - 0.05 < c.z < neck_z(c.x, c.y) and abs(c.x) < arm_limit(c.z)
@@ -520,7 +839,7 @@ def make_clothes(body, rig_co):
         elif v.z > 1.2:
             v.x = math.copysign(arm_limit(v.z), v.x)
 
-    shell("AV_Tank_Placeholder", body, "AVM_Tank", tank_keep, 0.012, tank_snap, relax=10, plain=lambda c: c.z < 1.44, floor=0.3)
+    shell("AV_Tank_Placeholder", body, "AVM_Tank", tank_keep, 0.012, tank_snap, relax=10, plain=lambda c: c.z < 1.452, floor=0.3)
 
     def jeans_keep(c):
         return 0.075 < c.z < waist and abs(c.x) < 0.30
@@ -544,12 +863,19 @@ def make_clothes(body, rig_co):
                 v.co.y = ax.y + d.y * rmin / r
             if v.co.x * side < 0.004:
                 v.co.x = side * 0.004
+        for v in bm.verts:            # loose jeans: crotch 55 mm lower
+            w = float(smooth(0.74, 0.87, np.array(v.co.z)) * smooth(1.00, 0.90, np.array(v.co.z))
+                      * smooth(0.095, 0.015, np.array(abs(v.co.x))))
+            v.co.z -= 0.055 * w
         # iron out per-slice noise on the legs and soften the crotch
         soft = [v for v in bm.verts if (v.co.z < 0.66 and not v.is_boundary)
                 or (abs(v.co.x) < 0.09 and 0.78 < v.co.z < 0.96)
                 or (abs(v.co.x) < 0.14 and v.co.y > 0 and 0.80 < v.co.z < 1.0)]
         for _ in range(25):
             bmesh.ops.smooth_vert(bm, verts=soft, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        seat = [v for v in bm.verts if not v.is_boundary and abs(v.co.x) < 0.11 and v.co.y > -0.01 and 0.76 < v.co.z < 1.0]
+        for _ in range(90):
+            bmesh.ops.smooth_vert(bm, verts=seat, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
     def jeans_snap(v):
         if v.z > waist - 0.05:
@@ -577,8 +903,48 @@ def make_clothes(body, rig_co):
         bpy.context.scene.collection.objects.link(o)
 
 
+# ---------------------------------------------------------------- hidden skin
+def cull_hidden(body):
+    """Delete skin that the tank, jeans and shoes always hide, keeping >= 3 cm under every garment edge.
+    Reversible: the full mesh stays in the file as mesh datablock AV_Body_Full (and `-- --full-body`)."""
+    from mathutils.kdtree import KDTree
+    full = body.data.copy()
+    full.name = "AV_Body_Full"
+    full.use_fake_user = True
+    body.data.update()
+    normals = [v.normal.copy() for v in body.data.vertices]
+    co = [v.co.copy() for v in body.data.vertices]
+    hidden = np.zeros(len(co), bool)
+    for name in ("AV_Tank_Placeholder", "AV_Jeans_Placeholder"):
+        g = bpy.data.objects[name]
+        bvh = bvh_of(g)
+        bm = bmesh.new(); bm.from_mesh(g.data)
+        edge = [v.co.copy() for v in bm.verts if v.is_boundary]
+        bm.free()
+        tree = KDTree(len(edge))
+        for i, v in enumerate(edge):
+            tree.insert(v, i)
+        tree.balance()
+        for i, (p, n) in enumerate(zip(co, normals)):
+            if bvh.ray_cast(p - n * 0.002, n, 0.09)[0] is not None and tree.find(p)[2] > 0.035:
+                hidden[i] = True
+    hidden |= np.array([p.z < 0.045 for p in co])            # inside the shoes, >3 cm below the collar
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    layer = bm.verts.layers.int.new("av_orig")
+    for v in bm.verts:
+        v[layer] = v.index
+    drop = [f for f in bm.faces if all(hidden[v.index] for v in f.verts)]
+    bmesh.ops.delete(bm, geom=drop, context="FACES")
+    keep = np.array([v[layer] for v in bm.verts])
+    bm.verts.layers.int.remove(layer)
+    bm.to_mesh(body.data); bm.free()
+    assert np.all(np.diff(keep) > 0)
+    return keep
+
+
 # ---------------------------------------------------------------- build
-def build():
+def build(full_body=False):
     h = mpfb_base()
     base = symmetrize(coords(h))
     faces = [list(p.vertices) for p in h.data.polygons]
@@ -586,7 +952,12 @@ def build():
     base = base + smoothing_offset(base, faces, L)     # creases removed before the warp
     styled = stylize(base, L)
     k, origin = normaliser(styled)
-    final = (styled - origin) * k
+    pre = (styled - origin) * k
+    shaped = sculpt(pre)
+    shaped += relax_offset(shaped, faces)
+    final = head_scale(shaped)
+    weights, joints = rig_data(h, final)
+    final = symmetrize(arm_pose(final, weights, joints))
     bpy.data.objects.remove(h)
 
     v, f, i_body = subset(final, faces, [(0, N_BODY - 1)])
@@ -597,29 +968,32 @@ def build():
     v, f, i_tongue = subset(final, faces, [(13380, 13605)])
     new_obj("AV_Tongue", v, f, ["AVM_Tongue"])
 
-    el = final[14598:14670]
+    el = pre[14598:14670]
     centre = (el.min(0) + el.max(0)) / 2
     radius = (el[:, 0].max() - el[:, 0].min()) / 2 * 0.985
-    eye_y = el[:, 1].min() + radius + 0.0022
+    eye_y = el[:, 1].min() + radius + 0.0026
+    eye = head_scale(np.array([(abs(centre[0]) + 0.0027, eye_y, centre[2])]))[0]
+    radius *= HEAD_SCALE
     for side, name in ((1, "AV_Eye_L"), (-1, "AV_Eye_R")):
-        make_eye(name, np.array((side * abs(centre[0]), eye_y, centre[2])), radius)
+        make_eye(name, eye * (side, 1, 1), radius)
 
     bvh = bvh_of(body)
-    Lf = dict(eye_z=centre[2], k=k)
-    eye_c = np.array((abs(centre[0]), eye_y, centre[2]))
-    make_brows(bvh, eye_c, k)
-    make_mole(bvh, base, final, L)
-    make_hair(bvh, Lf)
-    lips(body)
+    make_brows(bvh, eye, HEAD_SCALE)
+    mole_vert = make_mole(bvh, pre, final)
+    make_hair(bvh, eye, HEAD_SCALE)
+    lips(body, faces)
     make_clothes(body, final)
+    eye_c = eye
+    if not full_body:
+        i_body = cull_hidden(body)
 
     np.savez_compressed(os.path.join(OUT, "body_maps.npz"), base_full=base, styled_full=final,
-                        AV_Body=i_body, AV_Teeth=i_teeth, AV_Tongue=i_tongue,
+                        AV_Body=i_body, mole_vert=mole_vert, AV_Teeth=i_teeth, AV_Tongue=i_tongue,
                         scale=k, origin=origin, params=json.dumps(dict(S=S, MACROS=MACROS, RACE=RACE, TARGETS=TARGETS)))
     return dict(base=base, L=L, k=k, eye=eye_c, final=final, faces=faces)
 
 
-def lips(body):
+def lips(body, faces):
     """Lip tint as a point colour attribute (mask taken from MPFB's lip targets), mixed into AVM_Skin."""
     # lip vertices = those moved by MPFB's own lip-volume targets
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
@@ -637,6 +1011,7 @@ def lips(body):
         centre_z.append(float((z * mag).sum() / mag.sum()))
     # carry the tint into the mouth corners along the slit only
     mask = np.maximum(mask, wide * smooth(0.0045, 0.002, np.abs(z - np.mean(centre_z))))
+    mask = laplacian(np.repeat(mask[:, None], 3, 1), faces, np.full(N_BODY, 0.8), 2)[:, 0]
     skin, lip = np.array(srgb("E0A07C")), np.array(srgb("BC7664"))
     col = skin + (lip - skin) * mask[:, None]
     a = body.data.color_attributes.new("av_color", "FLOAT_COLOR", "POINT")
@@ -673,7 +1048,7 @@ def setup_render():
     return co
 
 
-def shoot(cam, path, target, az, dist, lens=None, ortho=None, size=(1024, 1024)):
+def shoot(cam, path, target, az, dist, lens=None, ortho=None, size=(1024, 1024), flip=False):
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = size
     a = math.radians(az)
@@ -688,6 +1063,11 @@ def shoot(cam, path, target, az, dist, lens=None, ortho=None, size=(1024, 1024))
             o.rotation_euler.z = math.radians({"key": -40, "fill": 55, "rim": 165}[o.name] + az * 0.8)
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+    if flip:
+        img = bpy.data.images.load(path)
+        a = np.empty(size[0] * size[1] * 4, dtype=np.float32); img.pixels.foreach_get(a)
+        img.pixels.foreach_set(a.reshape(size[1], size[0], 4)[:, ::-1].ravel())
+        img.save(); bpy.data.images.remove(img)
 
 
 def clay():
@@ -695,9 +1075,8 @@ def clay():
     body = bpy.data.objects["AV_Body"]
     a = body.data.color_attributes["av_color"]
     c = np.empty(len(a.data) * 4, dtype=np.float32); a.data.foreach_get("color", c); c = c.reshape(-1, 4)
-    skin, lip = np.array(srgb("E0A07C")), np.array(srgb("BC7664"))
-    m_ = np.clip((skin[1] - c[:, 1]) / (skin[1] - lip[1]), 0, 1)
-    g_ = 0.36 - 0.19 * m_
+    skin = np.array(srgb("E0A07C"))
+    g_ = 0.36 * np.clip(c[:, 1] / skin[1], 0, 1)
     a.data.foreach_set("color", np.c_[g_, g_, g_, np.ones(len(g_))].astype(np.float32).ravel())
     for m in bpy.data.materials:
         if m.name in ("AVM_Hair", "AVM_Iris", "AVM_Pupil", "AVM_Mole"):
@@ -715,6 +1094,7 @@ def views(eye):
     V = {}
     for n, az in (("face_front", 0), ("face_34", 35), ("face_profile", 90)):
         V[n] = dict(target=face, az=az, dist=1.25, lens=120)
+    V["face_34_photo4"] = dict(target=face, az=-35, dist=1.25, lens=120, flip=True)
     for n, az in (("body_front", 0), ("body_34", 35), ("body_profile", 90), ("body_back", 180)):
         V[n] = dict(target=body, az=az, dist=4, ortho=1.95)
     return V
@@ -723,7 +1103,7 @@ def views(eye):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     os.makedirs(os.path.join(OUT, "renders"), exist_ok=True)
-    R = build()
+    R = build("--full-body" in argv)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "body.blend"), compress=True)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons)
             for o in bpy.data.objects if o.type == "MESH"}
@@ -759,9 +1139,16 @@ def expression_test(R, cam, V):
                     # .target offsets are in MakeHuman units with Y up
                     delta[int(p[0])] += (float(p[1]) * 0.1, -float(p[3]) * 0.1, float(p[2]) * 0.1)
         full = styled_delta(base, delta, L, k)
+        if label == "blink":
+            full = blink_fix(maps["styled_full"], full)
         for o, idx in parts:
             o.data.vertices.foreach_set("co", (rest[o.name] + full[idx]).astype(np.float32).ravel())
             o.data.update()
+        mole = bpy.data.objects["AV_Mole"]
+        if label == "blink":
+            mole_rest = coords(mole)
+        mole.data.vertices.foreach_set("co", (mole_rest + full[maps["mole_vert"]]).astype(np.float32).ravel())
+        mole.data.update()
         shoot(cam, os.path.join(OUT, "renders", "expr_%s.png" % label), **V["face_front"])
 
 
