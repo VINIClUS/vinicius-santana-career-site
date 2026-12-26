@@ -28,15 +28,18 @@ while not os.path.isdir(os.path.join(ROOT, "avatar", "scripts")) and os.path.dir
 
 N = 2048
 SEED = 23
-BASE_RGB = (0x33, 0x25, 0x1C)          # the hair colour
-ROOT_GAIN, TIP_GAIN = 0.72, 1.38       # brightness at the root and at the tip
-TIP_WARM = (1.06, 1.0, 0.92)           # tint multiplier at the tip
+BASE_RGB = (0x2E, 0x21, 0x1A)          # the hair colour
+ROOT_GAIN, TIP_GAIN = 0.76, 1.20       # brightness at the root and at the tip
+TIP_WARM = (1.03, 1.0, 0.96)           # tint multiplier at the tip
 STRAND_VAR = 0.13                      # per-strand brightness spread
 AO_IN_COLOUR = 0.45                    # how much of the baked AO is multiplied into the colour
 NORMAL_STRENGTH = 0.75
-ROUGH_LO, ROUGH_HI = 0.46, 0.60
+ROUGH_LO, ROUGH_HI = 0.58, 0.70
 LOCK_STRIPS = [(256 * (2 + i), 256) for i in range(6)]     # (bottom px, height px)
 BASE_STRIP = (256, 256)
+SKIN_FADE = (0x7C, 0x52, 0x3E)         # short hair over skin: the hem and card tips lean towards this
+BASE_FADE = 0.75                       # U where the base strip starts to lean towards the skin
+BASE_BREAK = 0.87                      # U where it starts to break up into threads
 CARD_TILES = 8                                             # along the bottom row, 256 px each
 
 
@@ -82,12 +85,12 @@ def strip_strands(V, F, A, rng, y0, h, clumps, per_clump):
 def card_strands(V, F, A, rng, x0, kind):
     """Card tile: dense at the root (left), strands of uneven length thinning to points."""
     # 0-2 hem (parallel strands of very uneven length), 3-5 lock ends (gathering to a point), 6-7 flyaways
-    count, spread, long = [(74, 112, .98), (64, 108, .98), (82, 116, .95), (55, 80, .98),
-                           (38, 70, .96), (46, 96, .9), (7, 26, .98), (4, 18, .99)][kind]
+    count, spread, long = [(100, 112, .98), (88, 108, .98), (112, 116, .95), (55, 80, .98),
+                           (38, 70, .96), (46, 96, .9), (9, 30, .98), (5, 22, .99)][kind]
     gather = 0.06 if kind < 3 else 0.55
     n = 24
     for i in range(count):
-        length = long * (rng.uniform(0.35, 1.0) if kind < 3 else rng.uniform(0.55, 1.0) ** 0.6) * 256
+        length = long * (rng.uniform(0.05 if kind < 2 else 0.2, 1.0) if kind < 3 else rng.uniform(0.55, 1.0) ** 0.6) * 256
         s = np.linspace(0, 1, n)
         off = rng.uniform(-1, 1) * spread
         if kind >= 6:
@@ -98,8 +101,10 @@ def card_strands(V, F, A, rng, x0, kind):
         y = 128 + off * (1.0 - gather * s ** 1.5) + bend * s ** 2 + 3 * np.sin(rng.uniform(0, 6.28) + s * 7)
         z = rng.uniform(2, 16)
         r = rng.uniform(1.7, 3.0) * (1.0 - 0.75 * s ** 2.2)
+        if kind < 3:
+            r = r * 0.72                                             # fine hem hair: density does the fading
         if kind >= 6:
-            r = r * 1.25
+            r = r * 0.9
         tube(V, F, A, np.stack([x, y, np.full(n, z)], 1), r, rng.random(), s * length / 256)
 
 
@@ -276,6 +281,21 @@ def bake(out):
     colour = base * gain * tint * (1.0 + STRAND_VAR * (rnd[..., None] * 2 - 1))
     colour *= (1.0 - AO_IN_COLOUR * (1.0 - blur(ao, 1, 1)))[..., None]
     colour *= base.mean() / (colour[opaque].mean() + 1e-6)      # the average stays the colour asked for
+    skin = np.array(SKIN_FADE, np.float32) / 255
+    x = (np.arange(N) / N).astype(np.float32)
+    y0, h = BASE_STRIP
+    # base strip: past BASE_FADE each thread of the strip stops at its own length
+    noise = blur(rng.random((h, 1), np.float32), 3, 1)                 # threads about 2 mm wide
+    noise = np.clip((noise - noise.mean()) / (noise.std() * 3.0) + 0.5, 0, 1)
+    end = BASE_BREAK + (1.0 - BASE_BREAK) * noise
+    alpha[y0:y0 + h] = (x[None, :] < end).astype(np.float32)
+    k = np.clip((x - BASE_FADE) / (1.0 - BASE_FADE), 0, 1)
+    colour[y0:y0 + h] += (skin - colour[y0:y0 + h]) * (0.48 * k)[None, :, None]
+    # hem tiles: the same lean towards the skin over their outer half
+    k = np.clip(0.42 + 0.58 * tiles / 0.8, 0, 1)
+    k[np.arange(N) >= 3 * 256] = 0
+    k[2 * 256:3 * 256] *= 0.6                               # the upper card layer leans less
+    colour[:y0] += (skin - colour[:y0]) * (0.62 * k)[None, :, None]
     colour = dilate(np.clip(colour, 0, 1), alpha)
 
     n = normal[..., :3] * 2 - 1

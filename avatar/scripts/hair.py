@@ -167,7 +167,7 @@ def uv_card(tile, u, across):
 # nape under it. It stops well short of the fringe tips; the locks draw that edge.
 
 # hem height u against |az|: front hairline, temple recess, broken diagonal to the sideburn, over the ear, nape
-HEM = [(0, .55), (8, .50), (18, .57), (32, .52), (44, .34), (54, .25), (64, .06), (69, -.17), (75.5, -.09), (83, .27),
+HEM = [(0, .58), (8, .54), (18, .59), (32, .52), (44, .34), (54, .25), (64, .06), (69, -.17), (75.5, -.09), (83, .27),
        (96, .31), (108, .22), (118, -.02), (132, -.22), (150, -.33), (165, -.40), (180, -.42)]
 # thickness in mm over the scalp, rows = elevation, columns = |az|
 AZ = (0, 30, 55, 80, 105, 140, 180)
@@ -202,20 +202,37 @@ def base_columns(n):
     return pos + [-p for p in pos[-2:0:-1]]
 
 
+# width of the fade above the hem, degrees, against |az|: narrow at the forehead, wide at the nape
+FADE = [(0, 5), (22, 6), (40, 13), (90, 12), (110, 16), (130, 24), (180, 26)]
+FADE_U = 0.75                      # atlas U where the colour fade starts (BASE_FADE in hair_bake.py)
+
+
+def base_u(az, el, el_h):
+    fade = curve(FADE, abs(az))
+    d = el - el_h
+    if d < fade:
+        return 1.0 - (1.0 - FADE_U) * max(0.0, d) / fade
+    return FADE_U * max(0.0, 1.0 - (d - fade) / max(1.0, 90.0 - el_h - fade))
+
+
 def make_base(H, cols=40, rows=16):
     V, F, UV = [], [], []
     azs = base_columns(cols)
     apex_el = 90.0
     apex = H.point(v_az(0, apex_el), thickness(H, 0, 89, 0.02))
     V.append(apex)
+    US = []
+    jitter = np.random.default_rng(5)
     for az in azs:
         a = abs(az)
         u = curve(HEM, a)
-        el_h = H.el_at(az, H.z(u))
+        el_h = H.el_at(az, H.z(u)) + float(jitter.uniform(-2.2, 2.2)) * smooth(50, 25, a)      # ragged forehead edge
+        US.append([0.0])
         for j in range(1, rows + 1):
             v = j / rows
             v = 0.55 * v + 0.45 * v * v * (3 - 2 * v)             # rows gather at the crown and at the hem
             el = apex_el + (el_h - apex_el) * v
+            US[-1].append(base_u(az, el, el_h))
             d = v_az(az, el)
             x = d.x * (H.scalp_r(d))
             h = thickness(H, az, el, x)
@@ -226,8 +243,8 @@ def make_base(H, cols=40, rows=16):
 
     def uvs(c, j):
         t = (c / 5.0) % 2.0
-        v = j / rows
-        return uv_base(0.55 * v + 0.45 * v * v * (3 - 2 * v), 2.0 - t if t > 1.0 else t)
+        u = (US[int(c) % n][j] + US[int(math.ceil(c)) % n][j]) / 2
+        return uv_base(u, 2.0 - t if t > 1.0 else t)
 
     def vid(c, j):
         return 1 + (c % n) * rows + j - 1
@@ -257,15 +274,15 @@ def surface(H, d):
 
 LOCKS = [
     # ---- left curtain, front to back
-    ("L1", 22, 0, [(2, 41, -2), (8, 48, 11), (13, 36, 13), (18, 21, 8), (20, 7, 5)]),
-    ("L2", 34, 12, [(2, 50, -2), (11, 57, 9), (20, 41, 16), (25, 23, 12), (29, 9, 8), (41, -3, 7)]),
+    ("L1", 22, 0, [(2, 41, -2), (13, 46, 11), (23, 35, 13), (21, 21, 8), (20, 7, 5)]),
+    ("L2", 34, 12, [(2, 50, -2), (18, 55, 9), (34, 40, 15), (34, 23, 11), (29.5, 11, 8), (40.5, 0, 7)]),
     ("L3", 30, -10, [(4, 63, -2), (22, 65, 10), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
     ("L4", 17, 20, [(3, 48, -1), (24, 59, 10), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
     ("L5", 36, -8, [(10, 74, -2), (46, 66, 11), (64, 50, 10), (69, 36, 6), (66, 24, 3)]),
     ("L6", 30, 6, [(30, 84, -2), (72, 68, 9), (86, 52, 8), (87, 37, 6), (82, 27, 3)]),
     # ---- right curtain, a little flatter
-    ("R1", 24, -6, [(-2, 40, -2), (-8, 47, 9), (-13, 35, 11), (-18, 21, 8), (-20, 7, 5)]),
-    ("R2", 36, -12, [(-2, 51, -2), (-11, 57, 9), (-21, 41, 14), (-26, 23, 11), (-30, 9, 8), (-42, -4, 6)]),
+    ("R1", 24, -6, [(-2, 40, -2), (-13, 45, 9), (-22, 34, 11), (-20, 21, 8), (-20, 7, 5)]),
+    ("R2", 36, -12, [(-2, 51, -2), (-18, 55, 9), (-34, 40, 13), (-34, 23, 10), (-30, 9, 8), (-42, -4, 6)]),
     ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 10), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
     ("R4", 16, -24, [(-3, 47, -1), (-22, 52, 9), (-40, 35, 10), (-47, 18, 11), (-42, 6, 8)]),
     ("R5", 36, 8, [(-12, 76, -2), (-50, 66, 10), (-66, 50, 9), (-70, 36, 6), (-68, 23, 3)]),
@@ -273,8 +290,8 @@ LOCKS = [
     # ---- crown and sides, from the whorl forward and down
     ("CL", 38, 10, [(160, 66, -2), (132, 70, 9), (108, 55, 8), (106, 39, 5), (105, 27, 2)]),
     ("CR", 36, -10, [(-165, 68, -2), (-134, 70, 8), (-110, 55, 8), (-108, 39, 5), (-108, 26, 2)]),
-    ("TL", 22, 14, [(12, 84, -2), (70, 82, 12), (118, 64, 11), (138, 46, 7), (142, 34, 4)]),
-    ("TR", 20, -18, [(-30, 82, -2), (-90, 76, 13), (-128, 60, 10), (-136, 42, 6), (-132, 30, 3)]),
+    ("TL", 22, 14, [(12, 84, -2), (96, 82, 6), (142, 68, 6), (156, 50, 5), (160, 38, 3)]),
+    ("TR", 20, -18, [(-30, 82, -2), (-108, 80, 6), (-150, 66, 6), (-157, 48, 5), (-154, 36, 3)]),
     # ---- back, whorl to nape
     ("B1", 36, 8, [(175, 66, -2), (145, 58, 8), (122, 36, 7), (118, 14, 4), (122, 2, 2)]),
     ("B2", 34, -6, [(178, 70, -2), (162, 48, 9), (146, 24, 7), (140, 2, 5), (142, -12, 3)]),
@@ -288,6 +305,8 @@ LOCKS = [
     ("X2", 16, -30, [(170, 60, -1), (-156, 62, 7), (-132, 50, 9), (-122, 36, 8), (-120, 26, 4)]),
 ]
 SEG = 16
+BLUNT = dict(L2=0.62, R1=0.66, R3=0.60)      # how far the tip narrows (default 0.88): these end less like needles
+SHEEN_MIX = 0.62                              # lock normals are bent towards the head's radial direction
 WIDTH = 1.22                      # scales every lock
 MAX_WIDTH = 39.0                  # mm on the reference head
 # S-curve of each lock, mm of sideways swing at its two halves (+ towards one side, then the other)
@@ -357,7 +376,7 @@ def make_locks(H, under_base):
             p0 = path[i] + B * (SWAY[name] * MM * H.k * math.sin(2 * math.pi * x) * (1 - 0.3 * x))
             a = math.radians(twist) * math.sin(math.pi * x)
             N, B = N * math.cos(a) + B * math.sin(a), B * math.cos(a) - N * math.sin(a)
-            w = min(MAX_WIDTH, width * WIDTH) * MM * H.k / 2 * (0.55 + 0.45 * smooth(0.0, 0.3, x)) * (1 - 0.88 * smooth(0.55, 1.0, x) ** 1.3)
+            w = min(MAX_WIDTH, width * WIDTH) * MM * H.k / 2 * (0.55 + 0.45 * smooth(0.0, 0.3, x)) * (1 - BLUNT.get(name, 0.88) * smooth(0.55, 1.0, x) ** 1.3)
             dome = min(0.36 * w + 0.6 * MM, 6.5 * MM)
             sink = smooth(0.0, 0.18, x)                  # the root is buried
             ring = []
@@ -410,14 +429,10 @@ def make_locks(H, under_base):
 CARD_SEG = 4
 FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5")
 OTHER_TIPS = ("L6", "R6", "CL", "CR", "TL", "TR", "B1", "B2", "B3", "B4", "B5", "B6")
-# flyaways: (az, el, lift mm) paths
-FLY = [[(8, 52, 6), (26, 58, 19), (44, 50, 20), (54, 40, 17)],
-       [(-12, 62, 7), (-34, 66, 19), (-55, 54, 17), (-62, 44, 16)],
-       [(160, 70, 8), (120, 76, 19), (84, 66, 17), (74, 56, 16)],
-       [(44, 30, 11), (58, 24, 16), (70, 14, 13), (72, 6, 11)],
-       [(-150, 55, 8), (-128, 40, 14), (-122, 26, 11), (-126, 16, 10)],
-       [(-6, 45, 6), (-18, 50, 17), (-32, 40, 18), (-40, 30, 15)]]
-
+# flyaways: (az, el, lift mm) paths, low over the outline so that they never read as wire loops
+FLY = [[(10, 50, 3), (28, 55, 6), (46, 48, 6), (56, 38, 4)],
+       [(-14, 60, 3), (-36, 62, 6), (-54, 52, 5), (-62, 42, 3)],
+       [(48, 26, 3), (58, 20, 5), (68, 12, 5), (73, 4, 4)]]
 
 def surface_path(H, pts, n):
     """(az, el, lift mm) points -> n+1 points over the hair surface."""
@@ -461,10 +476,14 @@ def make_cards(H, guides):
 
     # hem: sideburns, round the ears and the nape; two layers, the upper one shorter and offset
     for side in (1, -1):
-        for layer, (first, step, up, down, lift) in enumerate(((42, 7.0, 9.0, 4.5, 0.8), (45.5, 8.0, 15.0, 0.5, 2.0))):
+        for layer, (first, step, up, down, lift) in enumerate(((42, 5.3, 8.0, 4.0, 0.6), (45, 6.5, 13.0, 0.5, 1.4))):
             az = first + (0 if side > 0 else 2.5)
+            tiles = (0, 2) if layer == 0 else (2, 3)          # only the outer layer leans towards the skin
             while az <= 180:
                 hem = H.hem_el(side * az)
+                if 73 < az < 85:                             # a card here lands on the top of the ear
+                    az += step
+                    continue
                 nape = smooth(105, 140, az)
                 burn = smooth(62, 70, az) * smooth(92, 84, az)
                 back = 3.5 * smooth(40, 62, az) * smooth(95, 80, az) + 2.0 * smooth(100, 115, az) * smooth(175, 140, az)
@@ -473,15 +492,16 @@ def make_cards(H, guides):
                 tip = (side * (az + rng.uniform(-2, 2)), hem - drop, 0.7)
                 mid = (side * (az - back * 0.4), (root[1] + tip[1]) / 2, lift + 0.4)
                 width = rng.uniform(17, 22) * (1 - 0.15 * burn)
-                card(surface_path(H, [root, mid, tip], CARD_SEG), width * 0.85, width * 0.85, int(rng.integers(0, 3)))
+                card(surface_path(H, [root, mid, tip], 3), width * 0.7, width * 0.7, int(rng.integers(*tiles)))
                 az += step * rng.uniform(0.85, 1.1)
-    # front hairline and part: short, sweeping out from the middle
+    # front hairline and part: short darker cards of uneven length crossing the edge of the base, skin between
     for side in (1, -1):
-        for az, lift in ((2, 1.0), (6, 1.7), (11, 1.1), (16, 1.8), (21, 1.0), (26, 1.7), (31, 1.2), (37, 1.6)):
+        for az in (1.5, 5.5, 10, 15.5, 21, 28, 36):
+            az += rng.uniform(-1.2, 1.2)
             hem = H.hem_el(side * az)
-            pts = [(side * max(1, az - 3), hem + 9, -0.4), (side * (az + 3), hem + 5, lift + 0.8),
-                   (side * (az + 8), hem - rng.uniform(2.0, 6.0), 0.8)]
-            card(surface_path(H, pts, CARD_SEG), rng.uniform(9, 13), 7, int(rng.integers(3, 6)))
+            pts = [(side * max(0.5, az - 2), hem + 7, -0.4), (side * (az + 1.5), hem + 2.5, 0.9),
+                   (side * (az + rng.uniform(2, 5)), hem - rng.uniform(1.0, 6.0), 0.7)]
+            card(surface_path(H, pts, 3), rng.uniform(4, 7), 3.0, 2)
     # lock ends: the card carries on where the lock stops
     for g in guides:
         name = g["name"]
@@ -501,7 +521,7 @@ def make_cards(H, guides):
             width = max(7.0, W[start] / MM / H.k * wk * (1 + 0.3 * k))
             card(path, width, width * 0.6, (4, 5)[k] if name in FRINGE else int(rng.integers(3, 5)), gap=0.8)
     for k, pts in enumerate(FLY):
-        card(surface_path(H, [(a, e, h * 0.42) for a, e, h in pts], 5), 13, 9, 6, bow=0.6)
+        card(surface_path(H, pts, 4), 9, 6, 6, bow=0.6)
     return V, F, UV
 
 
@@ -518,8 +538,8 @@ def hair_material(name, textures, cards=False, tint=None, textured=True):
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Specular IOR Level"].default_value = 0.22
-    b.inputs["Specular Tint"].default_value = (0.80, 0.56, 0.40, 1.0)      # warm sheen, never grey plastic
+    b.inputs["Specular IOR Level"].default_value = 0.14
+    b.inputs["Specular Tint"].default_value = (0.80, 0.64, 0.54, 1.0)      # warm sheen, never grey plastic
 
     def image(file, data=True):
         n = nt.nodes.new("ShaderNodeTexImage")
@@ -732,7 +752,8 @@ def load_body(path):
 
 def build(H, stage, mats):
     V, F, UV = make_base(H)
-    base = new_object("AV_Hair_Base", V, F, UV, mats[0])
+    # the base fades out in strands at its hem, so it takes the cut-out material (its own colour in the layers view)
+    base = new_object("AV_Hair_Base", V, F, UV, mats[0] if mats[2].name.startswith("AVM_layers") else mats[2])
     outward(base, H.C)
     objs, guides = [base], []
     bvh = BVHTree.FromPolygons(V, F)
@@ -746,6 +767,9 @@ def build(H, stage, mats):
         V2, F2, UV2, guides = make_locks(H, under_base)
         objs.append(new_object("AV_Hair_Locks", V2, F2, UV2, mats[1]))
         me = objs[-1].data
+        # one soft sheen over all locks, no bright outline along their edges
+        me.normals_split_custom_set_from_vertices(
+            [tuple((v.normal * (1 - SHEEN_MIX) + (v.co - H.C).normalized() * SHEEN_MIX).normalized()) for v in me.vertices])
         print("lock crest faces outward: %.2f" % (sum((p.center - H.C).dot(p.normal) > 0 for p in me.polygons) / len(me.polygons)))
     if stage in ("cards", "full"):
         V3, F3, UV3 = make_cards(H, guides)
@@ -756,9 +780,12 @@ def build(H, stage, mats):
             radial = (p - H.C).normalized()
             if n.dot(radial) < 0:
                 n = -n
-            return (n + radial).normalized()
+            out = n + radial
+            out.z = max(out.z, 0.15)          # edge hair must not look down, or the nape turns into a dark band
+            return out.normalized()
 
         cards.data.normals_split_custom_set_from_vertices([tuple(base_normal(p)) for p in V3])
+        base.data.normals_split_custom_set_from_vertices([tuple(base_normal(v.co)) for v in base.data.vertices])
         objs.append(cards)
     return objs, guides
 
