@@ -17,8 +17,8 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from headphones import (PROPS, MeshBuilder, check_clean, health, lerp, loft,  # noqa: E402
-                        material, render_views, round_rect, script_args, smooth,
-                        tri_count)
+                        material, render_views, resample_turn, round_rect, script_args, smooth,
+                        tri_count, unwrap)
 
 DARK, LIGHT, MID = 0, 1, 2
 Y_TOE, Y_HEEL = -0.215, 0.075
@@ -57,13 +57,13 @@ def curve(pts, y):
             + (-2 * t3 + 3 * t2) * v1 + (t3 - t2) * h * slope(i + 1))
 
 
-def sole_half(y):
+def sole_half(y, floor=0.011):
     w = curve([(-0.215, 0.058), (-0.170, 0.063), (-0.130, 0.064), (-0.080, 0.056),
                (-0.040, 0.053), (0.010, 0.056), (0.075, 0.055)], y)
     for d, length in ((y - Y_TOE, 0.062), (Y_HEEL - y, 0.045)):
         if d < length:
             w *= max(0.0, 1 - (1 - d / length) ** 2) ** 0.45
-    return max(w, 0.011)
+    return max(w, floor)
 
 
 def centre_x(y):                 # toe swings slightly toward the big-toe side (+x here)
@@ -95,6 +95,13 @@ def opening(y):
 
 def z_base(y):
     return 0.0245 + spring(y)
+
+
+# The sole has its own stations: dense around the toe and heel outline, sparse along the
+# straight midfoot. The three toe-bend loops match the upper.
+SOLE_YS = [-0.215, -0.214, -0.2125, -0.210, -0.2065, -0.203, -0.199, -0.195, -0.190, -0.184,
+           -0.177, -0.168, -0.157, -0.145, -0.135, -0.125, -0.112, -0.094, -0.074, -0.054,
+           -0.033, -0.012, 0.012, 0.030, 0.042, 0.052, 0.059, 0.065, 0.070, 0.0728, 0.075]
 
 
 def base_point(j, k, side):
@@ -254,9 +261,8 @@ def build_sole(mb):
             (0.970, 0.0183), (1.012, 0.0193), (1.012, 0.0228), (0.975, 0.0260)]
     n = len(half)
     rings = []
-    for j in range(NJ):
-        y = ROWS[j][0]
-        w, cx, s = sole_half(y), centre_x(y), spring(y)
+    for y in SOLE_YS:
+        w, cx, s = sole_half(y, 0.0075), centre_x(y), spring(y)      # rounder tip
         ring = [Vector((cx + f * w, y, z + s)) for f, z in half]
         ring += [Vector((cx - f * w, y, z + s)) for f, z in half[::-1]]
         rings.append(ring)
@@ -264,12 +270,12 @@ def build_sole(mb):
     verts = [v for r in rings for v in r]
     faces, mats = [], []
     stripe = (2, m - 2 - 2)                     # the foxing pinstripe
-    for j in range(NJ - 1):
+    for j in range(len(rings) - 1):
         for i in range(m):
             a, b = j * m + i, j * m + (i + 1) % m
             faces.append((a, b, b + m, a + m))
             mats.append(DARK if i in stripe else LIGHT)
-    for base in (0, (NJ - 1) * m):              # quad strip across each end
+    for base in (0, (len(rings) - 1) * m):              # quad strip across each end
         for i in range(n - 1):
             faces.append((base + i, base + i + 1, base + m - 2 - i, base + m - 1 - i))
             mats.append(DARK if i == 2 else LIGHT)
@@ -294,12 +300,34 @@ def build_upper(mb):
         faces.append([v(p) for p in pts])
         mats.append(mat)
 
+    edge = list(zip(TH, PANEL))
+
     for side in (1, -1):
         g = GRID[side]
+
+        def mid(j, k):
+            """Extra vertex on the panel's edge and bevel stations, following the arc."""
+            if j not in (PANEL_J, PANEL_J + 1) or k >= 7:
+                return None
+            bend = curve(edge, (TH[k] + TH[k + 1]) / 2) - (PANEL[k] + PANEL[k + 1]) / 2
+            return (g[j][k] + g[j][k + 1]) / 2 + Vector((0, bend, 0))
+
         for j in range(NJ - 1):
             for k in range(K - 1):
                 mat = MID if j >= PANEL_J and k < 7 else DARK
-                face([g[j][k], g[j][k + 1], g[j + 1][k + 1], g[j + 1][k]], mat)
+                a0, a1, b0, b1 = g[j][k], g[j][k + 1], g[j + 1][k], g[j + 1][k + 1]
+                m, n = mid(j, k), mid(j + 1, k)
+                if m and n:
+                    face([a0, m, n, b0], mat)
+                    face([m, a1, b1, n], mat)
+                elif m:
+                    for tri in ((a0, m, b0), (m, a1, b1), (m, b1, b0)):
+                        face(tri, mat)
+                elif n:
+                    for tri in ((a0, a1, n), (a0, n, b0), (a1, b1, n)):
+                        face(tri, mat)
+                else:
+                    face([a0, a1, b1, b0], mat)
     a, b = GRID[1], GRID[-1]
     for j in (0, NJ - 1):                                   # toe and heel ends
         for k in range(K - 1):
@@ -321,21 +349,40 @@ def build_upper(mb):
 
 def build_collar(mb):
     first, last = opening_ids()
-    pad = [j for j in range(first, last + 1) if ROWS[j][-1] >= -0.030]
-    pts = [GRID[1][j][-1] for j in pad] + [GRID[-1][j][-1] for j in pad[-2::-1]]
-    path = []
+    ys = [-0.052, -0.037, -0.022]
+    ys += [ROWS[j][-1] for j in range(first, last + 1) if ROWS[j][-1] >= -0.015]
+
+    def radius(y):
+        if y > 0.05:                                       # thinner over the heel tab
+            return lerp(0.0057, 0.0036, smooth((y - 0.05) / 0.02))
+        return lerp(0.0007, 0.0057, smooth((y + 0.052) / 0.040))
+
+    def centre(y, side):
+        full = smooth((y + 0.032) / 0.022)                 # 1 = riding the top edge
+        th = lerp(80, 90, full)
+        p = S(y, th, side)
+        n = outward(p).normalized()
+        return (p + n * (0.0010 - radius(y))).lerp(S(y, 90, side), full), radius(y)
+
+    pts = [centre(y, 1) for y in ys] + [centre(y, -1) for y in ys[::-1]]
+    pts = [q for i, q in enumerate(pts) if not i or (q[0] - pts[i - 1][0]).length > 1e-4]
+    path, radii = [], []
     for i in range(len(pts) - 1):                           # Catmull-Rom midpoints
-        p0, p1, p2, p3 = (pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)])
-        path += [p1, (p1 + p2) * 0.5625 - (p0 + p3) * 0.0625]
-    path.append(pts[-1])
+        p0, p1, p2, p3 = (pts[max(0, i - 1)][0], pts[i][0], pts[i + 1][0],
+                          pts[min(len(pts) - 1, i + 2)][0])
+        path.append(p1)
+        radii.append(pts[i][1])
+        if (p2 - p1).length > 0.010:                        # only the long spans need more
+            path.append((p1 + p2) * 0.5625 - (p0 + p3) * 0.0625)
+            radii.append((pts[i][1] + pts[i + 1][1]) / 2)
+    path.append(pts[-1][0])
+    radii.append(pts[-1][1])
     rings = []
-    for i, p in enumerate(path):
+    for i, (p, r) in enumerate(zip(path, radii)):
         tan = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
         a = Vector((p.x - centre_x(p.y), p.y - min(0.02, max(-0.06, p.y)), 0))
         a = (a - tan * a.dot(tan)).normalized()
         b = tan.cross(a).normalized()
-        e = smooth(min(i, len(path) - 1 - i) / 4)
-        r = lerp(0.0018, 0.0057, e)
         rings.append([p + a * (math.cos(t) * r * 0.95) + b * (math.sin(t) * r)
                       for t in (q * math.tau / 6 for q in range(6))])
     mb.add(*loft(rings, cap_start=True, cap_end=True), mat=DARK, soft=True)
@@ -356,11 +403,11 @@ def tongue_point(y, a):
 
 
 def build_tongue(mb):
-    ys = [-0.099, -0.080, -0.066, -0.052, -0.040, -0.030, -0.020, -0.013, -0.009, -0.007]
+    ys = [-0.099, -0.072, -0.052, -0.034, -0.020, -0.013, -0.009, -0.007]
     rings = []
     for i, y in enumerate(ys):
-        squeeze = (1, 1, 1, 1, 1, 1, 0.98, 0.91, 0.77, 0.52)[i]
-        thick = 0.0045 if i < 8 else 0.003
+        squeeze = (1, 1, 1, 1, 0.98, 0.91, 0.77, 0.52)[i]
+        thick = 0.0045 if i < 6 else 0.003
         top = [tongue_point(y, a * squeeze) for a in (-1, -0.72, -0.3, 0.3, 0.72, 1)]
         bottom = [tongue_point(y, a * squeeze) - Vector((0, 0, thick)) for a in (0.72, -0.72)]
         rings.append(top + bottom)
@@ -429,8 +476,8 @@ def build_laces(mb):
             a = n.orthogonal().normalized()
             b = n.cross(a)
             ring = [[c + n * h + (a * math.cos(t) + b * math.sin(t)) * r
-                     for t in (i * math.tau / 8 for i in range(8))]
-                    for r, h in ((0.0044, -0.0006), (0.0036, 0.0018))]
+                     for t in (i * math.tau / 10 for i in range(10))]
+                    for r, h in ((0.0043, -0.0006), (0.0037, 0.0017))]
             mb.add(*loft(ring, cap_start=True, cap_end=True), mat=LIGHT, soft=True)
             eye[side].append(c + n * 0.0024)
 
@@ -439,7 +486,8 @@ def build_laces(mb):
         z = surf.top(mid.x, mid.y, tongue_point(mid.y, 0).z) + 0.0034 + lift
         c1 = Vector((lerp(p.x, q.x, 0.20), lerp(p.y, q.y, 0.20), z))
         c2 = Vector((lerp(p.x, q.x, 0.80), lerp(p.y, q.y, 0.80), z))
-        sweep(mb, bezier(p, c1, c2, q, 4), lambda i: flat_section(0.0064, 0.0028), LIGHT)
+        sweep(mb, bezier(p, c1, c2, q, 4),
+              lambda i: [(0.0033, 0), (0, 0.0015), (-0.0033, 0), (0, -0.0015)], LIGHT)
 
     strand(eye[1][0], eye[-1][0], 0.0)
     for i in range(len(rows) - 1):
@@ -470,12 +518,13 @@ def build_laces(mb):
         def at(x, dy, s=s):
             return Vector((cx + s * x, y + dy, knot.z))
 
-        loop = bezier(knot, at(0.012, 0.011), at(0.036, 0.010), at(0.036, -0.002), 7)
-        loop += bezier(at(0.036, -0.002), at(0.036, -0.013), at(0.016, -0.009), knot, 6)[1:]
+        loop = bezier(knot, at(0.012, 0.011), at(0.036, 0.010), at(0.036, -0.002), 40)
+        loop += bezier(at(0.036, -0.002), at(0.036, -0.013), at(0.016, -0.009), knot, 40)[1:]
+        loop = resample_turn(loop, 15, 0.012)
         sweep(mb, drape(loop, 0.0022), lambda i: flat_section(0.0062, 0.0026), LIGHT)
         tail = drape(bezier(knot, at(0.016, -0.008), at(0.033, -0.012),
                             at(0.040 + 0.002 * s, -0.030 - 0.005 * s), 7), 0.0020)
-        sweep(mb, tail, lambda i: flat_section(0.0060 if i < 7 else 0.0046, 0.0028), LIGHT)
+        sweep(mb, tail, lambda i: flat_section(0.0060 if i < 6 else 0.0046, 0.0028), LIGHT)
 
 
 def heel_y(z):
@@ -495,7 +544,7 @@ def build_heel(mb):
     sweep(mb, stay, lambda i: flat_section(0.013, 0.0024), DARK, up=Vector((0, 1, 0)))
     base = Vector((cx, top.y, top.z))
     pts = bezier(base + Vector((0, 0.001, -0.016)), base + Vector((0, 0.009, 0.006)),
-                 base + Vector((0, 0.003, 0.018)), base + Vector((0, -0.008, 0.001)), 7)
+                 base + Vector((0, 0.003, 0.018)), base + Vector((0, -0.0030, -0.0015)), 7)   # ends in the roll
     # keep the strap's width along X while it curls through every direction
     sweep(mb, pts, lambda i: flat_section(0.017, 0.0034), DARK,
           up=lambda i: (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).cross(Vector((1, 0, 0))))
@@ -563,6 +612,8 @@ def main():
         assert (a.co - Vector((-b.co.x, b.co.y, b.co.z))).length < 1e-7
     assert total <= 9000, total
 
+    unwrap(right, mirror=left)
+
     PROPS.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(PROPS / "shoes.blend"))
 
@@ -576,6 +627,9 @@ def main():
             ("back", (0, 1, 0.4), both),
             ("closeup", (-0.62, -0.62, 0.55), [right]),
             ("top", (0, -0.02, 1), [right]),
+            ("collar", (-0.6, -0.35, 0.72), [right],
+             [Vector((-args.foot_x - 0.035 + dx, -0.025 + dy, 0.108 + dz))
+              for dx in (-0.012, 0.012) for dy in (-0.028, 0.028) for dz in (-0.02, 0.02)]),
         ], floor_z=-0.0002)
 
 

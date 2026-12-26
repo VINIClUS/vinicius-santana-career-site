@@ -144,8 +144,106 @@ def check_clean(ob):
     assert tuple(ob.location) == (0, 0, 0)
 
 
+def unwrap(ob, mirror=None):
+    """Smart-projected, packed UVs; fails if any two triangles overlap.
+    mirror: the same mesh with every face reversed; it receives the same layout."""
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+
+    def edit(*ops):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        for op, kwargs in ops:
+            op(**kwargs)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    edit((bpy.ops.uv.smart_project, dict(angle_limit=math.radians(60), island_margin=0.003)))
+    refaced = 0
+    for attempt in range(5):
+        bad = set()
+        n = uv_overlaps(ob, bad)
+        if mirror:                       # its quads split along the other diagonal
+            copy_uvs_mirrored(ob, mirror)
+            n += uv_overlaps(mirror, bad)
+        if not n or attempt == 4:
+            break
+        refaced += len(bad)
+        # give each folded face its own flat island, then pack everything again
+        me = ob.data
+        uv = me.uv_layers.active.uv
+        for slot, index in enumerate(sorted(bad)):
+            poly = me.polygons[index]
+            # a convex polygon of about the face's size can never fold over itself
+            radius = max(math.sqrt(poly.area), 1e-3) * 0.7
+            centre = Vector((2.0 + slot % 40 * 0.1, attempt + slot // 40 * 0.1))
+            for k, loop in enumerate(poly.loop_indices):
+                t = math.tau * k / poly.loop_total
+                uv[loop].vector = centre + Vector((math.cos(t), math.sin(t))) * radius
+        bpy.context.scene.tool_settings.use_uv_select_sync = True
+        edit((bpy.ops.uv.average_islands_scale, {}),
+             (bpy.ops.uv.pack_islands, dict(margin=0.003, rotate=True)))
+    ob.select_set(False)
+    name = ob.name + (f"+{mirror.name}" if mirror else "")
+    print(f"UV {name} overlapping_triangle_pairs={n} refaced_faces={refaced}")
+    assert n == 0, n
+
+
+def copy_uvs_mirrored(src, dst):
+    """One texture for a mirrored pair: each corner takes its source corner's UV."""
+    if not dst.data.uv_layers:
+        dst.data.uv_layers.new(name=src.data.uv_layers.active.name)
+    a, b = src.data.uv_layers.active.uv, dst.data.uv_layers.active.uv
+    for p, q in zip(src.data.polygons, dst.data.polygons):
+        for i, j in zip(p.loop_indices, reversed(q.loop_indices)):
+            assert src.data.loops[i].vertex_index == dst.data.loops[j].vertex_index
+            b[j].vector = a[i].vector
+
+
+def uv_overlaps(ob, bad=None, cells=200):
+    me = ob.data
+    me.calc_loop_triangles()
+    uv = me.uv_layers.active.uv
+    grid, tris, owner, count, seen = {}, [], [], 0, set()
+    for lt in me.loop_triangles:
+        pts = [uv[i].vector.copy() for i in lt.loops]
+        mid = (pts[0] + pts[1] + pts[2]) / 3
+        pts = [mid + (p - mid) * 0.98 for p in pts]      # shared edges do not count
+        area = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+        if abs(area) < 1e-10:
+            continue
+        i = len(tris)
+        tris.append(pts)
+        owner.append(lt.polygon_index)
+        lo = [int(min(p[a] for p in pts) * cells) for a in (0, 1)]
+        hi = [int(max(p[a] for p in pts) * cells) for a in (0, 1)]
+        for x in range(lo[0], hi[0] + 1):
+            for y in range(lo[1], hi[1] + 1):
+                for j in grid.setdefault((x, y), []):
+                    if (j, i) not in seen:
+                        seen.add((j, i))
+                        if _tri_overlap(tris[j], pts):
+                            count += 1
+                            if bad is not None:
+                                bad.add(lt.polygon_index)
+                grid[(x, y)].append(i)
+    inside = all(-1e-4 <= c <= 1.0001 for d in uv for c in d.vector)
+    assert inside, "UV outside 0..1"
+    return count
+
+
+def _tri_overlap(a, b):
+    for t in (a, b):                       # separating axis test
+        for i in range(3):
+            e = t[(i + 1) % 3] - t[i]
+            axis = Vector((-e.y, e.x))
+            pa, pb = [axis.dot(p) for p in a], [axis.dot(p) for p in b]
+            if max(pa) <= min(pb) or max(pb) <= min(pa):
+                return False
+    return True
+
+
 def render_views(prefix, views, floor_z=None, size=1024, margin=1.10):
-    """views: list of (name, direction_to_camera, [objects shown])."""
+    """views: list of (name, direction_to_camera, [objects shown][, points to frame])."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.resolution_x = scene.render.resolution_y = size
@@ -186,12 +284,12 @@ def render_views(prefix, views, floor_z=None, size=1024, margin=1.10):
     lights = []
     out = PROPS / "renders"
     out.mkdir(parents=True, exist_ok=True)
-    all_obs = {o for _, _, obs in views for o in obs}
-    for name, direction, obs in views:
+    all_obs = {o for v in views for o in v[2]}
+    for name, direction, obs, *focus in views:
         d = Vector(direction).normalized()
         rot = d.to_track_quat("Z", "Y")
         right, up = rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0))
-        pts = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]
+        pts = focus[0] if focus else [o.matrix_world @ v.co for o in obs for v in o.data.vertices]
         lo = Vector([min(p[i] for p in pts) for i in range(3)])
         hi = Vector([max(p[i] for p in pts) for i in range(3)])
         centre = (lo + hi) / 2
@@ -227,6 +325,7 @@ SEG = 34
 CUP_Z = -0.055         # cup centre below the neck ring
 ELEVATION = 14         # degrees the cup axis tips upward
 RISE = 2.4             # how quickly the arms climb from the cups to the nape
+HALF_N = 29            # band samples from yoke to nape
 PITCH = 0.0            # extra drape about X, applied after the clearance check
 
 # lathe profile: (radius as fraction of the oval, axial offset; + = outward)
@@ -329,6 +428,23 @@ def resample(pts, n):
     return out
 
 
+def resample_turn(pts, n, turn_weight):
+    """n + 1 points, denser where the path turns."""
+    acc = [0.0]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        turn = 0.0
+        if i:
+            turn = (a - pts[i - 1]).angle(b - a, 0.0)
+        acc.append(acc[-1] + (b - a).length + turn * turn_weight)
+    out, j = [], 0
+    for i in range(n + 1):
+        d = acc[-1] * i / n
+        while j < len(pts) - 2 and acc[j + 1] < d:
+            j += 1
+        out.append(pts[j].lerp(pts[j + 1], (d - acc[j]) / (acc[j + 1] - acc[j])))
+    return out
+
+
 def build_headphones(neck_r, pitch=PITCH, cup_z=CUP_Z, elevation=ELEVATION, rise=RISE):
     mb = MeshBuilder()
     r_band = neck_r + 0.0068
@@ -367,14 +483,23 @@ def build_headphones(neck_r, pitch=PITCH, cup_z=CUP_Z, elevation=ELEVATION, rise
         tan = Vector((side * math.cos(phi), math.sin(phi), 0))
         flat = [bez(apex, apex + u * 0.032, join - tan * 0.032, join, i / 40) for i in range(41)]
         flat += [circle(lerp(phi, math.pi, i / 30)) for i in range(1, 31)]
-        half = resample(flat, 26)
-        for i, p in enumerate(half):
-            p.z = lerp(apex.z, z_back, smooth(i / 26 * rise))
-        arms.append((half, u, apex))
+        dense = resample(flat, 104)
+        z = [lerp(apex.z, z_back, smooth(i / 104 * rise)) for i in range(105)]
+        for _ in range(24):          # ease where the climb levels off at the sleeve
+            z = [z[0]] + [(z[i - 1] + 2 * z[i] + z[i + 1]) / 4 for i in range(1, 104)] + [z[-1]]
+        for p, h in zip(dense, z):
+            p.z = h
+        even = resample(dense, 26)
+        half = resample_turn(dense, HALF_N, 0.045)
+        arms.append((half, u, apex, even))
 
-    half_n = 26
+    half_n = HALF_N
     path = arms[0][0] + arms[1][0][-2::-1]
-    ts = [min(i, 2 * half_n - i) / half_n for i in range(len(path))]
+    length = [0.0]
+    for a, b in zip(arms[0][0], arms[0][0][1:]):
+        length.append(length[-1] + (b - a).length)
+    frac = [x / length[-1] for x in length]
+    ts = frac + frac[-2::-1]                     # 0 at the yoke, 1 at the nape
 
     def radial(i):
         return Vector((path[i].x, path[i].y, 0))
@@ -384,23 +509,24 @@ def build_headphones(neck_r, pitch=PITCH, cup_z=CUP_Z, elevation=ELEVATION, rise
 
     sweep(mb, path, lambda i: round_rect(0.0074, arm_height(ts[i])), radial)
     # tapered sockets blending each arm into its yoke
-    for half, u, apex in arms:
-        pts = [apex - u * 0.0050, apex - u * 0.0034, apex] + half[1:6]
+    for _, u, apex, even in arms:
+        pts = [apex - u * 0.0050, apex - u * 0.0034, apex] + even[1:6]
         size = [(0.004, 0.008), (0.0105, 0.0170), (0.0122, 0.0200), (0.0112, 0.0188),
                 (0.0098, 0.0176), (0.0088, 0.0166), (0.0078, 0.0157), (0.0064, 0.0138)]
         sweep(mb, pts, lambda i, size=size: round_rect(*size[i], 10),
               lambda i, pts=pts: Vector((pts[i].x, pts[i].y, 0)))
-    # sliders: sleeves with a soft lip, where the arm extends
-    for lo, hi in ((10, 17), (2 * half_n - 17, 2 * half_n - 10)):
-        ids = list(range(lo, hi + 1))
-
+    # sliders: sleeves whose ends tuck into the band, with chamfered lips
+    lo = min(i for i, f in enumerate(frac) if f >= 0.37)
+    hi = max(i for i, f in enumerate(frac) if f <= 0.66)
+    for ids in (list(range(lo, hi + 1)), list(range(2 * half_n - hi, 2 * half_n - lo + 1))):
         def sleeve(k, ids=ids):
-            grow = 0.0010 if k in (0, len(ids) - 1) else 0.0024
+            grow = (-0.0006, 0.0014, 0.0022)[min(2, k, len(ids) - 1 - k)]
             return round_rect(0.0074 + grow, arm_height(ts[ids[k]]) + grow)
 
-        sweep(mb, [path[i] for i in ids], sleeve, lambda k, ids=ids: radial(ids[k]), soft=False)
+        sweep(mb, [path[i] for i in ids], sleeve, lambda k, ids=ids: radial(ids[k]))
     # padded inner face behind the neck
-    ids = list(range(18, 2 * half_n - 17))     # stops short of both sliders
+    start = hi + 1                                # stops short of both sliders
+    ids = list(range(start, 2 * half_n - start + 1))
     inner = [path[i] - radial(i).normalized() * 0.0037 for i in ids]
 
     def pad_section(k):
@@ -435,6 +561,7 @@ def main():
     h = health(ob)
     assert not (h["boundary"] or h["nonmanifold"] or h["badwind"]), h
 
+    unwrap(ob)
     PROPS.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(PROPS / "headphones.blend"))
 
