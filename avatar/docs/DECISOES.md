@@ -40,7 +40,7 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 
 ## Cabelo: abordagem híbrida
 
-Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detalhe assado em textura, com 6 a 10 mil triângulos. Ver `HAIR.md`.
+Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detalhe assado em textura, com até 25 mil triângulos no LOD0 (a faixa inicial era de 6 a 10 mil, pensada para um modelo de 60 mil). Um auditor no papel de cabeleireiro define a ficha técnica do corte. Ver `HAIR.md`.
 
 **Motivo:** as versões só com mechas geométricas ficaram com aspecto de escamas, capacete ou borda dura.
 
