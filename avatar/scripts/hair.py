@@ -136,21 +136,24 @@ class Head:
 
 # Nine guides for his left side (+X), front to back: root on the part, then down to the hem.
 # (kind, a, b, height over scalp in mm). g0 is the edge of the forehead opening.
-WHORL = ("T", 0, 112, 13)
+WHORL = ("T", 0, 112, 15)
 GUIDES = [
-    [("F", 0, "HL+7", 7), ("F", .010, 1.7555, 14), ("F", .022, 1.7455, 16), ("F", .0305, 1.7285, 13),
-     ("F", .0340, 1.7120, 9), ("F", .0370, 1.6990, 6), ("F", .0430, 1.6905, 4)],
-    [("T", 0, 58, 8), ("T", 13, 58, 24), ("F", .047, 1.7640, 24), ("F", .060, 1.7370, 16),
-     ("Z", 49, 1.7080, 10), ("Z", 47, 1.6820, 5)],
-    [("T", 0, 77, 8), ("T", 22, 72, 24), ("Z", 45, 1.7680, 23), ("Z", 61, 1.7410, 16),
-     ("Z", 66, 1.7090, 10), ("Z", 65, 1.6780, 5)],
-    [("T", 0, 94, 9), ("T", 30, 87, 23), ("Z", 69, 1.7610, 16), ("Z", 81, 1.7250, 11),
-     ("Z", 85, 1.7000, 7), ("Z", 83, 1.6690, 3)],
-    [WHORL, ("A", 115, 62, 21), ("Z", 101, 1.7520, 15), ("Z", 99, 1.7220, 10), ("Z", 97, 1.6970, 6)],
-    [WHORL, ("A", 140, 56, 21), ("Z", 128, 1.7470, 15), ("Z", 121, 1.7060, 9), ("Z", 114, 1.6560, 4)],
-    [WHORL, ("A", 156, 52, 21), ("Z", 146, 1.7420, 15), ("Z", 141, 1.6980, 9), ("Z", 135, 1.6440, 3)],
-    [WHORL, ("A", 171, 50, 20), ("Z", 163, 1.7340, 15), ("Z", 160, 1.6820, 8), ("Z", 158, 1.6360, 3)],
-    [WHORL, ("A", 180, 49, 20), ("Z", 180, 1.7320, 15), ("Z", 180, 1.6800, 8), ("Z", 180, 1.6310, 3)],
+    # g0 is the visible lower edge of the curtain: high near the part, brow at its outer third, eye height outside
+    [("F", 0, "HL+7", 8), ("F", .010, 1.7430, 14), ("F", .021, 1.7330, 14), ("F", .033, 1.7195, 12),
+     ("F", .043, 1.7045, 9), ("Z", 42, 1.6900, 6), ("Z", 48, 1.6780, 4)],
+    # g1-g2 lie above it and travel sideways over the temple towards the ear
+    [("T", 0, 58, 14), ("T", 12, 55, 18), ("F", .045, 1.7520, 20), ("Z", 50, 1.7290, 10),
+     ("Z", 63, 1.7080, 7), ("Z", 74, 1.6880, 4)],
+    [("T", 0, 80, 16), ("T", 20, 70, 16), ("Z", 45, 1.7640, 13), ("Z", 62, 1.7460, 17),
+     ("Z", 74, 1.7130, 7), ("Z", 83, 1.6820, 3.5)],
+    # g3 narrow sideburn, g4 ear top, g5 close behind the ear, g6-g8 narrow thin nape
+    [("T", 0, 96, 17), ("T", 30, 88, 11), ("Z", 68, 1.7580, 10), ("Z", 81, 1.7280, 6),
+     ("Z", 84, 1.6920, 4), ("Z", 82, 1.6580, 2)],
+    [WHORL, ("A", 112, 62, 11), ("Z", 96, 1.7580, 10), ("Z", 96, 1.7150, 5), ("Z", 98, 1.6870, 3.5)],
+    [WHORL, ("A", 140, 56, 12), ("Z", 122, 1.7450, 11), ("Z", 118, 1.6980, 5), ("Z", 108, 1.6700, 3)],
+    [WHORL, ("A", 156, 52, 18), ("Z", 146, 1.7360, 12), ("Z", 145, 1.6900, 5), ("Z", 149, 1.6450, 1.5)],
+    [WHORL, ("A", 171, 50, 17), ("Z", 163, 1.7300, 12), ("Z", 166, 1.6780, 5), ("Z", 169, 1.6260, 1.2)],
+    [WHORL, ("A", 180, 49, 17), ("Z", 180, 1.7300, 12), ("Z", 180, 1.6740, 5), ("Z", 180, 1.6240, 1.2)],
 ]
 NG = len(GUIDES)
 NT = 41                                          # samples along each guide
@@ -272,7 +275,7 @@ class Mesh:
 def mass_hem(side, s):
     """How far down the mass goes at s: short of the lock tips, with a few broad uneven scallops."""
     k = s + (0 if side > 0 else 0.37) * smooth(NG - 1, NG - 2, s)
-    return 0.885 + 0.035 * math.sin(k * 4.7 + 0.6) + 0.022 * math.sin(k * 9.1 + 2.0) - 0.05 * smooth(0.6, 0.0, s) - 0.075 * smooth(3.5, 2.0, s) * smooth(0.1, 0.8, s) + 0.035 * smooth(3.5, 5.0, s)
+    return 0.915 + 0.022 * math.sin(k * 3.7 + 0.6) + 0.014 * math.sin(k * 8.3 + 2.0) - 0.06 * smooth(0.6, 0.0, s) + 0.02 * smooth(3.8, 4.6, s)
 
 
 def make_mass(M, mesh):
@@ -298,10 +301,12 @@ def make_mass(M, mesh):
     def grid(side, ci, rj, inner):
         out = []
         for i in ci:
-            s = s_of(i)
             col = []
             for j in rj:
+                s = s_of(i)
                 t = t_of(side, s, j)
+                lo = 0.24 * smooth(0.38, 0.68, t)
+                s = lo + s * (1 - lo / (NG - 1))
                 d, h = M.raw(side, s, t)
                 if inner:
                     hh = max(h - 0.008, -0.0015) if t > 0.05 else -0.002
@@ -395,7 +400,7 @@ def make_lock(M, mesh, lk, rings=17):
 
     def metric(sc, t):
         """Metres per unit of s, across the lock."""
-        lo, hi = max(0.0, sc - 0.12), min(NG - 1.0, sc + 0.12)
+        lo, hi = max(-0.6, sc - 0.12), min(NG - 1.0, sc + 0.12)
         across = M.point(side, hi, t) - M.point(side, lo, t)
         fwd = (M.point(side, sc, t + 0.03) - M.point(side, sc, max(0, t - 0.03))).normalized()
         return max(1e-4, (across - fwd * across.dot(fwd)).length / (hi - lo))
@@ -403,14 +408,18 @@ def make_lock(M, mesh, lk, rings=17):
     full = min(hw * metric(max(0.0, s0), 0.6), lk["max_mm"] * MM / 2)
     for k, t in enumerate(ring_t):
         x = (t - t0) / (tip - t0)
-        sweep = 0.8 * smooth(0.9, 2.2, s0) * smooth(7.6, 5.5, s0) * (smooth(0.0, 1.0, x) - 0.65)
-        sc = s0 + sweep + lk["sway"] * math.sin(math.pi * min(1, x * 1.15) * lk["wave"]) * x + lk["hook"] * smooth(0.55, 1.0, x) ** 2
+        sc = (s0 + lk["sway"] * math.sin(math.pi * min(1, x * 1.15) * lk["wave"]) * x
+              + lk["drift"] * (smooth(0.15, 0.85, x) - 0.35 * smooth(0.0, 0.3, x))
+              + lk["hook"] * smooth(0.45, 1.0, x))
+        sc = min(NG - 1.0, max(lk.get("low", 0.0), sc))
         taper = smooth(-0.05, 0.35, x) * 0.7 + 0.3
         taper *= 1.0 - smooth(0.66, 1.0, x) ** lk.get("blunt", 1.15) if x < 1 else 0.0
         half = full * taper
         ds = min(half / metric(sc, t), 1.6 * hw)
         free = smooth(0.70, 0.86, x)
-        lift = lk["lift"] * MM * smooth(0.0, 0.32, x) * (1 - 0.45 * smooth(0.6, 1.0, x))
+        hug = 1.0 - 0.6 * smooth(1.8, 3.6, s0) * smooth(0.30, 0.70, t)
+        lift = lk["lift"] * MM * smooth(0.0, 0.32, x) * (1 - 0.45 * smooth(0.6, 1.0, x)) * hug
+        lift += lk.get("flick", 0.0) * MM * smooth(0.45, 1.0, x) ** 1.5
         sink = 2.3 * MM + 1.2 * MM * smooth(0.12, 0.0, x)
         ring = []
         uvals = TOP_U + BOT_U
@@ -428,8 +437,10 @@ def make_lock(M, mesh, lk, rings=17):
                 sunk = -sink - 1.2 * MM
                 lens = lift - (2.4 * MM) * (1 - smooth(0.85, 1.0, x))
                 dh = sunk * (1 - free) + lens * free
+                if lk.get("flick"):
+                    dh += lk["flick"] * MM * smooth(0.55, 1.0, x) * (1 - free)
             if x >= 0.999:
-                dh = lift * 0.6
+                dh = lift * (0.95 if lk.get("flick") else 0.6)
             ring.append(M.point(side, min(NG - 1, s), t, dh, floor=0.0008 if top else 0.0002))
         centre_s.append(sc)
         path.append(M.point(side, min(NG - 1, sc), t, lift))
@@ -486,59 +497,110 @@ def make_lock(M, mesh, lk, rings=17):
 # ---------------------------------------------------------------- lock layout
 
 def lock_specs(M, stage):
-    """Locks spaced evenly in millimetres along the hem of each side, unequal on purpose."""
+    """Unequal locks along the hem of each side. Neighbours gather into groups of two or three that share one
+    point, so the hem breaks into soft unequal tufts and never into a comb."""
     rng = np.random.default_rng(SEED)
     out = []
-    for side, weights, front_tips in (
-            (1, (1.0, 1.45, .7, 1.3, .65, 1.45, .8, 1.3, .6, 1.4, .75, 1.3, .7, 1.45, .8, 1.2, .7, 1.1),
-             (1.02, 1.09, 0.93, 1.07, 0.92, 1.03)),
-            (-1, (1.1, .75, 1.5, .7, 1.25, .65, 1.4, .8, 1.35, .65, 1.25, .75, 1.4, .7, 1.3, .8, 1.15, .7),
-             (1.04, 1.01, 0.92, 1.08, 0.94, 1.02))):
+    for side, weights, groups, crossers in (
+            (1, (1.0, 1.5, .6, 1.3, .55, 1.6, .9, .65, 1.4, .6, 1.25, 1.55, .7, 1.1, .6, 1.45, .8, 1.0),
+             (2, 3, 2, 2, 3, 2, 2, 2), {3: 1.1, 8: -1.0, 12: 1.2}),
+            (-1, (1.1, .7, 1.55, .6, 1.35, .9, .55, 1.5, .75, 1.4, .6, 1.2, 1.5, .65, 1.3, .6, 1.1, .8),
+             (2, 2, 3, 2, 3, 2, 2, 2), {2: -0.9, 7: 1.1, 13: -1.1})):
         ss = np.linspace(0, NG - 1, 161)
         P = [M.point(side, s, 0.6) for s in ss]
         along = np.r_[0, np.cumsum([(P[i] - P[i - 1]).length for i in range(1, len(P))])]
-        w = 1 + (np.array(weights) - 1) * 0.5
+        w = np.array(weights)
         edges = np.r_[0, np.cumsum(w)] / w.sum() * along[-1]
-        for i in range(len(w)):
-            s = float(np.interp((edges[i] + edges[i + 1]) / 2, along, ss))
-            ds = float(np.interp(edges[i + 1], along, ss) - np.interp(edges[i], along, ss))
-            if i == 0:
-                s = 0.62 * ds
-            front = s < 2.8
-            if stage == "front" and s > 4.0:
-                continue
-            tip = 1.0 + 0.02 * rng.uniform(-1, 1) + (0.035, 0.025, -0.035, -0.02)[i % 4]
-            blunt = 1.7
-            if front and i < len(front_tips):
-                tip, blunt = front_tips[i], 0.85
-            elif s > 3.6:
-                tip, blunt = min(tip, 1.015), 2.6
-            elif not front:
-                blunt = 2.0
-            big = w[i] > 1.0
-            pair = 1 if i % 2 == 0 else -1
-            out.append(dict(layer="lock", side=side, s=s, hw=ds * (0.70 if big else 0.74), tip=tip, blunt=blunt,
-                            max_mm=34 if front else 31, lift=((5.6 if big else 2.4) if front else (4.6 if big else 2.4)) + 0.5 * rng.uniform(-1, 1),
-                            skew=0.22 * rng.uniform(-1, 1), crease=1.8 if w[i] > 1.2 else 0.0,
-                            sway=ds * 0.08 * rng.uniform(-1, 1), wave=rng.uniform(0.8, 1.1),
-                            hook=ds * ((0.3 if i % 2 else 0.05) if front else 0.4 * pair + rng.uniform(-0.1, 0.1)),
-                            phase=float(rng.random()), tone=1.0 + 0.06 * rng.uniform(-1, 1)))
-        # the two curtain leaders frame the opening: little hook, so the 75 mm gap holds
-        mine = [lk for lk in out if lk["side"] == side]
-        mine[0].update(lift=4.0, hook=-0.75 * mine[0]["s"], sway=0.0, blunt=1.2)
-        mine[1].update(hook=-0.1 * mine[1]["hw"])
+        S = [float(np.interp((edges[i] + edges[i + 1]) / 2, along, ss)) for i in range(len(w))]
+        DS = [float(np.interp(edges[i + 1], along, ss) - np.interp(edges[i], along, ss)) for i in range(len(w))]
+        S[0] = 0.55 * DS[0]
+        first = 0
+        mine = []
+        for size in groups:
+            ids = range(first, min(first + size, len(w)))
+            first += size
+            lead = max(ids, key=lambda i: w[i])
+            meet = S[lead]
+            base = 1.0 + 0.045 * rng.uniform(-1, 1)
+            for i in ids:
+                s, ds = S[i], DS[i]
+                front = s < 2.6
+                tip = base + (0.04 if i == lead else -0.055 * rng.uniform(0.4, 1.2))
+                if s > 3.6:
+                    tip = min(tip, 1.02) + 0.015 * math.sin(i * 2.4 + side)
+                cross = crossers.get(i, 0.0) * ds
+                mine.append(dict(
+                    layer="lock", side=side, s=s, hw=ds * (0.68 if w[i] > 1 else 0.74), tip=tip,
+                    blunt=1.5 if i == lead else 2.1, max_mm=38,
+                    lift=((5.4 if w[i] > 1 else 2.6) if front else (4.4 if w[i] > 1 else 2.4))
+                    + 0.6 * rng.uniform(-1, 1) + (2.6 if cross else 0.0),
+                    skew=0.22 * rng.uniform(-1, 1), crease=1.8 if w[i] > 1.25 else 0.0,
+                    sway=ds * 0.22 * rng.uniform(-1, 1), wave=rng.uniform(0.8, 1.4),
+                    drift=cross if cross else ds * 0.3 * rng.uniform(-1, 1),
+                    hook=(meet - s) * 0.75, phase=float(rng.random()), tone=1.0 + 0.07 * rng.uniform(-1, 1)))
+        # the first lock is the visible edge of the curtain: it follows g0 to its point
+        mine[0].update(lift=4.0, tip=1.04, hook=-0.7 * mine[0]["s"], sway=0.0, drift=0.0, blunt=1.2)
+        for k, (tip, past) in enumerate(((0.66, 0.24), (0.86, 0.24), (1.05, 0.17)), 1):
+            mine[k].update(tip=tip, blunt=1.2, hook=-(mine[k]["s"] + past) + mine[k]["hw"] * 0.3, drift=0.0,
+                           sway=0.0, low=-past)
+        out += [lk for lk in mine if stage != "front" or lk["s"] <= 4.0]
     return out
 
 
 def accent_specs(M):
     rng = np.random.default_rng(SEED + 5)
     out = []
-    for side, s, tip, w in ((1, .55, 1.05, 6), (1, 1.55, 0.98, 6.5), (1, 3.4, 0.95, 5), (1, 6.3, 0.99, 6),
-                            (-1, .9, 1.02, 5.5), (-1, 2.2, 0.97, 6), (-1, 4.7, 1.02, 5), (-1, 7.3, 0.99, 6)):
-        out.append(dict(layer="accent", side=side, s=s, hw=0.2, tip=tip, max_mm=w, lift=6.0 + rng.uniform(-.6, .6),
-                        skew=0.0, crease=0.0, sway=0.14 * rng.uniform(-1, 1), wave=1.6, hook=0.16 * rng.uniform(-1, 1),
-                        phase=float(rng.random()), tone=1.04, t0=0.12))
+    # thin strands riding across the locks
+    for side, s, tip, w, drift in ((1, 2.2, 1.02, 8, .5), (1, 4.8, 1.0, 8, -.55), (-1, 2.6, 1.0, 8, -.5),
+                                   (-1, 6.2, 1.0, 8, .5)):
+        out.append(dict(layer="accent", side=side, s=s, hw=0.2, tip=tip, max_mm=w, lift=5.6 + rng.uniform(-.5, .5),
+                        skew=0.0, crease=0.0, sway=0.08 * rng.uniform(-1, 1), wave=1.3, drift=drift, hook=0.0,
+                        phase=float(rng.random()), tone=1.04, t0=0.05))
+    # short tufts from the part and whorl whose tips lift off the crown
+    for side, s, tip, w, flick in ((1, 3.6, .50, 10, 5), (-1, 3.3, .42, 9, 6), (1, 5.6, .34, 9, 7),
+                                   (-1, 4.9, .48, 9, 5)):
+        out.append(dict(layer="accent", side=side, s=s, hw=0.3, tip=tip, max_mm=w, lift=5.0, flick=flick,
+                        skew=0.0, crease=0.0, sway=0.0, wave=1.0, drift=0.25 * rng.uniform(-1, 1), hook=0.0,
+                        phase=float(rng.random()), tone=1.04, t0=0.04))
     return out
+
+
+def make_sideburn(M, mesh, side, rings=8, sides=4):
+    """Short tapering tuft in front of the ear, rooted under the curtain."""
+    H = M.H
+    pts = []
+    for az, z, h, w in ((72, 1.7350, 4, 10.0), (79, 1.7070, 4, 10.5), (81, 1.6820, 3, 7.5), (78, 1.6580, 1.5, 0.6)):
+        d, hh = H.resolve(("Z", side * az, z, h))
+        skin = H.bvh.ray_cast(H.C, d, 0.4)
+        if skin[0] is not None:
+            hh = max(hh, skin[3] - H.radius(d) + h * MM * 0.6)
+        q = H.point(d, hh) - H.C
+        pts.append([q.x, q.y, q.z, w * MM])
+    c = spline(pts, rings)
+    line = [H.C + Vector(p[:3]) for p in c]
+    ids, arc = [], [0.0]
+    for i, p in enumerate(line):
+        if i:
+            arc.append(arc[-1] + (p - line[i - 1]).length)
+        tan = (line[min(i + 1, rings - 1)] - line[max(0, i - 1)]).normalized()
+        nrm = (p - H.C).normalized()
+        sd = tan.cross(nrm).normalized()
+        nn = sd.cross(tan).normalized()
+        r = float(c[i, 3])
+        ids.append([mesh.vert(p + sd * r * math.cos(a) + nn * min(r * 0.35, 0.0022) * math.sin(a), 0.99)
+                    for a in (2 * math.pi * k / sides for k in range(sides))])
+    first = len(mesh.F)
+    for i in range(rings - 1):
+        for k in range(sides):
+            q = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
+            mesh.face([ids[a][b % sides] for a, b in q], [(arc[a], b * 0.004) for a, b in q],
+                      [(arc[a] / 0.06, b * 0.3) for a, b in q])
+    ring_uv = [(0.004 * math.cos(2 * math.pi * k / sides), 0.004 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+    mesh.face(ids[0][::-1], [(u - 0.008, v) for u, v in ring_uv], [(0, 0)] * sides)
+    mesh.face(ids[-1], [(u + arc[-1] + 0.008, v) for u, v in ring_uv], [(0, 0)] * sides)
+    mesh.islands.append((first, len(mesh.F)))
+    return dict(layer="sideburn", side=side, s=3.0, points=line, widths=[2 * float(w) for w in c[:, 3]],
+                faces=(first, len(mesh.F)))
 
 
 def make_stray(M, mesh, rings=12, sides=4):
@@ -697,8 +759,9 @@ def build(H, stage):
             locks.append(lk)
     if stage == "all":
         for lk in accent_specs(M):
-            make_lock(M, mesh, lk, rings=10)
+            make_lock(M, mesh, lk, rings=8)
             locks.append(lk)
+        locks += [make_sideburn(M, mesh, 1), make_sideburn(M, mesh, -1)]
         locks.append(make_stray(M, mesh))
     for i, lk in enumerate(locks):
         lk["id"] = "%s_%02d" % (lk["layer"], i)
@@ -786,10 +849,17 @@ def check(H, o, locks, mesh, mass_faces):
     main = [lk for lk in locks if lk["layer"] == "lock"]
     widths = [1000 * max(lk["widths"]) for lk in main]
     v = np.array([p[:] for p in co])
+    by_z = {}
+    for z in (1.64, 1.66, 1.68, 1.70, 1.72, 1.74, 1.76, 1.78):
+        band = v[np.abs(v[:, 2] - z) < 0.006]
+        by_z["%.2f" % z] = [round(1000 * float(band[:, 0].max())), round(-1000 * float(band[:, 0].min()))] if len(band) else None
+    M_ = Map(H)
+    edge = [[round(1000 * p.x), round(p.z, 3)] for p in (M_.point(1, 0, t) for t in np.linspace(0, 1, 11))]
+    print("EDGE g0 (x mm, z)", edge, "HALFWIDTH [left,right] by z", by_z)
     side_tips = {}
     for name, sg in (("left", 1), ("right", -1)):
-        front = [lk for lk in locks if lk["layer"] != "stray" and lk["side"] == sg and lk["s"] <= 3.3]
-        side_tips[name] = round(min(float(lk["points"][-1].z) for lk in front), 4)
+        front = [lk for lk in locks if lk["layer"] not in ("stray", "sideburn") and lk["side"] == sg and lk["s"] <= 3.3]
+        side_tips[name] = round(min((float(lk["points"][-1].z) for lk in front), default=0), 4)
     low = {}
     for name, sel in (("left", v[:, 0] > H.eye_outer), ("right", v[:, 0] < -H.eye_outer)):
         front = sel & (v[:, 1] < H.C.y - 0.045)
@@ -886,6 +956,8 @@ def sheet(folder, path, views):
             a = (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
         tiles.append(a)
         bpy.data.images.remove(img)
+    if len(tiles) > 4:
+        tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 4)
     rows = [np.concatenate(tiles[i:i + 4], 1) for i in range(0, len(tiles), 4)]
     full = np.concatenate(rows[::-1], 0).astype(np.float32)
     img = bpy.data.images.new("sheet", full.shape[1], full.shape[0], alpha=True)
