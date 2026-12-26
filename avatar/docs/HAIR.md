@@ -39,23 +39,50 @@ O arquivo do corpo é apenas lido. Saídas: `hair.blend` (os três objetos, text
 ## Camadas
 
 ```
-        AV_Hair_Cards   bordas: linha da testa, risca, pontas da franja, costeletas,
-        (MASK, 2 faces)         sobre as orelhas, nuca e 3 fios esvoaçantes
-   ┌──────────────────────┐
-   │   AV_Hair_Locks      │   24 peças: 23 mechas grandes + 1 fio solto (definem a silhueta)
-   │  ┌────────────────┐  │
-   │  │  AV_Hair_Base  │  │   casca lisa com o volume do corte; borda afina até a pele
-   │  │    (cabeça)    │  │
+AV_Hair_Cards   degradê das laterais e nuca, costeletas, linha da testa, pontas das mechas, 18 fios soltos
+AV_Hair_Locks   mechas modeladas: franja (frente), três níveis atrás, camada lateral, redemoinho, peças soltas
+AV_Hair_Base    casca: volume do topo e a espessura do degradê, a partir da borda (HEM)
 ```
+
+## Mapa do corte por zona
+
+Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pelos marcos (ver *Refit*).
+
+| Zona | Como é construída | Pontas / borda |
+|---|---|---|
+| Franja (az 0–50) | mechas `L1–L4`, `R1–R4`, fio `S1`, duas subpontas em `FL2 FL3 FR2 FR3` | altura dos olhos nas laterais |
+| Topo e crista lateral | `U` (7 por lado) sobre `M` (6 por lado) | `U` z1728–1760, `M` z1736–1754 |
+| Têmpora | `T` (3 por lado) sob o fim da franja | z1678–1696 |
+| Redemoinho | `K0–K9`, uma espiral horária, centro 10 mm à direita (`WHORL`) | emplumadas |
+| Atrás | `B1` (6), `B2` (7), `B3` (7), do nível de baixo para o de cima | z≈1690 / 1712 / 1737 |
+| Contorno | `X0–X5`, mechas finas levantadas na coroa e na crista | — |
+| Costeleta | casca + cards curtos | base z1662, quadrada e macia |
+| Sobre a orelha | arco da casca + cards | z1704 (cerca de 9 mm acima da orelha) |
+| Atrás da orelha e nuca | queda curta, curva para a nuca, U levemente afilado | casca z1609, cards até z1600 |
+
+## Tabela do degradê
+
+Espessura total (mm) sobre a pele, por altura acima da borda (`TAPER_SIDE`, `TAPER_BACK`):
+
+| Altura acima da borda | 0 | 10 | 20 | 32 | 46 | 56 | 71 | 91 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Lateral | 0,7 | 3 | 5 | 8 | 11 | 14 | — | — |
+| Nuca (centro) | 0,5 | 1 | 1,5 | 2 | 2,75 | 3,5 | 5 | 9 |
+
+Na lateral a casca é até 4 mm mais fina acima de 30 mm, porque as mechas somam a sua profundidade. A transição
+para a espessura do topo (`THICK`) vem depois do último valor. Tesoura baixa, sem máquina zero.
+
+Os cards do degradê formam sete fileiras (`CARD_ROWS`: ponta acima da borda, comprimento, afastamento), com meia
+peça de deslocamento entre fileiras e direção para baixo e para trás.
 
 ## Triângulos
 
-| Objeto | Triângulos | Meta | Material |
-|---|---:|---|---|
-| `AV_Hair_Base` | 1240 | 1000–1500 | `AVM_HairCards` (a borda se desfaz em fios) |
-| `AV_Hair_Locks` | ~5340 | 3500–5500 | `AVM_Hair` |
-| `AV_Hair_Cards` | 1784 | 1000–2500 | `AVM_HairCards` |
-| **Total** | **~8370** | 6000–10000 | |
+| Objeto | Triângulos | Material |
+|---|---:|---|
+| `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
+| `AV_Hair_Locks` | ~12000 | `AVM_Hair` |
+| `AV_Hair_Cards` | ~3980 | `AVM_HairCards` |
+| **Total** | **~18800** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 
@@ -72,17 +99,23 @@ Tudo é escrito em coordenadas relativas à cabeça:
 
 | Nome | Significado | Faixa segura |
 |---|---|---|
-| `HEM` | altura `u` da borda da casca por `az` | ±0.06 do valor atual |
-| `THICK` / `AZ` | espessura (mm) da casca por elevação e azimute | 1–30 |
+| `HEM` | altura `u` da borda da casca por `az` (cabeça de desenho) | ±0.04 |
+| `COLS` | colunas da casca, juntas na costeleta e atrás da orelha | manter 80 |
+| `THICK` / `AZ` | espessura (mm) do topo e da frente por elevação e azimute | 1–30 |
+| `TAPER_SIDE`, `TAPER_BACK` | tabela do degradê | ±1,5 mm |
+| `layered()` | mechas por nível: raiz, ponta (`az`, altura), largura, `lift` | |
+| `CARD_ROWS`, `over` | fileiras do degradê e quanto passam da borda | `over` 2–7 mm |
+| `EAR_OUT`, `EAR_STEP` | detecção da orelha | 2–5 mm |
+| `REF_Z`, `REF_AZ` | marcos medidos na cabeça de desenho | não mudar |
 | `FULLER_LEFT` | fator de volume do lado esquerdo | 1.00–1.12 |
 | risca (`0.32` em `thickness`) | profundidade do vale da risca | 0.2–0.5; acima disso o topo vira coração |
 | `LOCKS` | por mecha: nome, largura (mm), torção (graus), pontos `(az, el, lift)` | largura 14–40; lift −2 a 17 |
 | `WIDTH`, `MAX_WIDTH` | escala e teto da largura das mechas | 1.0–1.3; 30–40 |
 | `SWAY` | curva em S de cada mecha (mm) | −8 a 8 |
 | `SEG` | segmentos ao longo da mecha | 10–18 |
-| `make_base(cols, rows)` | resolução da casca; `cols` deve ser múltiplo de 5 | 30×12 a 45×18 |
-| `FRINGE`, `OTHER_TIPS` | mechas que recebem cards na ponta | |
-| `FLY` | caminhos dos fios esvoaçantes | 3–4; lift até 6, senão parecem arame |
+| `make_base(rows)` | fileiras da casca | 16–20 |
+| `FRINGE` e nomes `B M U K` | mechas que recebem cards na ponta | |
+| `FLY` | fios soltos (raiz, ponta, `lift`) | 14–20; lift até 3, senão parecem arame |
 | `FADE` | graus de esmaecimento acima da borda da casca, por `az` | 5–30 (curto na testa, senão surge uma mancha clara na risca) |
 | `FADE_U` | U do atlas onde o esmaecimento começa; igual a `BASE_FADE` no bake | 0.7–0.85 |
 | `BLUNT` | quanto a ponta de cada mecha afina (padrão 0.88; menor = ponta menos fina) | 0.55–0.9 |
@@ -92,8 +125,8 @@ Tudo é escrito em coordenadas relativas à cabeça:
 
 ### Como mudar
 
-- **Comprimento:** mova os últimos pontos das mechas (`el` menor = mais comprido). Para nuca e costeletas, ajuste
-  `HEM` e, em `make_cards`, `down` (quanto os cards passam da borda).
+- **Comprimento:** na frente, os últimos pontos das mechas; nos lados e atrás, a altura da ponta em `layered()`;
+  nuca e costeletas, `HEM` e `over`.
 - **Abertura da franja:** últimos três pontos de `L1`, `L2`, `R1`, `R2`. `az` maior abre mais. Confira
   `opening_mm.brow` em `stats.json` (meta ~75) e `eye_covered_pct` (meta 0).
 - **Volume:** `THICK` para o conjunto; `lift` dos pontos do meio de cada mecha para o contorno.
@@ -122,8 +155,8 @@ v 0.250 ├───────────────────────
 v 0.125 ├───┬───┬───┬───┬───┬───┬───┬──────┤
         │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │  7   │  cards de 256×256, com alfa
 v 0.000 └───┴───┴───┴───┴───┴───┴───┴──────┘
-          0–2: borda (fios finos, comprimentos muito variados, pontas no tom da pele)
-          3–5: pontas de mecha (convergem)        6–7: fios esvoaçantes
+          0: restolho (único com pele entre os fios)   1: curto   2: médio
+          3–5: pontas de mecha      6: fios soltos      7: linha da testa
 ```
 
 | Arquivo | Conteúdo |
@@ -160,37 +193,45 @@ Atributos por primitiva: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`. Cards e 
 personalizadas (superfície + direção radial, sem apontar para baixo), para sombrear como uma massa só; as mechas
 usam normais parcialmente radiais (`SHEEN_MIX`).
 
+As imagens do atlas são lidas como `CHANNEL_PACKED` (alfa reto); pré-multiplicadas, as bordas dos cards ficam
+pretas. Em câmera ortográfica, use `clip_start`/`clip_end` justos (ex.: 0,8 e 2,0): com 0,1–1000 o EEVEE perde
+precisão e desenha traços pretos entre cards sobrepostos.
+
 A anisotropia é um complemento: o visual foi ajustado para funcionar sem ela. Não foi verificado se o EEVEE a
 mostra, nem em um visualizador web.
 
 ## Refit em outra cabeça
 
-1. Gere o corpo novo e rode `hair.py --body NOVO.blend --out DIR`.
-2. Confira em `stats.json`: `eye_covered_pct` = 0, `opening_mm.brow` ≈ 75, `degenerate_faces` = 0.
-3. Olhe `sheet.png`.
+1. Rode `hair.py --body NOVO.blend --out DIR`.
+2. Confira em `stats.json`: `eye_covered_pct` = 0, `opening_mm.brow` ≈ 70–80, `degenerate_faces` = 0.
+3. Olhe `sheet.png`, principalmente a costeleta contra a orelha.
 
-O script usa de `AV_Body`, `AV_Eye_L` e `AV_Brows` o raio do couro cabeludo (por raios), a altura dos olhos, o
-topo do crânio, a meia-largura da cabeça e as sobrancelhas. Testado nas cabeças `variants/C` e `variants/before`
-sem editar parâmetros.
+Não há índices de vértice: as orelhas são achadas pela forma (o que se destaca da lateral da cabeça) e, com o
+topo do crânio, dão o pé e o topo da orelha e o azimute da frente e de trás dela. `HEM`, colunas, pontas das
+mechas e cards, escritos na cabeça de desenho, são deslocados por esses marcos (`Head.wz`, `Head.wa`). A franja
+segue as coordenadas relativas antigas. Testado na cabeça de desenho e na cabeça natural nova, que tem outra
+contagem de vértices.
 
 ## Plano de LOD (ainda não implementado)
 
 | Nível | Conteúdo | Triângulos aproximados |
 |---|---|---:|
-| LOD0 | atual | 8900 |
-| LOD1 | `SEG=10`, sem a camada superior dos cards e sem fios esvoaçantes | 5000 |
-| LOD2 | casca base + mechas fundidas (`SEG=6`, sem faces de baixo), sem cards, atlas 512 | 2000 |
+| LOD0 | atual | 19000 |
+| LOD1 | `SEG` menor, sem níveis `T`/`X` e sem fios soltos | 10000 |
+| LOD2 | casca + mechas fundidas, sem cards, atlas 512 | 4000 |
 
 ## Limites conhecidos
 
-- A transição para a pele na nuca e nas laterais é feita no próprio cabelo (cor e fios); um degradê pintado na pele
-  ficaria melhor (módulo do corpo). `SKIN_FADE` é uma cor fixa e não acompanha a textura da pele.
-- Sob luz lateral dura aparece uma emenda fina entre as duas fileiras de cards da nuca.
-- Os fios esvoaçantes são tão discretos que quase não aparecem.
+- O degradê é de espessura: a pele quase não aparece entre os fios, e as fileiras de cards ainda se percebem de
+  perto na lateral e na nuca.
+- A base da costeleta tem cantos em degraus, com pequenos tocos de card.
+- Na cabeça nova, o contorno de trás fica 5–10 mm aquém das profundidades do cabeleireiro (só as alturas são
+  deslocadas pelos marcos) e a coroa foi baixada de propósito.
+- O centro do topo da casca ainda pode ler como um segundo redemoinho na vista de cima.
+- Os fios soltos aparecem pouco a 400 px.
 - Em contraluz o cabelo fica quase preto.
-- O teste de olho coberto trata a casca base como opaca.
+- `audit/hemtest.py` é um protótipo que edita o código antigo por texto; não roda contra o `hair.py` atual.
 - As mechas não têm ossos nem física.
-- São três objetos, `AV_Hair_Base`, `AV_Hair_Locks` e `AV_Hair_Cards` (não existe `AV_Hair`).
 - `hair.blend` referencia `avatar/textures` por caminho relativo; mova os dois juntos.
 
 ## Solução de problemas
@@ -198,8 +239,9 @@ sem editar parâmetros.
 | Sintoma | Causa provável | Correção |
 |---|---|---|
 | Olho coberto | ponta de `L1/L2/R1/R2` baixa ou perto do centro | aumentar `az` dos últimos pontos |
+| Traços pretos entre cards | recorte largo da câmera ou textura pré-multiplicada | ver *Grafo de materiais* |
 | Retângulos escuros nos cards | alfa sem esmaecer a raiz | manter `fade` em `hair_bake.py`, `--rebake` |
-| Dentes de pente na nuca | cards de borda convergindo | tiles 0–2 com `gather` baixo e comprimento variado |
+| Costeleta sobre a orelha | marco da frente da orelha errado | conferir `Head.az_knots`, `EAR_STEP` |
 | Faixa escura na borda | cards mais escuros que a base | faixa `along` dos cards (0.80–1.00) |
 | Topo em formato de coração | risca funda ou lift alto em `L4/R4` | reduzir |
 | Fios parecem arame | `FLY` com lift alto | reduzir |

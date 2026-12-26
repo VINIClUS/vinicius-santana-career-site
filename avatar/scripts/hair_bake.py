@@ -37,7 +37,8 @@ NORMAL_STRENGTH = 0.75
 ROUGH_LO, ROUGH_HI = 0.58, 0.70
 LOCK_STRIPS = [(256 * (2 + i), 256) for i in range(6)]     # (bottom px, height px)
 BASE_STRIP = (256, 256)
-SKIN_FADE = (0x7C, 0x52, 0x3E)         # short hair over skin: the hem and card tips lean towards this
+SKIN_FADE = (0x80, 0x5A, 0x48)         # skin showing between very short hair: end of the shell and stubble only
+SKIN_BASE, SKIN_STUBBLE = 0.22, 0.18    # most lean towards it (under 25 %)
 BASE_FADE = 0.75                       # U where the base strip starts to lean towards the skin
 BASE_BREAK = 0.87                      # U where it starts to break up into threads
 CARD_TILES = 8                                             # along the bottom row, 256 px each
@@ -84,13 +85,14 @@ def strip_strands(V, F, A, rng, y0, h, clumps, per_clump):
 
 def card_strands(V, F, A, rng, x0, kind):
     """Card tile: dense at the root (left), strands of uneven length thinning to points."""
-    # 0-2 hem (parallel strands of very uneven length), 3-5 lock ends (gathering to a point), 6-7 flyaways
-    count, spread, long = [(100, 112, .98), (88, 108, .98), (112, 116, .95), (55, 80, .98),
-                           (38, 70, .96), (46, 96, .9), (9, 30, .98), (5, 22, .99)][kind]
+    # 0 stubble, 1 short, 2 medium (taper cards), 3-5 lock ends (gathering to a point), 6 flyaways, 7 forehead edge
+    count, spread, long = [(150, 116, .98), (120, 114, .98), (100, 112, .97), (55, 80, .98),
+                           (38, 70, .96), (46, 96, .9), (9, 30, .98), (112, 116, .95)][kind]
+    kind = 2 if kind == 7 else kind
     gather = 0.06 if kind < 3 else 0.55
     n = 24
     for i in range(count):
-        length = long * (rng.uniform(0.05 if kind < 2 else 0.2, 1.0) if kind < 3 else rng.uniform(0.55, 1.0) ** 0.6) * 256
+        length = long * (rng.uniform([0.25, 0.35, 0.45][kind], 1.0) if kind < 3 else rng.uniform(0.55, 1.0) ** 0.6) * 256
         s = np.linspace(0, 1, n)
         off = rng.uniform(-1, 1) * spread
         if kind >= 6:
@@ -263,6 +265,7 @@ def bake(out):
     height = data[..., 0] * (data[..., 3] > 0.5)
     ao = np.clip(1.0 + 2.6 * (height - blur(height, 7)) + 0.9 * (height - blur(height, 28)), 0.45, 1.0)
     ao = np.where(alpha > 0.02, ao, 1.0)
+    ao[:BASE_STRIP[0]] = np.maximum(ao[:BASE_STRIP[0]], 0.86)         # deep AO on fine cards reads as black dashes
     rnd, along = data[..., 1], data[..., 2]
     # strands keep their own values; only alpha-weighted so that card edges stay clean
     rnd = np.where(normal[..., 3] > 0.3, rnd, 0.5)
@@ -271,6 +274,7 @@ def bake(out):
     u_img[:BASE_STRIP[0]] = tiles[None, :]
     along = np.where(normal[..., 3] > 0.3, along, u_img)
     along[:BASE_STRIP[0]] = 0.80 + 0.20 * along[:BASE_STRIP[0]]       # card roots match what they lie on
+    along[:BASE_STRIP[0], 256:768] -= 0.22                  # taper cards (tiles 1, 2) lie on a darker part of the shell
     fade = np.clip((tiles - 0.01) / 0.2, 0, 1)
     alpha[:BASE_STRIP[0]] *= 0.25 + 0.75 * fade[None, :]
 
@@ -290,12 +294,9 @@ def bake(out):
     end = BASE_BREAK + (1.0 - BASE_BREAK) * noise
     alpha[y0:y0 + h] = (x[None, :] < end).astype(np.float32)
     k = np.clip((x - BASE_FADE) / (1.0 - BASE_FADE), 0, 1)
-    colour[y0:y0 + h] += (skin - colour[y0:y0 + h]) * (0.48 * k)[None, :, None]
-    # hem tiles: the same lean towards the skin over their outer half
-    k = np.clip(0.42 + 0.58 * tiles / 0.8, 0, 1)
-    k[np.arange(N) >= 3 * 256] = 0
-    k[2 * 256:3 * 256] *= 0.6                               # the upper card layer leans less
-    colour[:y0] += (skin - colour[:y0]) * (0.62 * k)[None, :, None]
+    colour[y0:y0 + h] += (skin - colour[y0:y0 + h]) * (SKIN_BASE * k)[None, :, None]
+    # only the stubble tile shows skin between its strands: on every tile it would repeat as a band per card row
+    colour[:y0, :256] += (skin - colour[:y0, :256]) * (SKIN_STUBBLE * np.clip(tiles[:256] / 0.8, 0, 1))[None, :, None]
     colour = dilate(np.clip(colour, 0, 1), alpha)
 
     n = normal[..., :3] * 2 - 1
