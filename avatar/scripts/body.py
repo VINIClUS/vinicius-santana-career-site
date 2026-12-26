@@ -16,6 +16,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, "avatar/work/body")
 MOLE_SIDE = 1          # +1 = character's left (image right in sheet 7); flip if the photo was mirrored
 HEIGHT = 1.80
+COLOUR_LIGHT = 0.8
+EYE_DROP, BROW_DROP = 0.002, 0.005
+MOLE_AT, MOLE_VERT = (0.043, 1.594), 11837     # |x|, z on the final skin; cage vertex that carries its motion
 N_BODY = 13380         # base-mesh vertices [0, N_BODY) are the body; the rest are helpers/joints
 
 MACROS = dict(gender=1.0, age=0.5, muscle=0.92, weight=0.55, proportions=0.95, height=0.6)
@@ -324,6 +327,71 @@ def relax_offset(co, faces):
     return out - co
 
 
+def judge2_offset(co):
+    """Round-2 judge fixes as constant offsets in final space (after the 0.95 head scale): brow ridge, nose,
+    upper lip, under-eye bag, lower jaw. Head skin only; face-target deltas are unaffected."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    sx, ax = np.sign(x), np.abs(x)
+    P = np.c_[ax, y, z]
+    d = np.zeros_like(co)
+    # brow ridge 5 mm down (nothing below z 1.6865: upper lid stays)
+    d[:, 2] -= 0.005 * smooth(1.6865, 1.699, z) * smooth(1.737, 1.709, z) * smooth(0.0, 0.016, ax) \
+        * smooth(0.075, 0.060, ax) * smooth(-0.095, -0.125, y)
+    # nose: wings 2 mm out per side, tip 3 mm up, nostril base fixed
+    d[:, 0] += sx * 0.002 * smooth(0.004, 0.012, ax) * smooth(0.024, 0.017, ax) * smooth(1.627, 1.636, z) \
+        * smooth(1.660, 1.648, z) * smooth(-0.144, -0.155, y)
+    d[:, 2] += 0.003 * gauss(P, (0.0, -0.177, 1.643), (0.012, 0.014, 0.011)) * smooth(1.628, 1.637, z)
+    # upper lip: red part 2 mm taller, bulge above it 2 mm back; slit and corners fixed
+    front = smooth(-0.155, -0.160, y)
+    border = np.interp(ax, [0.0, 0.004, 0.008, 0.012, 0.018], [1.6146, 1.6165, 1.6174, 1.6168, 1.6150])
+    slit = 1.6090
+    rise = np.where(z < border, np.clip((z - slit) / (border - slit), 0, 1),
+                    smooth(0.0, 1.0, (1.6275 - z) / (1.6275 - border)))
+    d[:, 2] += 0.002 * rise * smooth(0.019, 0.010, ax) * front
+    d[:, 1] += 0.002 * smooth(1.6130, 1.6170, z) * smooth(1.628, 1.621, z) * smooth(0.024, 0.010, ax) * front
+    # under-eye bag halved: roll below the lid back, hollow under it forward; lid margin fixed
+    bag = np.interp(z, [1.643, 1.650, 1.655, 1.659, 1.662, 1.664, 1.6655, 1.6669, 1.6683, 1.6712],
+                    [0, -1.5, -3.6, -4.5, -4.3, -3.2, -1.2, 0.3, 0.8, 0]) * 0.001
+    d[:, 1] += bag * smooth(0.013, 0.024, ax) * smooth(0.052, 0.042, ax) * smooth(-0.135, -0.143, y)
+    # lower jaw 3 mm in per side, gone by the mouth line; chin height unchanged
+    d[:, 0] -= sx * 0.003 * smooth(1.544, 1.560, z) * smooth(1.600, 1.586, z) * smooth(0.012, 0.042, ax) \
+        * smooth(0.11, 0.085, ax) * smooth(-0.045, -0.075, y)
+    d[N_BODY:] = 0
+    return d
+
+
+def youth_offset(co, faces):
+    """Read as 21-24: softer nasolabial, under-eye and brow ridge, fuller mid-cheek and lips, tighter
+    jaw-to-neck line, slimmer neck, more upper lid showing. Jaw width and chin stay. Head skin only."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    sx, ax = np.sign(x), np.abs(x)
+    P = np.c_[ax, y, z]
+    w = 0.8 * gauss(P, (0.022, -0.152, 1.622), (0.009, 0.030, 0.015))                       # nasolabial
+    w = np.maximum(w, 0.8 * gauss(P, (0.033, -0.150, 1.661), (0.018, 0.030, 0.007)))        # under eye
+    w = np.maximum(w, 0.6 * gauss(P, (0.032, -0.155, 1.699), (0.028, 0.035, 0.008)))        # brow ridge
+    w = np.maximum(w, 0.7 * gauss(P, (0.028, -0.095, 1.538), (0.030, 0.045, 0.012)))        # under jaw
+    w[N_BODY:] = 0
+    d = laplacian(co, faces, w, 14) - co
+    cheek = gauss(P, (0.043, -0.135, 1.642), (0.017, 0.035, 0.017))
+    d += np.c_[sx * 0.5, -0.85 * np.ones(len(co)), np.zeros(len(co))] * (0.0020 * cheek)[:, None]
+    d[:, 2] += 0.0022 * gauss(P, (0.012, -0.092, 1.534), (0.030, 0.035, 0.011))             # under chin up
+    neck = smooth(1.512, 1.530, z) * smooth(1.562, 1.540, z) * smooth(-0.095, -0.065, y) * smooth(0.090, 0.072, ax)
+    d[:, 0] -= x * 0.045 * neck
+    d[:, 1] -= 0.0010 * gauss(P, (0.0, -0.166, 1.6075), (0.017, 0.012, 0.0085))             # fuller lips
+    d[:, 2] -= 0.0009 * gauss(P, (0.0, -0.166, 1.5985), (0.014, 0.012, 0.0040))
+    d[:, 2] += 0.0007 * gauss(P, (EYE_X + 0.0006, -0.155, 1.6855), (0.011, 0.012, 0.0022))  # upper lid margin
+    d[:, 1] += 0.0011 * gauss(P, (EYE_X + 0.002, -0.158, 1.6912), (0.015, 0.012, 0.0030))   # less hooding
+    # close the slit near the mouth corners: lift the lower-lip margin (vertex list: +X side, mirrored)
+    lift = np.zeros(len(co))
+    lift[[7265, 7236, 7237, 7230, 7231, 7266, 7281, 7258, 7197, 7198, 7206, 7251, 7203, 7205, 7252, 7202, 7274]] = 1.0
+    lift[[7232, 7259, 7199, 7200]] = 0.45
+    for i in np.nonzero(lift)[0]:
+        lift[int(np.argmin(np.linalg.norm(co[:N_BODY] - co[i] * (-1, 1, 1), axis=1)))] = lift[i]
+    d[:, 2] += lift * np.interp(ax, [0.011, 0.014, 0.018, 0.021, 0.024, 0.027], [0.0, 0.0006, 0.0015, 0.0022, 0.0021, 0.0])
+    d[N_BODY:] = 0
+    return d
+
+
 def blink_fix(rest, delta):
     """Corrective for the eyeBlink targets on this face: one level, even lid line (the raw target closes
     stepped and climbs ~5 mm at the inner third). rest, delta: full-mesh final-space arrays. Returns delta."""
@@ -471,7 +539,7 @@ def srgb(hex_):
 
 PALETTE = {"AVM_Skin": ("E0A07C", 0.55), "AVM_Hair": ("241914", 0.5),
            "AVM_Tank": ("171717", 0.8), "AVM_Denim": ("2F4E82", 0.8), "AVM_ShoeDark": ("1C1D1F", 0.6),
-           "AVM_EyeWhite": ("EDE8E4", 0.3), "AVM_Iris": ("4A2A17", 0.25), "AVM_Pupil": ("0C0806", 0.2),
+           "AVM_EyeWhite": ("F5F2EF", 0.25), "AVM_Iris": ("4A2A17", 0.25), "AVM_Pupil": ("0C0806", 0.2),
            "AVM_Teeth": ("E8E2D6", 0.35), "AVM_Tongue": ("B4605C", 0.5), "AVM_Mole": ("5A3526", 0.6)}
 
 
@@ -591,11 +659,9 @@ def make_brows(body_bvh, eye_l, k):
     return o
 
 
-def make_mole(body_bvh, pre, final):
-    """Small disc on the vertex found on the pre-sculpt cheek; returns that vertex index."""
-    target = np.array((MOLE_SIDE * 0.0455, -0.140, EYE_Z - 0.078))
-    i = int(np.argmin(np.linalg.norm(pre[:N_BODY] - target, axis=1)))
-    loc, nrm, _, _ = body_bvh.find_nearest(Vector(final[i]))
+def make_mole(body_bvh):
+    """Small disc on the skin at MOLE_AT; returns the cage vertex used for its motion."""
+    loc, nrm = front_hit(body_bvh, MOLE_SIDE * MOLE_AT[0], MOLE_AT[1])
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.0022)
     rot = Vector((0, 0, 1)).rotation_difference(nrm)
@@ -606,7 +672,7 @@ def make_mole(body_bvh, pre, final):
     me.materials.append(mat("AVM_Mole"))
     o = bpy.data.objects.new("AV_Mole", me)
     bpy.context.scene.collection.objects.link(o)
-    return i
+    return MOLE_VERT
 
 
 # ---------------------------------------------------------------- hair
@@ -639,6 +705,14 @@ def make_hair(body_bvh, eye, k):
         h += 0.0028 * math.sin(math.radians(az) * 29) + 0.0022 * math.sin(math.radians(az) * 47 + 1.3)
         return ez + h * k
 
+    def shell_th(d, p, az, t):
+        top = float(smooth(ez + 0.050 * k, ez + 0.105 * k, np.array(p.z)))
+        low = float(smooth(ez - 0.050 * k, ez + 0.020 * k, np.array(p.z)))
+        th = (0.0072 + 0.0110 * top + 0.002 * top * max(0.0, math.sin(math.radians(az)))) * (0.45 + 0.55 * low)
+        th *= 0.08 + 0.92 * float(smooth(0.0, 0.22, np.array(t)))
+        part = math.exp(-(((az + 180) % 360 - 180 + 17) / 7.0) ** 2) * (1 if math.cos(math.radians(az)) > 0 else 0)
+        return th * (1 - 0.45 * part) * k
+
     NA, NE = 120, 14
     verts, faces = [], []
     for i in range(NA):
@@ -654,22 +728,28 @@ def make_hair(body_bvh, eye, k):
             el = hi + (90 - hi) * t
             d = vec(az, el)
             p = surface(d)
-            top = float(smooth(ez + 0.050 * k, ez + 0.105 * k, np.array(p.z)))
-            low = float(smooth(ez - 0.050 * k, ez + 0.020 * k, np.array(p.z)))
-            th = (0.0072 + 0.0068 * top + 0.002 * top * max(0.0, math.sin(math.radians(az)))) * (0.45 + 0.55 * low)
-            th *= 0.08 + 0.92 * float(smooth(0.0, 0.22, np.array(t)))
-            part = math.exp(-(((az + 180) % 360 - 180 + 17) / 7.0) ** 2) * (1 if math.cos(math.radians(az)) > 0 else 0)
-            th *= 1 - 0.6 * part
-            verts.append(p + d * th * k)
-    verts.append(surface(vec(0, 90)) + vec(0, 90) * 0.008)
+            verts.append(p + d * shell_th(d, p, az, t))
+    verts.append(surface(vec(0, 90)) + vec(0, 90) * 0.012)
     for i in range(NA):
         i2 = (i + 1) % NA
         for j in range(NE - 1):
             faces.append([i * NE + j, i2 * NE + j, i2 * NE + j + 1, i * NE + j + 1])
         faces.append([i * NE + NE - 1, i2 * NE + NE - 1, len(verts) - 1])
 
-    def lock(cps, width, lift=0.010, flat=0.44, seed=0, n=12, m=8, root=0.45):
-        """cps: [(az, el, extra lift)], a tapered chunk lying on the scalp."""
+    def lock(cps, width, lift=0.010, flat=0.44, seed=0, n=12, m=8, root=0.45, tip=None):
+        """cps: [(az, el, extra lift)], a tapered chunk lying on the scalp. The root starts under the shell.
+        tip: height of the tip above the lowered brow top; the last control point's elevation is solved."""
+        if tip is not None:
+            target = ez - BROW_DROP + 0.0258 + tip
+            a_, _, x_ = cps[-1]
+            d_h = (0.0058 + lift * math.sin(math.pi * 0.92) + x_) * k
+            lo, hi = -20.0, 60.0
+            for _ in range(20):
+                mid = (lo + hi) / 2
+                d = vec(a_ + 2.5 * noise(seed, len(cps) - 1), mid + 2.0 * noise(len(cps) - 1, seed))
+                if (surface(d) + d * d_h).z < target: lo = mid
+                else: hi = mid
+            cps = cps[:-1] + [(a_, hi, x_)]
         ctr = [(*vec(a + 2.5 * noise(seed, q), e + 2.0 * noise(q, seed)), x) for q, (a, e, x) in enumerate(cps)]
         path = catmull(ctr, n)
         pts, nrms = [], []
@@ -677,7 +757,13 @@ def make_hair(body_bvh, eye, k):
             t = i / (n - 1)
             d = Vector((c[0], c[1], c[2])).normalized()
             h = (0.0058 + lift * math.sin(math.pi * min(1.0, 0.12 + 0.80 * t)) + c[3]) * k
-            pts.append(surface(d) + d * h)
+            p = surface(d)
+            top = float(smooth(ez + 0.050 * k, ez + 0.105 * k, np.array(p.z)))
+            h += 0.0045 * top * k * (1 - 0.5 * t)          # top volume
+            az_ = math.degrees(math.atan2(d.x, -d.y))
+            sunk = shell_th(d, p, az_, 1.0) - 0.0045 * k
+            h = sunk + (h - sunk) * float(smooth(0.0, 0.30, np.array(t)))
+            pts.append(p + d * h)
             nrms.append(d)
         base = len(verts)
         for i, (p, d) in enumerate(zip(pts, nrms)):
@@ -685,7 +771,7 @@ def make_hair(body_bvh, eye, k):
             tan = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
             side = tan.cross(d).normalized()
             up = side.cross(tan).normalized()
-            w = width * k * (1.0 if width < 0.004 else 1.18) * max(0.05, (root + (1 - root) * math.sin(math.pi * min(1.0, t / 0.8))) * (1 - t ** 3.6))
+            w = width * k * (1.0 if width < 0.004 else 1.18) * max(0.05, (root + (1 - root) * math.sin(math.pi * min(1.0, t / 0.8))) * (1 - t ** 3.6) * (0.35 + 0.65 * min(1.0, t / 0.2)))
             for j in range(m):
                 a = 2 * math.pi * j / m
                 verts.append(p + side * math.cos(a) * w + up * math.sin(a) * w * flat)
@@ -698,19 +784,19 @@ def make_hair(body_bvh, eye, k):
 
     X = 0.0
     # fringe: sweeps from the part to the character's left and ends just above the brow
-    lock([(-13, 50, X), (4, 45, 0.001), (17, 29, 0.003), (24, 10, 0.002)], 0.0150, 0.010, seed=1)
-    lock([(-10, 60, X), (14, 52, 0.002), (32, 33, 0.004), (41, 11, 0.001)], 0.0165, 0.012, seed=2)
-    lock([(-13, 46, X), (-5, 39, 0.001), (5, 26, 0.002), (8, 12, 0.002)], 0.0110, 0.008, seed=3)
-    lock([(-6, 66, X), (26, 56, 0.002), (46, 37, 0.003), (55, 16, X)], 0.0170, 0.012, seed=4)
-    lock([(-14, 52, X), (10, 41, 0.003), (27, 23, 0.004), (33, 8, 0.001)], 0.0105, 0.012, seed=5)
-    lock([(2, 57, X), (19, 42, 0.004), (33, 22, 0.004), (42, 7, 0.001)], 0.0120, 0.009, seed=8.5)
-    lock([(-8, 55, X), (1, 40, 0.004), (13, 23, 0.005), (16, 8, 0.002)], 0.0115, 0.010, seed=9.5)
-    lock([(18, 58, X), (36, 43, 0.003), (47, 25, 0.003), (50, 11, 0.001)], 0.0130, 0.008, seed=11.5)
+    lock([(-13, 50, X), (4, 45, 0.001), (17, 29, 0.003), (24, 10, 0.002)], 0.0150, 0.010, seed=1, tip=0.004)
+    lock([(-10, 60, X), (14, 52, 0.002), (32, 33, 0.004), (41, 11, 0.001)], 0.0165, 0.012, seed=2, tip=0.002)
+    lock([(-13, 46, X), (-5, 39, 0.001), (5, 26, 0.002), (8, 12, 0.002)], 0.0110, 0.008, seed=3, tip=0.006)
+    lock([(-6, 66, X), (26, 56, 0.002), (46, 37, 0.003), (55, 16, X)], 0.0170, 0.012, seed=4, tip=0.001)
+    lock([(-14, 52, X), (10, 41, 0.003), (27, 23, 0.004), (33, 8, 0.001)], 0.0105, 0.012, seed=5, tip=0.003)
+    lock([(2, 57, X), (19, 42, 0.004), (33, 22, 0.004), (42, 7, 0.001)], 0.0120, 0.009, seed=8.5, tip=0.002)
+    lock([(-8, 55, X), (1, 40, 0.004), (13, 23, 0.005), (16, 8, 0.002)], 0.0115, 0.010, seed=9.5, tip=0.004)
+    lock([(18, 58, X), (36, 43, 0.003), (47, 25, 0.003), (50, 11, 0.001)], 0.0130, 0.008, seed=11.5, tip=0.003)
     lock([(0, 62, X), (24, 50, 0.005), (38, 30, 0.004), (52, 20, 0.001)], 0.0150, 0.012, seed=12.5)
-    lock([(-9, 50, X), (7, 40, 0.004), (20, 29, 0.003), (27, 19, 0.001)], 0.0125, 0.008, seed=13.5)
-    lock([(6, 54, X), (23, 41, 0.005), (37, 29, 0.003), (46, 18, 0.001)], 0.0125, 0.008, seed=14.5)
-    lock([(-16, 52, X), (-12, 41, 0.003), (-4, 31, 0.003), (1, 21, 0.001)], 0.0095, 0.007, seed=15.5)
-    lock([(-13, 44, X), (-9, 31, 0.002), (-3, 20, 0.003), (-4, 6, 0.004)], 0.0022, 0.005, flat=0.7, seed=6)
+    lock([(-9, 50, X), (7, 40, 0.004), (20, 29, 0.003), (27, 19, 0.001)], 0.0125, 0.008, seed=13.5, tip=0.009)
+    lock([(6, 54, X), (23, 41, 0.005), (37, 29, 0.003), (46, 18, 0.001)], 0.0125, 0.008, seed=14.5, tip=0.006)
+    lock([(-16, 52, X), (-12, 41, 0.003), (-4, 31, 0.003), (1, 21, 0.001)], 0.0095, 0.007, seed=15.5, tip=0.007)
+    lock([(-13, 44, X), (-9, 31, 0.002), (-3, 20, 0.003), (-4, 6, 0.004)], 0.0022, 0.005, flat=0.7, seed=6, tip=-0.001)
     # short side of the part
     lock([(-19, 49, X), (-28, 40, 0.001), (-38, 26, 0.002), (-40, 11, X)], 0.0120, 0.007, seed=7)
     lock([(-17, 46, X), (-20, 36, 0.001), (-24, 25, 0.002), (-28, 13, X)], 0.0080, 0.006, seed=7.5)
@@ -728,6 +814,9 @@ def make_hair(body_bvh, eye, k):
             (-1, 44, 62, 80, 22), (-1, 62, 68, 100, 22), (-1, 88, 68, 124, 14), (-1, 104, 58, 142, 0),
             (1, 40, 50, 60, 24), (-1, 56, 44, 72, 20))):
         lock([(s_ * a0, e0, 0), (s_ * (a0 + a1) / 2, (e0 + e1) / 2 + 5, 0), (s_ * a1, e1, -0.002)], 0.0135, 0.0035, seed=20 + i)
+    # cover the seam between the fringe and the side hair
+    for s_ in (1, -1):
+        lock([(s_ * 36, 60, 0), (s_ * 52, 44, 0.001), (s_ * 57, 22, -0.001)], 0.0150, 0.004, seed=33)
     # sideburn wedges to mid-ear
     for s_ in (1, -1):
         lock([(s_ * 64, 28, 0), (s_ * 69, 8, 0), (s_ * 71, -19, -0.002)], 0.0075, 0.002, flat=0.3, seed=31, root=0.9)
@@ -956,6 +1045,8 @@ def build(full_body=False):
     shaped = sculpt(pre)
     shaped += relax_offset(shaped, faces)
     final = head_scale(shaped)
+    final += judge2_offset(final)
+    final += youth_offset(final, faces)
     weights, joints = rig_data(h, final)
     final = symmetrize(arm_pose(final, weights, joints))
     bpy.data.objects.remove(h)
@@ -975,11 +1066,11 @@ def build(full_body=False):
     eye = head_scale(np.array([(abs(centre[0]) + 0.0027, eye_y, centre[2])]))[0]
     radius *= HEAD_SCALE
     for side, name in ((1, "AV_Eye_L"), (-1, "AV_Eye_R")):
-        make_eye(name, eye * (side, 1, 1), radius)
+        make_eye(name, eye * (side, 1, 1) - (0, 0, EYE_DROP), radius)
 
     bvh = bvh_of(body)
-    make_brows(bvh, eye, HEAD_SCALE)
-    mole_vert = make_mole(bvh, pre, final)
+    make_brows(bvh, eye - (0, 0, BROW_DROP), HEAD_SCALE)
+    mole_vert = make_mole(bvh)
     make_hair(bvh, eye, HEAD_SCALE)
     lips(body, faces)
     make_clothes(body, final)
@@ -1088,6 +1179,35 @@ def clay():
         b.inputs["Roughness"].default_value = 0.6
 
 
+def colour_pass(cam, V):
+    """Contract-palette preview: warmer cheeks, nose and ears (temporary), restored before clay()."""
+    body = bpy.data.objects["AV_Body"]
+    a = body.data.color_attributes["av_color"]
+    old = np.empty(len(a.data) * 4, dtype=np.float32); a.data.foreach_get("color", old)
+    col = old.reshape(-1, 4).copy()
+    co = coords(body)
+    P = np.c_[np.abs(co[:, 0]), co[:, 1], co[:, 2]]
+    w = 0.55 * gauss(P, (0.045, -0.140, 1.640), (0.022, 0.040, 0.017))
+    w = np.maximum(w, 0.60 * gauss(P, (0.0, -0.178, 1.644), (0.016, 0.018, 0.013)))
+    ear = smooth(0.074, 0.086, P[:, 0]) * smooth(-0.085, -0.060, co[:, 1]) * smooth(1.595, 1.615, co[:, 2]) \
+        * smooth(1.715, 1.695, co[:, 2])
+    w = np.maximum(w, 0.65 * ear)
+    col[:, :3] += (np.array(srgb("D27A62")[:3]) - col[:, :3]) * w[:, None]
+    a.data.foreach_set("color", col.astype(np.float32).ravel())
+    hair = bpy.data.materials["AVM_Hair"].node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+    hair_old = tuple(hair.default_value)
+    hair.default_value = srgb("3B2A20")
+    lights = {o: o.data.energy for o in bpy.context.scene.collection.objects if o.type == "LIGHT"}
+    for o in lights:
+        o.data.energy *= COLOUR_LIGHT
+    for n in ("face_front", "face_34", "face_profile", "body_34"):
+        shoot(cam, os.path.join(OUT, "renders", "color_%s.png" % n), **V[n])
+    for o, e in lights.items():
+        o.data.energy = e
+    hair.default_value = hair_old
+    a.data.foreach_set("color", old)
+
+
 def views(eye):
     face = (0, eye[1] + 0.07, eye[2] - 0.012)
     body = (0, 0, 0.91)
@@ -1112,9 +1232,11 @@ def main():
     print("BODY z", round(min(zs), 4), round(max(zs), 4))
     if "--no-render" in argv:
         return
-    clay()
     cam = setup_render()
     V = views(R["eye"])
+    if "--expr" not in argv and "--views" not in argv:
+        colour_pass(cam, V)
+    clay()
     if "--expr" in argv:
         expression_test(R, cam, V)
         return
