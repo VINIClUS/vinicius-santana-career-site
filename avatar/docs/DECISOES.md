@@ -1,0 +1,54 @@
+# Decisões de ferramentas e estilo
+
+Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência ficam fora do repositório.
+
+## Estilo: *stylized realism*
+
+**Decisão (26/12/2026):** anatomia crível com estilização leve, entre o rosto fiel às fotos e o cartoon.
+
+| Aspecto | Escolha |
+|---|---|
+| Critério | Semelhança e humanidade, sem precisão milimétrica |
+| Idade aparente | 21 a 24 anos |
+| Olhos | Cerca de 10% maiores que o real (a variante cartoon usava 16,5%) |
+| Mandíbula | Masculina e definida, com canto arredondado |
+| Identidade | Rosto longo, sobrancelhas grossas e baixas, nariz quase reto, pinta no lado esquerdo do personagem |
+| Cabelo | Risca no meio, franja aberta para os lados, laterais e nuca afinadas |
+| Luz | Estúdio suave único em `avatar/scripts/studio.py` |
+
+**Motivo:** proporções reais com olhos pequenos envelheceram o personagem em duas avaliações independentes. O cartoon rejuvenesceu, mas se afastou da pessoa.
+
+## Ferramentas
+
+| Ferramenta | Decisão | Motivo |
+|---|---|---|
+| Blender 5.3.1 | Adotado | Já instalado; execução por script, sem interface |
+| MCP oficial do Blender Lab 1.0.3 | Adotado | Mesma versão do add-on já instalado; só leitura na sessão do usuário |
+| MPFB 2.0.18 (MakeHuman) | Adotado | Base anatômica, topologia para animação, pesos e expressões; assets CC0 e nenhuma restrição sobre o resultado, segundo a licença do projeto |
+| KeenTools FaceBuilder 2026.4.0 | Adotado para a forma do rosto | Ajusta uma cabeça às fotos; só a forma é transferida para a malha do MPFB |
+| Escultura no Blender | Adotada no master | Detalhe para o modelo de ~1M de triângulos e para os mapas |
+| MB-Lab | Rejeitado | Descontinuado em 2024; personagens exportados ficam sob AGPL, segundo as fontes consultadas |
+| `mcp-for-blender` (comunidade) | Rejeitado | Conflita em porta e nome com o oficial |
+
+### FaceBuilder: condições de uso
+
+- Teste gratuito de 15 dias, com termos aceitos por delegação do usuário. Sem compra, conta ou chave.
+- O contrato permite publicar o resultado e o uso comercial no teste, e exige direitos sobre as fotos.
+- As fotos são processadas localmente, com a rede do processo bloqueada.
+- A malha do FaceBuilder e texturas com pixels das fotos não entram no repositório.
+- O projeto não depende da ferramenta depois do teste: a forma fica gravada na nossa malha.
+
+## Cabelo: abordagem híbrida
+
+Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detalhe assado em textura, com 6 a 10 mil triângulos. Ver `HAIR.md`.
+
+**Motivo:** as versões só com mechas geométricas ficaram com aspecto de escamas, capacete ou borda dura.
+
+## Níveis de detalhe
+
+| Versão | Triângulos | Uso |
+|---|---|---|
+| Master | ~1M | Imagens, closes e origem dos mapas; só local |
+| LOD0 | até 150 mil | Animação e modelo principal |
+| LOD1 | até 60 mil | Web |
+| LOD2 | até 15 mil | Distância |
