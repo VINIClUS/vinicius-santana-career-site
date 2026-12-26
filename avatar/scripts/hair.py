@@ -217,27 +217,24 @@ def trace(H, root, length, turn, steps=12):
 # One table per side, on purpose unequal: (root phi on the part or None = hairline, points, half width, lift,
 # side height, tip height). Tips make one line falling from part to temple: inner ones 8-15 mm over the brow,
 # middle ones at the brow, outer ones at upper-lid height outside the eye corner, then round to the ear.
-CURTAIN_L = (
-    (None, ((.005, .053), (.010, .044), (.017, .033), (.023, .022), (.030, .012)), .0100, .0150, .0090, .0035),
-    (44, ((.009, .060), (.015, .047), (.021, .034), (.0255, .016), (.0285, .005), (.032, -.004)), .0130, .0185, .0095, .0065),
-    (47, ((.012, .064), (.021, .053), (.029, .040), (.041, .021), (.049, -.007)), .0125, .0220, .0100, .0035),
-    (60, ((.014, .070), (.030, .060), (.044, .047), ("az", 35, .022), ("az", 42, -.016)), .0137, .0230, .0105, .0035),
-    (63, ((.016, .077), (.039, .065), ("az", 34, .048), ("az", 45, .019), ("az", 52, -.022)), .0137, .0225, .0100, .0035),
-    (86, (("az", 42, .081), ("az", 58, .063), ("az", 68, .041), ("az", 76, .014), ("az", 84, -.014)),
-     .0137, .0200, .0095, .0035),
-    (89, (("az", 71, .089), ("az", 87, .069), ("az", 99, .045), ("az", 108, .015), ("az", 119, -.022)),
-     .0132, .0180, .0090, .0035),
-)
-CURTAIN_R = (
-    (None, ((.005, .052), (.011, .043), (.0175, .033), (.0235, .023), (.029, .014)), .0090, .0140, .0085, .0035),
-    (50, ((.010, .061), (.016, .048), (.022, .034), (.025, .016), (.027, .005), (.030, -.004)), .0125, .0170, .0090, .0065),
-    (53, ((.013, .066), (.022, .054), (.030, .041), (.040, .021), (.047, -.005)), .0110, .0210, .0095, .0035),
-    (68, ((.017, .072), (.033, .061), (.046, .046), ("az", 36, .021), ("az", 43, -.015)), .0137, .0220, .0095, .0035),
-    (71, ((.018, .081), (.043, .067), ("az", 37, .046), ("az", 47, .017), ("az", 55, -.020)), .0125, .0210, .0095, .0035),
-    (96, (("az", 46, .082), ("az", 62, .062), ("az", 72, .040), ("az", 80, .013), ("az", 88, -.012)),
-     .0137, .0190, .0090, .0035),
-    (100, (("az", 76, .090), ("az", 92, .070), ("az", 103, .044), ("az", 112, .014), ("az", 123, -.024)),
-     .0115, .0170, .0085, .0035),
+# The r5 curtain guides (the sweep that was liked), five big shapes in front plus two top-and-back sweeps.
+# Changed from r5: the first two turned inward (narrower opening), the next three longer, arcing to the ear.
+# (root phi or None = hairline, points, half width, lift, side height, tip height)
+CURTAIN = (
+    (None, ((.007, .049), (.014, .043), (.021, .034), (.029, .024), (.035, .012), (.040, -.004)),
+     .0125, .0225, .0095, .0040),
+    (62, ((.006, .068), (.013, .060), (.025, .054), (.037, .044), (.046, .031), (.051, .015), (.055, -.007)),
+     .0137, .0255, .0100, .0040),
+    (78, ((.008, .081), (.022, .074), (.040, .065), (.055, .048), ("az", 46, .030), ("az", 55, .012), ("az", 64, -.019)),
+     .0137, .0250, .0095, .0035),
+    (90, ((.009, .092), (.022, .085), ("az", 30, .073), ("az", 49, .055), ("az", 60, .034), ("az", 67, .011), ("az", 72, -.005),
+          ("az", 77, -.020)), .0137, .0260, .0090, .0035),
+    (102, ((.010, .099), ("az", 26, .093), ("az", 44, .080), ("az", 58, .063), ("az", 68, .041), ("az", 76, .014), ("az", 84, -.014)),
+     .0137, .0220, .0095, .0035),
+    (114, (("az", 71, .089), ("az", 87, .069), ("az", 99, .045), ("az", 108, .015), ("az", 119, -.022)),
+     .0137, .0180, .0085, .0035),
+    (70, ((.015, .066), (.032, .059), (.043, .047), (.050, .034), (.057, .022), (.064, .009)),
+     .0080, .0180, .0085, .0035),
 )
 
 
@@ -292,13 +289,20 @@ def lock_list(H):
         return F(s * q[0], brow + q[1])
 
     swept = {}
-    for s, table in ((1, CURTAIN_L), (-1, CURTAIN_R)):
+    for s in (1, -1):
         swept[s] = []
-        for i, (phi, pts, w, lift, side, th) in enumerate(table):
+        for i, (phi, pts, w, lift, side, th) in enumerate(CURTAIN):
+            if s > 0:                                   # his left: a little fuller and longer
+                w, lift, side = w * 1.10, lift * .88, side * 1.12
+                pts = pts[:-1] + ((pts[-1][:-1] + (pts[-1][-1] - .002,)),)
+            else:
+                w, lift = w * 1.0, lift * .80
+                pts = tuple((q[0] * (1.0 + .04 * jit(i, j, 5)),) + q[1:] if q[0] != "az" else q
+                            for j, q in enumerate(pts))
             if phi is None:
                 root = F(s * .0015, ez + HAIRLINE + .001)
-            else:                                   # roots sit a little across the part, unevenly
-                root = v_top(s * (.9 + .6 * jit(i, s + 4)), phi + (0, 20, 26, 18, 27, 12, 16)[i] + 2.5 * jit(i, s + 9))
+            else:                                       # each side roots on its own side: no braid
+                root = v_top(s * (.9 + .6 * jit(i, s + 4)), phi + 2 * jit(i, s + 9))
             dirs = curve([root] + [point(s, q) for q in pts], 16)
             for _ in range(5):
                 dirs = [dirs[0]] + [(dirs[k - 1] * .25 + dirs[k] * .5 + dirs[k + 1] * .25).normalized()
@@ -306,24 +310,24 @@ def lock_list(H):
             swept[s].append(dirs)
             lk = add("fringe", dirs, ramp(16, [0, .18, .40, .64, .83, 1],
                                           [.0012 if phi is None else .0050, lift * .72, lift, side, side * .75, th]),
-                     w, rings=11, bend=0.0, thick=0.28, t0=0.52 if i < 5 else 0.36)
+                     w, rings=11, bend=0.0, thick=0.28, t0=0.40)
             lk["inner"] = i == 0
 
     # ---- the sides: clumps halfway between neighbouring swept locks, so they share one flow and cannot cross
     for s, dirs_ in swept.items():
         # infill between neighbours, riding a little under them, so no skin, trench or gap shows
-        lifts = [t[3] for t in (CURTAIN_L if s > 0 else CURTAIN_R)]
+        lifts = [t[3] for t in CURTAIN]
         for i, (a, b) in enumerate(zip(dirs_[:5], dirs_[1:5])):
             mid = [(p + q).normalized() for p, q in zip(a, b)]
-            cut = mid if i == 2 else mid[:13 - (i % 2)]
-            h = .90 * (lifts[i] + lifts[i + 1]) / 2
+            cut = mid[:13 if i >= 2 else 10 - (i % 2)]
+            h = .84 * (lifts[i] + lifts[i + 1]) / 2
             add("side", cut, ramp(len(cut), [0, .2, .55, 1], [.0040, h, h * .7, .0035]),
                 .0137, rings=8, thick=0.22, t0=0.45)
         behind = curve([v_az(s * a, el_for(a, ez + dz)) for a, dz in ((96, .091), (112, .070), (124, .042),
                                                                       (132, .010), (139, -.028))], 16)
         add("side", behind, ramp(16, [0, .2, .6, 1], [.0030, .0120, .0095, .0030]), .0137, rings=10, thick=0.22, t0=0.45)
-        chain = dirs_[4:] + [behind]
-        hs = lifts[4:] + [.0140]
+        chain = dirs_[4:6] + [behind]
+        hs = lifts[4:6] + [.0140]
         for i, (a, b) in enumerate(zip(chain, chain[1:])):
             for f, t_from, t_to, k in ((.50, .04, 1.0, .90), (.22, .40, .93, .85), (.76, .30, .88, .85)):
                 mid = [(p * (1 - f) + q * f).normalized() for p, q in zip(a, b)]
@@ -377,6 +381,9 @@ def lock_list(H):
     for i, (a, z, start, w) in enumerate(((111, -.012, .22, .0137), (123, -.030, .16, .0125), (237, -.026, .20, .0137),
                                           (249, -.008, .24, .0125))):
         radial("back", i + 50, a, z, start, w, .0135 + .001 * (i % 2), .0030, rings=10, swirl=0.16, t0=0.42)
+    # two more a side from the whorl over the upper rear, where the under-layer showed as ragged ends and slits
+    for i, (a, z, w) in enumerate(((101, .034, .0137), (123, .014, .0137), (237, .016, .0137), (259, .036, .0137))):
+        radial("back", i + 60, a, z, .10, w, .0150, .0035, rings=10, swirl=0.22, t0=0.55)
     # a few shorter ones laid over them at irregular places
     for i, (a, z, start, w) in enumerate(((137, -.012, .30, .0095), (167, -.022, .42, .0110), (203, -.006, .26, .0090),
                                           (222, -.018, .46, .0100))):
@@ -537,7 +544,7 @@ def guide(H, lk):
     for i, c in enumerate(path):
         t = i / (n - 1)
         d = Vector(c[:3].tolist()).normalized()
-        r0 = {"under": 0.18, "fringe": 0.42, "back": 0.30, "crown": 0.35, "nape": 0.85}.get(lk["layer"], 0.50)
+        r0 = {"under": 0.18, "fringe": 0.45, "back": 0.30, "crown": 0.35, "nape": 0.85}.get(lk["layer"], 0.50)
         w = lk["w"] * (r0 + (1 - r0) * smooth(0, 0.34, t))
         t0 = lk.get("t0") or {"crown": 0.45, "back": 0.4, "side": 0.4, "under": 0.34}.get(lk["layer"], 0.42)
         if t > t0:
@@ -566,10 +573,13 @@ def guide(H, lk):
     for i, q in enumerate(out):
         if q.y < H.C.y - 0.06 and H.eye_z - 0.01 < q.z < H.brow + 0.030:
             need = thk[i] + 0.0022 + 0.004 * smooth(H.brow + 0.030, H.brow, q.z)
-            hits = [t.ray_cast(Vector((q.x, -0.5, q.z)), Vector((0, 1, 0)))[0] for t in (H.bvh, H.brow_bvh)]
-            front = min((h.y for h in hits if h is not None), default=None)
-            if front is not None and q.y > front - need:
-                out[i] = Vector((q.x, front - need, q.z))
+            for _ in range(3):                      # scale along the ray from C, so x and z stay where asked
+                hits = [t.ray_cast(Vector((q.x, -0.5, q.z)), Vector((0, 1, 0)))[0] for t in (H.bvh, H.brow_bvh)]
+                front = min((h.y for h in hits if h is not None), default=None)
+                if front is None or q.y <= front - need + 1e-4:
+                    break
+                q = H.C + (q - H.C) * ((H.C.y - (front - need)) / (H.C.y - q.y))
+                out[i] = q
     return out, [(p - H.C).normalized() for p in out], wid, thk
 
 
@@ -882,7 +892,15 @@ def face_checks(H, hbvh, locks, solid):
             if runs and x - runs[-1][-1] < .0015: runs[-1].append(x)
             else: runs.append([x])
         gaps[round(dz * 1000)] = [(round(1000 * float(r[0])), round(1000 * float(r[-1]))) for r in runs]
-    return dict(eye_covered_pct=eyes, nape_tip_z_low_high=[round(min(hem_z), 4), round(max(hem_z), 4)], bare_runs_x_mm=gaps, part_bare_dz_x_width_mm=part,
+    lean = {"left": [], "right": []}                  # front-view angle from vertical at mid-length
+    for lk in locks:
+        if lk["layer"] == "fringe":
+            p = lk["g"][0]
+            arc = np.cumsum([0] + [(p[k] - p[k - 1]).length for k in range(1, len(p))])
+            m = min(len(p) - 3, max(2, int(np.searchsorted(arc, arc[-1] / 2))))
+            t = p[m + 2] - p[m - 2]
+            lean["left" if p[-1].x > 0 else "right"].append(round(math.degrees(math.atan2(abs(t.x), abs(t.z)))))
+    return dict(fringe_mid_angle_from_vertical_deg=lean, eye_covered_pct=eyes, nape_tip_z_low_high=[round(min(hem_z), 4), round(max(hem_z), 4)], bare_runs_x_mm=gaps, part_bare_dz_x_width_mm=part,
                 fringe_tips_absx_mm_z_m={side: [(round(abs(lk['g'][0][-1].x) * 1000), round(lk['g'][0][-1].z, 4)) for lk in locks
                                             if lk['layer'] == 'fringe' and (lk['g'][0][-1].x > 0) == (side == 'left')]
                                      for side in ('left', 'right')},
