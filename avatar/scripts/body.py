@@ -16,7 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, "avatar/work/body")
 MOLE_SIDE = 1          # +1 = character's left (image right in sheet 7); flip if the photo was mirrored
 HEIGHT = 1.80
-CORNER_LIFT, LID_LIFT = 0.0012, 0.0006      # a touch of warmth: mouth corners and lower lids (see MOUTH_CORNER_DROP)
+CORNER_LIFT, LID_LIFT = 0.0012, 0.0004      # a touch of warmth: mouth corners and lower lids (see MOUTH_CORNER_DROP)
 CORNER_RELAX = 3
 COLOUR_LIGHT = 0.8
 # ---- face measurements (metres at 1.80 m). Retune here; the build prints what it got.
@@ -32,9 +32,31 @@ CHIN_OUT = 0.0036                   # forward projection of the chin
 RAMUS_DEG = 60.0                    # ear lobe to corner, from horizontal, down and forward
 LOBE_Z, LOBE_Y = 1.620, -0.050      # ear lobe bottom (lower half of the ear is stretched down to it)
 EYE_DROP, BROW_DROP = 0.002, 0.005
+# ---- eyes and brows (judge-depth). The person may still measure the first two.
+PUPIL_DIST = 0.0618                 # between the eyeball centres (was 0.0648); eyeball, lids and lashes move together
+BROW_EYE_GAP = 0.0084               # lower brow edge to upper lid edge as measured on his left; BROW_THICK shifts it too
+BROW_THICK = 0.0078                 # visible thickness; the top edge stays where it was
+BROW_INNER_RELAX = 0.0007           # inner ends a touch up: less stern
+EYE_DEPTH = 0.0010                  # eyeball and lids back (uncertain)
+BRIDGE_FILL = 0.0015                # fills the hollow of the nose bridge (uncertain)
+NOSTRIL_X = 0.0075                  # nostril centres (were 0.0095)
+CREASE_ABOVE = 0.0025               # upper lid crease above the lid edge (groove and paint)
+JAW_ROUND = 2                       # relaxation passes that round the jaw corner
+# a little life: one-sided smile (his left) and a slightly higher brow (his right)
+SMILE_ASYM, BROW_ASYM = 0.0007, 0.0007
+NASION_DEPTH = 0.0017               # clear nasion
+COLUMELLA_DROP = 0.0016             # under-tip down: nasolabial angle towards 100 degrees
+COLUMELLA_BACK = 0.0012             # and its base back, so the underside of the nose lies flatter
+LIP_Z = (1.6164, 1.5988)            # painted lip border at the middle: top of upper, bottom of lower
+SMILE_LIFT = np.zeros(13380)
+EYE_X0 = 0.0324                     # eyeball centre the lids were shaped around
+EYE_XC = PUPIL_DIST / 2
+EYE_Y = -0.1326 + EYE_DEPTH
+# |x| before -> after: the inner corner stays, the middle of the eye moves by the full shift
+EYE_REMAP = ([0, 0.0155, 0.0325, 0.0477, 0.062, 1], [0, 0.0155, 0.0325 - (EYE_X0 - EYE_XC), 0.0475, 0.062, 1])
 EYE_OUTER_IN = 0.0015               # outer eye corners towards the nose, per eye
-MOUTH_CORNER_DROP = 0.0010
-CHEEK_SMILE = 0.0007                # apple of the cheek forward: keeps a faint friendly look
+MOUTH_CORNER_DROP = 0.0004
+CHEEK_SMILE = 0.0009                # apple of the cheek forward: keeps a faint friendly look
 NOSE_WING_OUT = 0.0008              # per side
 NOSE_TIP_OUT = 0.0                  # 0.003 tried (joint solve): profile better, photo-matched views no different
 EYE_OUTER_X = 0.0490 - EYE_OUTER_IN
@@ -436,7 +458,7 @@ def judge3_offset(co):
     d[:, 2] -= np.interp(ax * 1000, LID[:, 0], LID[:, 3]) / 1000 * w
     across = smooth(0.016, 0.023, ax) * smooth(0.052, 0.045, ax) * orbit
     zn = z + d[:, 2]
-    d[:, 1] += (0.0010 * np.exp(-((zn - lid_line(ax) - 0.0033) / 0.0009) ** 2)
+    d[:, 1] += (0.0010 * np.exp(-((zn - lid_line(ax) - CREASE_ABOVE) / 0.0009) ** 2)
                 - 0.0005 * np.exp(-((zn - lid_line(ax) - 0.0055) / 0.0013) ** 2)) * across
     new_x = np.interp(ax, [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1], [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1])
     d[:, 0] += sx * (new_x - ax) * smooth(0.020, 0.008, np.abs(z - 0.0 - 1.6795)) * orbit
@@ -553,6 +575,44 @@ def jaw_offset(co, faces):
     return d
 
 
+def depth_offset(co, faces):
+    """judge-depth: nostrils in, eyes in and back, bridge filled, rounder jaw corner. Head skin only."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    sx, ax = np.sign(x), np.abs(x)
+    d = np.zeros_like(co)
+    # nostrils closer: openings and outer rim move in, the outside of the wing stays, so the wing gets thicker
+    nose = smooth(1.627, 1.633, z) * smooth(1.652, 1.644, z) * smooth(-0.146, -0.153, y)
+    d[:, 0] += sx * (np.interp(ax, [0, 0.0045, 0.0095, 0.0150, 0.0205, 1],
+                               [0, 0.0034, NOSTRIL_X, 0.0122, 0.0205, 1]) - ax) * nose
+    # eyes: lids follow the eyeball
+    orbit = smooth(1.650, 1.664, z) * smooth(1.712, 1.697, z) * smooth(-0.128, -0.139, y) * smooth(0.066, 0.056, ax)
+    d[:, 0] += sx * (np.interp(ax, *EYE_REMAP) - ax) * orbit
+    lids = smooth(0.0125, 0.0180, ax) * smooth(0.058, 0.048, ax) * smooth(1.660, 1.669, z) * smooth(1.700, 1.688, z) \
+        * smooth(-0.130, -0.141, y)
+    d[:, 1] += EYE_DEPTH * lids
+    # the sphere moved towards the inner corner: skin in front of it keeps its clearance
+    cz, R = 1.6805, 0.02038
+    old = np.sqrt((ax - EYE_X0) ** 2 + (y + 0.1326) ** 2 + (z - cz) ** 2) - R
+    qx = np.abs(x + d[:, 0]) - EYE_XC
+    r2 = qx ** 2 + (z - cz) ** 2
+    front_y = EYE_Y - np.sqrt(np.maximum((R + np.clip(old, 0, 0.0009)) ** 2 - r2, 0))
+    m = (old > -0.0005) & (old < 0.008) & (y < -0.1406) & (r2 < R ** 2)
+    d[:, 1] += np.where(m, np.minimum(front_y - (y + d[:, 1]), 0), 0)
+    # nose bridge
+    bridge = np.interp(z, [1.650, 1.660, 1.665, 1.670, 1.680], [0.0, 1.0, 1.07, 0.93, 0.0])
+    d[:, 1] -= BRIDGE_FILL * bridge * smooth(0.0095, 0.0025, ax) * smooth(-0.135, -0.150, y)
+    d[:, 1] += NASION_DEPTH * gauss(np.c_[ax, y, z], (0.0, -0.157, 1.6815), (0.008, 0.014, 0.0055))
+    d[:, 1] += COLUMELLA_BACK * gauss(np.c_[ax, y, z], (0.0, -0.170, 1.6335), (0.007, 0.010, 0.0038))
+    d[:, 2] -= COLUMELLA_DROP * gauss(np.c_[ax, y, z], (0.0, -0.1735, 1.6375), (0.0065, 0.008, 0.0050))
+    d[N_BODY:] = 0
+    out = co + d
+    # jaw corner: a rounded angle, not a cut plane
+    w = gauss(np.c_[np.abs(out[:, 0]), out[:, 1], out[:, 2]], (GONION[0], GONION[1] - 0.002, GONION[2]),
+              (0.007, 0.010, 0.008))
+    w[N_BODY:] = 0
+    return laplacian(out, faces, w, JAW_ROUND)
+
+
 def relax_corners(before, after, faces):
     """Even out the judge-3 offsets at the outer canthus and mouth corner, where they folded quads."""
     P = np.c_[np.abs(after[:, 0]), after[:, 1], after[:, 2]]
@@ -575,6 +635,7 @@ def blink_delta(rest):
     eyeball onto the lower lid line, fading to nothing 11 mm above its edge. Smooth function of position."""
     x, y, z = rest[:, 0], rest[:, 1], rest[:, 2]
     ax = np.abs(x)
+    ax = np.interp(ax, EYE_REMAP[1], EYE_REMAP[0])                # work in the lids' own x
     old_ax = np.interp(ax, [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1], [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1])
     up = lid_line(old_ax)
     low = np.interp(old_ax * 1000, LID[:, 0], LID[:, 2]) / 1000 + LID_LIFT * smooth(0.018, 0.027, ax) * smooth(0.049, 0.041, ax)
@@ -585,8 +646,8 @@ def blink_delta(rest):
     d[:, 2] = -shift * w
 
     def front(pz, r):
-        r2 = (ax - 0.0324) ** 2 + (pz - 1.6805) ** 2
-        return -0.1326 - np.sqrt(np.maximum(r ** 2 - r2, 0.010 ** 2))
+        r2 = (np.abs(x) - EYE_XC) ** 2 + (pz - 1.6805) ** 2
+        return EYE_Y - np.sqrt(np.maximum(r ** 2 - r2, 0.010 ** 2))
     d[:, 1] = (front(z + d[:, 2], 0.0209) - front(z, 0.0209)) * (w > 0)
     d[:, 1] += np.minimum(front(z + d[:, 2], 0.0213) - (y + d[:, 1]), 0) * smooth(0.0, 0.6, w)
     return d
@@ -602,7 +663,7 @@ def blink_fix(rest, delta):
         half = (np.sign(rest[:, 0]) == side) & body
         if np.max(-delta[half, 2]) < 0.002:
             continue
-        near = half & (np.abs(rest[:, 2] - 1.685) < 0.035) & (np.abs(np.abs(rest[:, 0]) - 0.0324) < 0.030)
+        near = half & (np.abs(rest[:, 2] - 1.685) < 0.035) & (np.abs(np.abs(rest[:, 0]) - EYE_XC) < 0.030)
         out[near] = closed[near]
     return out
 
@@ -731,9 +792,9 @@ def srgb(hex_):
 
 PALETTE = {"AVM_Skin": ("E0A07C", 0.55), "AVM_Hair": ("241914", 0.5),
            "AVM_Tank": ("171717", 0.8), "AVM_Denim": ("2F4E82", 0.8), "AVM_ShoeDark": ("1C1D1F", 0.6),
-           "AVM_EyeWhite": ("CDBDB1", 0.55), "AVM_Iris": ("2E1B13", 0.55), "AVM_Pupil": ("1A0F0B", 0.6),
+           "AVM_EyeWhite": ("DCCDC2", 0.45), "AVM_Iris": ("4A2A19", 0.35), "AVM_Pupil": ("1A0F0B", 0.6),
            "AVM_Glint": ("F4F4F4", 0.3), "AVM_Brow": ("2C1D17", 0.95), "AVM_Lash": ("2B1C17", 0.8),
-           "AVM_Lip": ("B4665C", 0.55),
+           "AVM_Lip": ("BE7060", 0.55),
            "AVM_Teeth": ("E8E2D6", 0.35), "AVM_Tongue": ("B4605C", 0.5), "AVM_Mole": ("5A3526", 0.6)}
 
 
@@ -816,7 +877,7 @@ def make_eye(name, centre, radius, side):
     base = len(verts)
     for s in range(10):
         t = 2 * math.pi * s / 10
-        verts.append(g * (radius + 0.00025) + 0.00085 * (math.cos(t) * u + math.sin(t) * v))
+        verts.append(g * (radius + 0.00025) + 0.00110 * (math.cos(t) * u + math.sin(t) * v))
     faces.append(list(range(base, base + 10))); fm.append(3)
     yaw, pitch = -side * math.atan(abs(centre[0]) / 2.0), math.radians(2.8)
     Rx = np.array([[1, 0, 0], [0, math.cos(pitch), -math.sin(pitch)], [0, math.sin(pitch), math.cos(pitch)]])
@@ -865,7 +926,10 @@ def brow_shape(eye, k):
         inner = BROW_CENTRE_Z + np.interp(ax, [BROW_IN, 0.040], [0.0, 0.0004])            # inner and middle at BROW_CENTRE_Z
         follow = smooth(0.040, BROW_OUT, ax)                                         # tail keeps its own fall
         z = inner * (1 - follow) + (np.interp(ax, fine, line) - 0.0030) * follow
-        return (z, th)
+        vis = th * (BROW_THICK / 0.0095)
+        z = z + 0.45 * (th - vis) + (BROW_EYE_GAP - 0.0080)                          # the top edge stays
+        z = z + BROW_INNER_RELAX * smooth(0.032, BROW_IN, ax)
+        return (z, vis)
     return at
 
 
@@ -882,6 +946,7 @@ def make_brows(body_bvh, eye_l, k):
             t = i / (nu - 1)
             ax = BROW_IN + t * (BROW_OUT - BROW_IN)
             zc, th = at(ax)
+            zc = zc + (BROW_ASYM * float(smooth(BROW_OUT, 0.030, np.array(ax))) if side < 0 else 0.0)
             for j in range(nv):
                 v = -1.2 + 2.4 * j / (nv - 1)               # |v| = 1 is the visible rim
                 p, nr = front_hit(body_bvh, side * ax, zc + v * th / 2)
@@ -925,7 +990,7 @@ def make_lashes(body_bvh):
     verts, faces = [], []
     for side in (1, -1):
         edge = []
-        for ax in np.arange(0.0140, 0.0540, 0.0008):
+        for ax in np.arange(0.0156, 0.0540, 0.0008):
             vis = []
             for z in np.arange(1.668, 1.692, 0.0001):
                 h = eyes[side].ray_cast(Vector((side * ax, -1, z)), Vector((0, 1, 0)))[0]
@@ -936,7 +1001,7 @@ def make_lashes(body_bvh):
             if vis:
                 edge.append((ax, max(vis) + 0.0001))
         e = np.array(edge)
-        zs = np.convolve(np.pad(e[:, 1], 2, "edge"), np.ones(5) / 5, "valid")
+        zs = np.convolve(np.pad(e[:, 1], 3, "edge"), np.ones(7) / 7, "valid")
         base = len(verts)
         m = len(e)
         for i, (ax, z) in enumerate(zip(e[:, 0], zs)):
@@ -950,6 +1015,13 @@ def make_lashes(body_bvh):
             for j in range(2):
                 a = base + i * 3 + j
                 faces.append([a, a + 3, a + 4, a + 1])
+    for e in range(3):                                                  # even depth along each side: no steps
+        for side_base in (0, len(verts) // 2):
+            idx = range(side_base + e, side_base + len(verts) // 2, 3)
+            y = np.array([verts[i][1] for i in idx])
+            y = np.minimum(y, np.convolve(np.pad(y, 2, "edge"), np.ones(5) / 5, "valid"))
+            for i, yy in zip(idx, y):
+                verts[i][1] = yy
     o = new_obj("AV_Lashes", verts, faces, ["AVM_Lash"])
     fix_front(o)
 
@@ -1349,6 +1421,15 @@ def report_measures(co):
     print("MEASURE thirds mm %.1f %.1f %.1f pct %.1f %.1f %.1f" % (top * 1000, m_ * 1000, low * 1000, top / t * 100, m_ / t * 100, low / t * 100))
 
 
+def brow_low():
+    """Measured lower edge of the left brow above the pupil."""
+    o = bpy.data.objects["AV_Brows"]
+    v = coords(o)
+    a = np.empty(len(v) * 4, np.float32)
+    o.data.color_attributes["av_brow"].data.foreach_get("color", a)
+    return float(v[(np.abs(v[:, 0] - EYE_XC) < 0.003) & (a[3::4] > 0.5), 2].min())
+
+
 def report_real(co):
     """The person's tape measurements, printed in real millimetres (model / 0.973)."""
     r = lambda m: m / 0.973 * 1000
@@ -1380,7 +1461,7 @@ def report_real(co):
     lobe = v[(np.abs(v[:, 0]) > 0.070) & (v[:, 1] > -0.068) & (v[:, 1] < -0.035) & (v[:, 2] > 1.605) & (v[:, 2] < 1.66)]
     lobe = lobe[np.argmin(lobe[:, 2])]
     g, ram = co[JAW_LOOP[-1]], co[JAW_RAMUS]
-    rows = [("hairline - brow lower edge", HAIRLINE_Z - (BROW_CENTRE_Z - 0.0048), "55"), ("brow lower edge - nose base", BROW_CENTRE_Z - 0.0048 - NOSE_Z, "57.5"),
+    rows = [("hairline - brow lower edge", HAIRLINE_Z - brow_low(), "55"), ("brow lower edge - nose base", brow_low() - NOSE_Z, "57.5"),
             ("nose base - chin", NOSE_Z - tip[2], "agrees"), ("hairline - chin", HAIRLINE_Z - tip[2], "agrees"),
             ("taper starts above chin bottom", JAW_HOLD_Z - tip[2], "30"), ("corner - chin tip along edge", length, "120"),
             ("lobe bottom - corner", float(np.linalg.norm(np.abs(lobe) - np.abs(g))), "20")]
@@ -1412,8 +1493,13 @@ def build(full_body=False):
     final = relax_corners(before, final, faces)
     final = smooth_lip_border(final, faces)
     final += jaw_offset(final, faces)
+    final = depth_offset(final, faces)
     weights, joints = rig_data(h, final)
     final = symmetrize(arm_pose(final, weights, joints))
+    w = corner_weight(np.abs(final[:, 0]), final[:, 2]) * smooth(-0.138, -0.143, final[:, 1]) * (final[:, 0] > 0.008)
+    w[N_BODY:] = 0
+    final[:, 2] += SMILE_ASYM * w
+    SMILE_LIFT[:] = SMILE_ASYM * w[:N_BODY]                  # paint() works in the mirrored face
     bpy.data.objects.remove(h)
 
     v, f, i_body = subset(final, faces, [(0, N_BODY - 1)])
@@ -1429,15 +1515,17 @@ def build(full_body=False):
     radius = (el[:, 0].max() - el[:, 0].min()) / 2 * 0.985
     eye_y = el[:, 1].min() + radius + 0.0026
     eye = head_scale(np.array([(abs(centre[0]) + 0.0027, eye_y, centre[2])]))[0]
+    brow_eye = eye.copy()                                    # the brows do not follow the eyes inwards
+    eye = np.array((EYE_XC, eye[1] + EYE_DEPTH, eye[2]))
     radius *= HEAD_SCALE
     for side, name in ((1, "AV_Eye_L"), (-1, "AV_Eye_R")):
         make_eye(name, eye * (side, 1, 1) - (0, 0, EYE_DROP), radius, side)
 
     bvh = bvh_of(body)
-    make_brows(bvh, eye - (0, 0, BROW_DROP), HEAD_SCALE)
+    make_brows(bvh, brow_eye - (0, 0, BROW_DROP), HEAD_SCALE)
     mole_vert = make_mole(bvh)
     make_hair(bvh, eye, HEAD_SCALE)
-    paint(body, faces, eye)
+    paint(body, faces, brow_eye)
     make_lashes(bvh)
     make_clothes(body, final)
     eye_c = eye
@@ -1535,6 +1623,7 @@ def paint(body, faces, eye):
     face material slot so their edge stays crisp ("av_lip" shades the lip towards the slit)."""
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     co = coords(body)
+    co[:, 2] -= SMILE_LIFT
     z = co[:, 2]
     P = np.c_[np.abs(co[:, 0]), co[:, 1], co[:, 2]]
     mags = {}
@@ -1571,9 +1660,9 @@ def paint(body, faces, eye):
     blend("744632", 0.30 * w)
     across = smooth(0.017, 0.024, P[:, 0]) * smooth(0.051, 0.043, P[:, 0]) * smooth(-0.130, -0.140, co[:, 1])
     zl = lid_line(P[:, 0])
-    blend("95533C", 0.55 * np.exp(-((z - zl - 0.0033) / 0.0008) ** 2) * across)
+    blend("95533C", 0.60 * np.exp(-((z - zl - CREASE_ABOVE) / 0.0009) ** 2) * across)
     # nostrils: dark, soft edged, on the recessed vertices (6 x 4 mm)
-    r_ = np.hypot((P[:, 0] - 0.0100) / 0.0036, (co[:, 1] + 0.1668) / 0.0032)
+    r_ = np.hypot((P[:, 0] - NOSTRIL_X - 0.0003) / 0.0030, (co[:, 1] + 0.1668) / 0.0032)
     facing_down = smooth(-0.15, -0.55, np.array([v.normal.z for v in body.data.vertices]))
     blend("4A2620", facing_down * smooth(1.45, 0.75, r_) * smooth(0.0050, 0.0030, np.abs(z - 1.6415)))
     # deep-set, hooded orbit: a faint shade between the brow and the upper lid
@@ -1608,7 +1697,16 @@ def paint(body, faces, eye):
             lip_faces.append(p)
     within = np.zeros(N_BODY, bool)
     within[[v for p in lip_faces for v in p.vertices]] = True
-    blend("B4665C", smooth(-0.00125, 0.00125, np.where(within, dist, -dist)))
+    # the visible lip reaches past the mesh loop, out to LIP_Z at the middle and tapering into the corners
+    edge = []
+    for path, target in ((top, LIP_Z[0]), (bottom, LIP_Z[1])):
+        q = sorted((abs(co[i, 0]), co[i, 2]) for i in path)
+        xq, zq = np.array(q).T
+        edge.append(np.interp(P[:, 0], xq, zq) + (target - zq[0]) * smooth(0.0265, 0.0070, P[:, 0]))
+    soft = smooth(-0.0009, 0.0009, np.minimum(edge[0] - z, z - edge[1])) * smooth(0.0285, 0.0250, P[:, 0]) \
+        * smooth(-0.146, -0.153, co[:, 1])
+    loop = np.where(within, 0.78 + 0.22 * smooth(0.0, 0.0010, dist), 0.78 * smooth(0.0019, 0.0, dist))
+    blend("BE7060", np.maximum(loop, 0.92 * soft))
     a = body.data.color_attributes.new("av_color", "FLOAT_COLOR", "POINT")
     a.data.foreach_set("color", np.c_[col, np.ones(N_BODY)].astype(np.float32).ravel())
     lipcol = col.copy()
