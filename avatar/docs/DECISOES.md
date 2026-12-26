@@ -36,6 +36,13 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 | Tecido do Blender (Cloth) | Uso pontual | Fonte de dobras em malhas leves; costurar moldes planos não fechou e o jeans simulado perdeu as dobras da barra |
 | Marvelous Designer | Rejeitado | No Linux, só na versão corporativa, segundo a pesquisa do auditor |
 
+| Esqueleto padrão do MPFB, reduzido a 63 ossos | Adotado | Pesos CC0; um só esqueleto para corpo, roupas, cabelo e LODs |
+| Rigify | Adotado | Controles de animação, nativo do Blender; os movimentos são gravados no esqueleto de exportação |
+| Biblioteca Quaternius | Primeira fonte de movimentos | CC0 |
+| 100STYLE | Segunda fonte de movimentos | CC BY 4.0, exige crédito |
+| Mixamo, ActorCore, Rokoko, Bandai-Namco | Rejeitados | As licenças não servem para um GLB em repositório público, segundo o auditor |
+| Wiggle Bones 1.2.0 e three-vrm-springbone | Previstos | Movimento secundário gravado (GPL-3) e ao vivo na web (MIT) |
+
 ### FaceBuilder: condições de uso
 
 - Teste gratuito de 15 dias, com termos aceitos por delegação do usuário. Sem compra, conta ou chave.
