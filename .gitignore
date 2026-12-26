@@ -13,4 +13,5 @@ dist/
 
 # Avatar Blender intermediates
 avatar/work/
+avatar/scripts/__pycache__/
 *.blend1
