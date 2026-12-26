@@ -15,7 +15,13 @@ from mathutils.bvhtree import BVHTree
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 sys.path.insert(0, os.path.join(ROOT, "avatar/scripts"))
 import studio
-OUT = os.path.join(ROOT, "avatar/work/body")
+DATA = os.path.join(ROOT, "avatar/work/body")      # target packs and the other inputs
+OUT = DATA
+# Variant C (the user's choice, stylized like sheet 7) is the default; A is the judge-4 face it is warped from.
+VARIANTS = {"A": dict(EYE_SCALE=1.0, LID_OPEN=0.0, JAW_IN=0.0, HEAD_UP=1.0, BROW_FULL=1.0, CHARM=0.0, SUBDIV=False),
+            "C": dict(EYE_SCALE=1.165, LID_OPEN=0.0006, JAW_IN=0.0068, HEAD_UP=1.035, BROW_FULL=1.27, CHARM=1.0, SUBDIV=True)}
+VARIANT = "C"
+V_ = dict(VARIANTS["C"])
 MOLE_SIDE = 1          # +1 = character's left (image right in sheet 7); flip if the photo was mirrored
 HEIGHT = 1.80
 CORNER_LIFT, LID_LIFT = 0.0022, 0.0004      # a touch of warmth: mouth corners and lower lids (see MOUTH_CORNER_DROP)
@@ -679,6 +685,178 @@ def judge4_offset(co, faces):
     return laplacian(out, faces, lobe, LOBE_ROUND)
 
 
+def lid_open(co):
+    """Upper lid a little higher (variant C: more open, friendlier eye); the skin stays on the eyeball."""
+    x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    ax = np.interp(np.abs(x), EYE_REMAP[1], EYE_REMAP[0])
+    old_ax = np.interp(ax, [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1], [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1])
+    up = lid_line(old_ax)
+    low = np.interp(old_ax * 1000, LID[:, 0], LID[:, 2]) / 1000
+    mid = (up + low) / 2
+    w = smooth(mid, up - 0.0006, z) * smooth(up + 0.0075, up + 0.0008, z) * smooth(-0.138, -0.144, y) \
+        * smooth(0.0165, 0.0260, ax) * smooth(0.0505, 0.0400, ax)
+    d = np.zeros_like(co)
+    d[:, 2] = V_["LID_OPEN"] * w
+
+    def front(pz):
+        r2 = (np.abs(x) - EYE_XC) ** 2 + (pz - 1.6805) ** 2
+        return EYE_Y - np.sqrt(np.maximum(0.0209 ** 2 - r2, 0.010 ** 2))
+    d[:, 1] = (front(z + d[:, 2]) - front(z)) * (w > 0)
+    d[N_BODY:] = 0
+    return d
+
+
+EYE_PIVOT = [0.0, -0.1505, 1.68]      # set by build(): |x|, y (front of the eyeball, so it grows backwards), z
+
+
+def warp(p, eyeball=False):
+    """Variant A -> variant C as one smooth, mirror-symmetric function of position. Everything (skin, eyes, brows,
+    lashes, clothes, posed shapes) goes through it, so nothing drifts apart. `eyeball`: exact similarity."""
+    p = np.asarray(p, float)
+    if V_["CHARM"] == 0:
+        return p.copy()
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    sx, ax = np.where(x < 0, -1.0, 1.0), np.abs(x)
+    P = np.c_[ax, y, z]
+    d = np.zeros_like(p)
+    cx, cy, cz = EYE_PIVOT
+    du, dv = ax - cx - 0.001, z - cz
+    r_ = np.hypot(du / 0.0200, dv / 0.0082)                                  # 1 = edge of the exact similarity
+    reach_u = np.where(du > 0, 2.00, 1.55)                                   # out 40 mm, in 31 mm
+    reach_v = np.where(dv > 0, 1.50, 3.00)                                   # up 12 mm, down 25 mm
+    k_ = np.hypot(du * reach_u, dv * reach_v) / np.maximum(np.hypot(du, dv), 1e-9)
+    w = np.ones(len(p)) if eyeball else smooth(k_, np.ones_like(r_), r_) * smooth(-0.122, -0.140, y)
+    rel = np.c_[sx * (ax - cx), y - cy, z - cz]
+    d += (V_["EYE_SCALE"] - 1) * w[:, None] * rel
+    if eyeball:
+        d_h = p + d
+    else:
+        # jaw: masculine but tapering, full effect at the corner
+        jz = np.interp(z, [1.530, 1.548, 1.565, 1.580, 1.593, 1.612, 1.635, 1.665, 1.695],
+                       [0.0, 0.35, 0.75, 0.97, 1.0, 0.82, 0.45, 0.10, 0.0])
+        d[:, 0] -= sx * V_["JAW_IN"] * jz * smooth(0.0455, 0.0630, ax) * smooth(-0.005, -0.030, y)
+        neck = smooth(1.470, 1.505, z) * smooth(1.566, 1.538, z) * smooth(-0.112, -0.092, y) * smooth(0.092, 0.072, ax)
+        d[:, 0] -= x * 0.040 * neck
+        d[:, 1] -= (y + 0.060) * 0.030 * neck
+        # youth: a soft apple and cheekbone, a small one-piece smile
+        d[:, 1] -= 0.0011 * gauss(P, (0.040, -0.142, 1.646), (0.012, 0.028, 0.012))
+        d[:, 1] -= 0.0009 * gauss(P, (0.052, -0.122, 1.662), (0.010, 0.030, 0.008))
+        lips = gauss(P, (0.0, -0.166, 1.608), (0.022, 0.018, 0.010))
+        d[:, 0] -= x * 0.030 * gauss(P, (0.0, -0.160, 1.608), (0.034, 0.026, 0.012))
+        d[:, 1] -= 0.0007 * lips
+        corner = gauss(P, (0.0265, -0.150, 1.6095), (0.0075, 0.014, 0.0075))
+        d[:, 2] += 0.0011 * corner + 0.0007 * gauss(P, (0.038, -0.143, 1.634), (0.012, 0.030, 0.012))
+        # nose: a little less projection, not narrower
+        d[:, 1] += 0.0012 * gauss(P, (0.0, -0.178, 1.648), (0.012, 0.016, 0.013))
+        d[:, 0] += x * 0.11 * gauss(P, (0.012, -0.164, 1.642), (0.006, 0.010, 0.007))
+        d[:, 0] -= sx * 0.0005 * gauss(P, (0.0085, -0.163, 1.664), (0.004, 0.010, 0.008))   # clearer side planes
+        d_h = p + d
+    # head a little larger relative to the body, pivot at the base of the neck
+    hw = smooth(1.500, 1.552, p[:, 2]) * smooth(0.17, 0.12, np.abs(p[:, 0]))
+    pivot = np.array((0.0, -0.055, 1.520))
+    return d_h + (V_["HEAD_UP"] - 1) * hw[:, None] * (d_h - pivot)
+
+
+def rigid(co):
+    """A small thing (the mole) moves with the warp of its centre and keeps its shape."""
+    c = co.mean(0)
+    return warp(c[None])[0] + (co - c) * V_["HEAD_UP"]
+
+
+def subdivide(co, faces, sel):
+    """One Catmull-Clark level on the faces flagged in `sel`; cage vertices keep their indices, new points follow.
+    Unflagged neighbours just receive the edge points (n-gons, no cracks). Returns (operator rows, cols, values:
+    new = M @ cage), faces, parent cage face of every new face, {edge: point}."""
+    n = len(co)
+    rows, cols, vals = [], [], []
+    vfaces, eadj = [[] for _ in range(n)], {}
+    for fi, f in enumerate(faces):
+        for a, b in zip(f, f[1:] + f[:1]):
+            vfaces[a].append(fi)
+            eadj.setdefault((min(a, b), max(a, b)), []).append(fi)
+    vedges = [[] for _ in range(n)]
+    for e in eadj:
+        vedges[e[0]].append(e)
+        vedges[e[1]].append(e)
+
+    def put(i, weights):
+        for j, w in weights.items():
+            rows.append(i); cols.append(j); vals.append(w)
+
+    def add(acc, more, k):
+        for j, w in more.items():
+            acc[j] = acc.get(j, 0.0) + w * k
+
+    fpoint = {fi: {v: 1 / len(f) for v in f} for fi, f in enumerate(faces) if sel[fi]}
+    for v in range(n):
+        inner = vfaces[v] and all(sel[fi] for fi in vfaces[v]) and all(len(eadj[e]) == 2 for e in vedges[v])
+        if not inner:
+            put(v, {v: 1.0})
+            continue
+        k = len(vfaces[v])
+        acc = {v: (k - 3) / k}
+        for fi in vfaces[v]:
+            add(acc, fpoint[fi], 1 / k / k)
+        for e in vedges[v]:
+            add(acc, {e[0]: 0.5, e[1]: 0.5}, 2 / k / len(vedges[v]))
+        put(v, acc)
+    count = n
+    epoint, fid = {}, {}
+    for e, fs in eadj.items():
+        if not any(sel[fi] for fi in fs):
+            continue
+        if len(fs) == 2 and sel[fs[0]] and sel[fs[1]]:
+            acc = {e[0]: 0.25, e[1]: 0.25}
+            for fi in fs:
+                add(acc, fpoint[fi], 0.25)
+        else:
+            acc = {e[0]: 0.5, e[1]: 0.5}
+        put(count, acc)
+        epoint[e] = count
+        count += 1
+    for fi, w in fpoint.items():
+        put(count, w)
+        fid[fi] = count
+        count += 1
+    out, parent = [], []
+    for fi, f in enumerate(faces):
+        pairs = list(zip(f, f[1:] + f[:1]))
+        ep = [epoint.get((min(a, b), max(a, b))) for a, b in pairs]
+        if sel[fi]:
+            for i, v in enumerate(f):
+                out.append([v, ep[i], fid[fi], ep[i - 1]])
+                parent.append(fi)
+        else:
+            loop = []
+            for (a, _), m in zip(pairs, ep):
+                loop.append(a)
+                if m is not None:
+                    loop.append(m)
+            out.append(loop)
+            parent.append(fi)
+    return (np.array(rows), np.array(cols), np.array(vals)), count, out, parent, epoint
+
+
+def apply_op(op, count, co):
+    """new = M @ co for the sparse subdivision operator (works for positions, deltas and weights)."""
+    rows, cols, vals = op
+    out = np.zeros((count,) + co.shape[1:])
+    np.add.at(out, rows, co[cols] * vals.reshape((-1,) + (1,) * (co.ndim - 1)))
+    return out
+
+
+def transfer(points, surface, delta):
+    """Delta of the nearest surface points (inverse distance, 4) for decals that ride on the skin."""
+    out = np.zeros_like(points)
+    near = np.abs(delta).sum(1) > 1e-7
+    for i, p in enumerate(points):
+        d2 = ((surface - p) ** 2).sum(1)
+        j = np.argpartition(d2, 4)[:4]
+        w = 1 / (d2[j] + 1e-8)
+        out[i] = (delta[j] * w[:, None]).sum(0) / w.sum()
+    return out
+
+
 def relax_corners(before, after, faces):
     """Even out the judge-3 offsets at the outer canthus and mouth corner, where they folded quads."""
     P = np.c_[np.abs(after[:, 0]), after[:, 1], after[:, 2]]
@@ -703,11 +881,11 @@ def blink_delta(rest):
     ax = np.abs(x)
     ax = np.interp(ax, EYE_REMAP[1], EYE_REMAP[0])                # work in the lids' own x
     old_ax = np.interp(ax, [0, 0.008, 0.0165, 0.0325, EYE_OUTER_X, 0.062, 1], [0, 0.008, 0.016, 0.0325, 0.0505, 0.062, 1])
-    up = lid_line(old_ax)
+    up = lid_line(old_ax) + V_["LID_OPEN"] * smooth(0.0165, 0.0260, ax) * smooth(0.0505, 0.0400, ax)
     low = np.interp(old_ax * 1000, LID[:, 0], LID[:, 2]) / 1000 + LID_LIFT * smooth(0.018, 0.027, ax) * smooth(0.049, 0.041, ax)
     mid = (up + low) / 2
     shift = np.maximum(up - low + 0.0007 + 0.0020 * np.exp(-((ax - 0.0208) / 0.0036) ** 2), 0) * smooth(0.0130, 0.0175, ax) * smooth(0.0530, 0.0450, ax)
-    w = smooth(mid - 0.0006, mid + 0.0006, z) * smooth(up + 0.0110, up + 0.0006, z) * smooth(-0.138, -0.144, y)
+    w = smooth(mid - 0.0006, mid + 0.0006, z) * smooth(up + (0.0085 if V_["CHARM"] else 0.0110), up + 0.0006, z) * smooth(-0.138, -0.144, y)
     d = np.zeros_like(rest)
     d[:, 2] = -shift * w
 
@@ -914,8 +1092,8 @@ def make_eye(name, centre, radius, side):
     """13.5 mm iris with a dark limbal ring and a lighter lower half, 6 mm pupil, both eyes converging ~2 m ahead
     and a touch down, a main highlight and a faint second one. Colours are in the corner colour "av_eye"."""
     seg = 40
-    iris = math.degrees(math.asin(0.00675 / radius))
-    pupil = math.degrees(math.asin(0.0030 / radius))
+    iris = math.degrees(math.asin(0.00675 * (1 + 0.07 * V_["CHARM"]) / radius))
+    pupil = math.degrees(math.asin(0.0030 * (1 + 0.12 * V_["CHARM"]) / radius))
     cuts = [0, pupil * 0.6, pupil, pupil + 0.22 * (iris - pupil), pupil + 0.55 * (iris - pupil),
             iris * 0.86, iris * 0.94, iris, iris + 3.0, iris + 9]                  # degrees from the -Y pole
     angles = cuts + list(np.linspace(cuts[-1], 180, 9)[1:])
@@ -1040,7 +1218,7 @@ def brow_shape(eye, k):
         z = z + BROW_INNER_RELAX * smooth(0.032, BROW_IN, ax)
         # the lower edge stays where the tape put it; the top now rises softly to a peak at two thirds and ends thin
         lower = z - vis / 2
-        vis = np.interp(t, *BROW_PROFILE)
+        vis = np.interp(t, *BROW_PROFILE) * V_["BROW_FULL"]
         return (lower + vis / 2, vis)
     return at
 
@@ -1071,7 +1249,7 @@ def make_brows(body_bvh, eye_l, k):
                 v = -1.2 + 2.4 * j / (nv - 1)
                 t = put(side, BROW_IN + i / (nu - 1) * (BROW_OUT - BROW_IN), v, 0.0007 + 0.0002 * max(0, 1 - v * v))
                 alpha = float(smooth(1.16, 0.70, np.array(abs(v)))) * 0.97
-                alpha *= float(smooth(0.0, 0.19, np.array(t))) * float(smooth(1.0, 0.90, np.array(t)))
+                alpha *= float(smooth(-0.02, 0.14, np.array(t))) * float(smooth(1.0, 0.90, np.array(t)))
                 cols.append((*(dark + (light - dark) * 0.2), alpha))
         for i in range(nu - 1):
             for j in range(nv - 1):
@@ -1086,26 +1264,30 @@ def make_brows(body_bvh, eye_l, k):
                 # growth angle above horizontal: up at the inner end, outward, then down along the tail
                 ang = math.radians(float(np.interp(t0, [0.0, 0.14, 0.35, 0.66, 1.0], [78, 52, 24, 4, -20]))
                                    - 14 * row * float(smooth(0.18, 0.45, np.array(t0))) + 13 * noise(seed, 3.0))
-                length = (0.0062 + 0.0024 * noise(seed, 4.0)) * (0.75 if t0 < 0.12 else 1.0)
+                length = (0.0062 + 0.0024 * noise(seed, 4.0)) * (0.55 if t0 < 0.15 else 1.0)
                 ax0 = BROW_IN + t0 * (BROW_OUT - BROW_IN) - 0.35 * length * math.cos(ang)
                 th = float(at(ax0 + 0.5 * length * math.cos(ang))[1])
                 g = 0.30 + 0.5 * max(0.0, noise(seed, 5.0))
                 colour = dark + (light - dark) * g
-                alpha = 0.95 * (0.55 + 0.45 * float(smooth(0.0, 0.16, np.array(t0))))
+                alpha = 0.95 * (0.28 + 0.72 * float(smooth(0.0, 0.22, np.array(t0))))
                 start = len(verts)
-                for n, (u, half) in enumerate(((0.0, 0.16), (0.30, 0.50), (0.66, 0.30), (1.0, 0.0))):
+                rise_top = 0.00075 + 0.0004 * max(0.0, noise(seed, 6.0))
+                for n, (u, half, up_) in enumerate(((0.0, 0.22, 0.0), (0.30, 0.55, 0.55), (0.68, 0.38, 0.85), (1.0, 0.02, 1.0))):
                     ax = ax0 + u * length * math.cos(ang)
                     bend = math.radians(16) * (u - 0.5) * (1 if t0 < 0.7 else -0.4)       # hairs curve as they grow out
                     rise = (v0 * th / 2 + (u - 0.35) * length * math.sin(ang - bend)) / max(th / 2, 1e-4)
                     rise = float(np.clip(rise, -0.86, 1.16))        # never below the measured lower edge
                     w = half * 0.001 * (0.8 if t0 > 0.85 else 1.0)
-                    for e in (-1, 1):
-                        put(side, ax - e * w * math.sin(ang), max(rise + e * w * math.cos(ang) / max(float(at(ax)[1]) / 2, 1e-4), -0.96),
-                            0.0011 + 0.00010 * r)
-                        cols.append((*colour, alpha * (1.0, 1.0, 0.85, 0.25)[n]))
+                    base_lift = 0.0009 + 0.00012 * r + rise_top * up_
+                    ridge = 0.00045 * math.sin(math.pi * min(u, 0.92))
+                    for e, h_ in ((-1, 0.0), (0, ridge), (1, 0.0)):
+                        put(side, ax - e * w * math.sin(ang),
+                            max(rise + e * w * math.cos(ang) / max(float(at(ax)[1]) / 2, 1e-4), -0.96), base_lift + h_)
+                        cols.append((*(colour if e else colour + (light - colour) * 0.25), alpha * (1.0, 1.0, 0.95, 0.5)[n]))
                 for n in range(3):
-                    q = start + 2 * n
-                    faces.append([q, q + 2, q + 3, q + 1])
+                    q = start + 3 * n
+                    faces.append([q, q + 3, q + 4, q + 1])
+                    faces.append([q + 1, q + 4, q + 5, q + 2])
     o = new_obj("AV_Brows", verts, faces, ["AVM_Brow"])
     fix_front(o)
     wire_rgba(o, "av_brow", cols)
@@ -1168,6 +1350,8 @@ def make_lashes(body_bvh):
                 edge.append((ax, max(vis) + 0.0001))
         e = np.array(edge)[:-1]                        # keep the inner end: it covers the corner
         fit = np.poly1d(np.polyfit(e[:, 0], e[:, 1], 5))
+        e = e[(np.abs(e[:, 1] - fit(e[:, 0])) < 0.00045) | ((e[:, 0] > 0.022) & (e[:, 0] < 0.046))]
+        fit = np.poly1d(np.polyfit(e[:, 0], e[:, 1], 5))
         xs = np.linspace(e[0, 0], e[-1, 0], 48)
         t = (xs - xs[0]) / (xs[-1] - xs[0])                                   # inner -> outer
         zs = fit(xs)
@@ -1209,6 +1393,56 @@ def make_lashes(body_bvh):
                 row.append((p, (*shade, alpha * fade)))
             rows.append(row)
         strip(rows)
+        # lid thickness and tear line: a little wall from the skin edge back to the eyeball, upper and lower
+        def ball(ax, z, proud=0.0003):
+            h = eyes[side].ray_cast(Vector((side * ax, -1, z)), Vector((0, 1, 0)))[0]
+            return None if h is None else h + Vector((0, -proud, 0))
+
+        low_edge = []
+        for ax in xs:
+            seen = None
+            for z in np.arange(1.668, 1.684, 0.0001):
+                h = ball(ax, z, 0.0)
+                if h is not None:
+                    sk = front_hit(body_bvh, side * ax, z)[0]
+                    if sk is None or h.y < sk.y:
+                        seen = z
+                        break
+            low_edge.append(seen)
+        known = [i for i, z in enumerate(low_edge) if z is not None]
+        lz = np.poly1d(np.polyfit(xs[known], [low_edge[i] for i in known], 4))(xs)
+        for edge_z, sgn, rim, wet, show in ((zs, -1.0, srgb("8E4A3C")[:3], srgb("7A3A30")[:3], 0.00045),
+                                            (lz, 1.0, srgb("C9826C")[:3], srgb("E4A69A")[:3], 0.00075)):
+            rows = []
+            for k_, (dz_, c_) in enumerate(((-sgn * 0.00010, rim), (sgn * show * 0.6, wet), (sgn * show, wet))):
+                row = []
+                for ax, z, u in zip(xs, edge_z, t):
+                    fade = float(smooth(0.03, 0.16, np.array(u)) * smooth(0.99, 0.86, np.array(u)))
+                    on_skin = skin(ax, z - sgn * 0.00015, 0.00025, 0.0001)
+                    on_ball = ball(ax, z + dz_) or on_skin
+                    q = on_skin if k_ == 0 else on_skin.lerp(on_ball, 0.55) if k_ == 1 else on_ball
+                    q = q.copy(); q.z = z + dz_
+                    if q.y > on_ball.y:
+                        q.y = on_ball.y
+                    row.append((q, (*c_, fade)))
+                rows.append(row)
+            strip(rows)
+        # lash clumps: short curved points off the lash line, longer towards the outer corner
+        for n_, u in enumerate(np.linspace(0.16, 0.97, 13)):
+            i = int(round(u * 47))
+            root = skin(xs[i], zs[i] + float(th[i]) * 0.35, 0.0006)
+            length = float(np.interp(u, [0.16, 0.6, 0.85, 1.0], [0.0007, 0.0013, 0.0023, 0.0016])) * (1 + 0.18 * noise(n_, 7.0 + side))
+            out_ = np.interp(u, [0.0, 0.5, 1.0], [-0.15, 0.25, 0.9]) * side
+            d_ = Vector((float(out_), -0.85, 0.55)).normalized()
+            w_ = Vector((side * 0.00055, 0, 0.0))
+            mid_ = root + d_ * length * 0.55 + Vector((0, 0, -0.00012))
+            tip_ = root + d_ * length + Vector((0, 0, 0.00035))
+            base_ = len(verts)
+            for q, a_ in ((root - w_, 1.0), (root + w_, 1.0), (mid_ + w_ * 0.55, 1.0), (mid_ - w_ * 0.55, 1.0), (tip_, 0.8),
+                          (root + Vector((0, 0, 0.00035)), 1.0), (mid_ + Vector((0, 0, 0.00022)), 1.0)):
+                verts.append(q); cols.append((*lash, a_))
+            r0, r1, m1, m0, tp, rt, mt = range(base_, base_ + 7)
+            faces.extend([[r0, r1, m1, m0], [m0, m1, tp], [r0, m0, mt, rt], [r1, rt, mt, m1], [m0, tp, mt], [m1, mt, tp]])
         # lid crease: a narrow soft line that follows the lid edge
         cx = np.linspace(0.0205, 0.0505, 40)
         u = (cx - cx[0]) / (cx[-1] - cx[0])
@@ -1629,7 +1863,7 @@ def brow_low():
     return float(v[(np.abs(v[:, 0] - EYE_XC) < 0.003) & (a[3::4] > 0.5), 2].min())
 
 
-def report_real(co):
+def report_real(co, faces):
     """The person's tape measurements, printed in real millimetres (model / 0.973)."""
     r = lambda m: m / 0.973 * 1000
     v = co[:N_BODY]
@@ -1637,8 +1871,7 @@ def report_real(co):
     tip_i = int(np.argmin(np.linalg.norm(v - tip[np.argmin(tip[:, 2])], axis=1)))
     tip = v[tip_i]
     adj = {}
-    for e in bpy.data.objects["AV_Body"].data.edges:                        # before culling: base indices
-        i, j = e.vertices
+    for i, j in {(min(a, b), max(a, b)) for f in faces for a, b in zip(f, f[1:] + f[:1])}:     # cage, base indices
         l = float(np.linalg.norm(co[i] - co[j]))
         adj.setdefault(i, []).append((j, l)); adj.setdefault(j, []).append((i, l))
     end = JAW_LOOP[0]
@@ -1660,8 +1893,9 @@ def report_real(co):
     lobe = v[(np.abs(v[:, 0]) > 0.070) & (v[:, 1] > -0.068) & (v[:, 1] < -0.035) & (v[:, 2] > 1.605) & (v[:, 2] < 1.66)]
     lobe = lobe[np.argmin(lobe[:, 2])]
     g, ram = co[JAW_LOOP[-1]], co[JAW_RAMUS]
-    rows = [("hairline - brow lower edge", HAIRLINE_Z - brow_low(), "55"), ("brow lower edge - nose base", brow_low() - NOSE_Z, "57.5"),
-            ("nose base - chin", NOSE_Z - tip[2], "agrees"), ("hairline - chin", HAIRLINE_Z - tip[2], "agrees"),
+    hl, nz = float(bpy.context.scene["av_hairline_z"]), float(bpy.context.scene["av_nose_z"])
+    rows = [("hairline - brow lower edge", hl - brow_low(), "55"), ("brow lower edge - nose base", brow_low() - nz, "57.5"),
+            ("nose base - chin", nz - tip[2], "agrees"), ("hairline - chin", hl - tip[2], "agrees"),
             ("taper starts above chin bottom", JAW_HOLD_Z - tip[2], "30"), ("corner - chin tip along edge", length, "120"),
             ("lobe bottom - corner", float(np.linalg.norm(np.abs(lobe) - np.abs(g))), "20")]
     for name, m, his in rows:
@@ -1694,6 +1928,8 @@ def build(full_body=False):
     final += jaw_offset(final, faces)
     final = depth_offset(final, faces)
     final = judge4_offset(final, faces)
+    if V_["LID_OPEN"]:
+        final += lid_open(final)
     weights, joints = rig_data(h, final)
     final = symmetrize(arm_pose(final, weights, joints))
     w = corner_weight(np.abs(final[:, 0]), final[:, 2]) * smooth(-0.138, -0.143, final[:, 1]) * (final[:, 0] > 0.008)
@@ -1702,9 +1938,26 @@ def build(full_body=False):
     SMILE_LIFT[:] = SMILE_ASYM * w[:N_BODY]                  # paint() works in the mirrored face
     bpy.data.objects.remove(h)
 
-    v, f, i_body = subset(final, faces, [(0, N_BODY - 1)])
+    v, bfaces, i_body = subset(final, faces, [(0, N_BODY - 1)])
     assert len(i_body) == N_BODY and i_body[-1] == N_BODY - 1
-    body = new_obj("AV_Body", v, f, ["AVM_Skin"])
+    if V_["CHARM"]:
+        w_ = gauss(np.c_[np.abs(final[:, 0]), final[:, 1], final[:, 2]], (0.072, -0.051, 1.651), (0.012, 0.007, 0.007))
+        w_[N_BODY:] = 0
+        final = laplacian(final, faces, w_, 8)
+        v = final[:N_BODY].copy()
+    # the un-subdivided cage first: clothes and the hidden-face cull are decided on it
+    cage = new_obj("AV_Body", v, bfaces, ["AVM_Skin"])
+    make_clothes(cage, final)
+    keep = np.arange(N_BODY) if full_body else cull_hidden(cage)
+    cage.name = cage.data.name = "AV_Body_Cage"
+    # the body everything else is built on: face and ears subdivided once (cage vertices keep their order)
+    sel = []
+    for f_ in bfaces:
+        c = v[f_].mean(0)
+        sel.append(bool(V_["SUBDIV"] and v[f_][:, 2].min() > 1.522 and not (c[1] > -0.005 and c[2] > 1.62)))
+    op, count, sfaces, parent, epoint = subdivide(v, bfaces, sel)
+    body = new_obj("AV_Body", apply_op(op, count, v), sfaces, ["AVM_Skin"])
+    body.data.name = "AV_Body"
     v, f, i_teeth = subset(final, faces, [(14992, 15127)])
     new_obj("AV_Teeth", v, f, ["AVM_Teeth"])
     v, f, i_tongue = subset(final, faces, [(13380, 13605)])
@@ -1725,20 +1978,60 @@ def build(full_body=False):
     make_brows(bvh, brow_eye - (0, 0, BROW_DROP), HEAD_SCALE)
     mole_vert = make_mole(bvh)
     make_hair(bvh, eye, HEAD_SCALE)
-    paint(body, faces, brow_eye)
+    paint(body, faces, brow_eye, op, count, epoint)
     make_lashes(bvh)
-    make_clothes(body, final)
     eye_c = eye
-    bpy.context.scene["av_hairline_z"] = HAIRLINE_Z
-    report_measures(final)
-    report_real(final)
-    if not full_body:
-        i_body = cull_hidden(body)
 
-    np.savez_compressed(os.path.join(OUT, "body_maps.npz"), base_full=base, styled_full=final,
+    # drop the sub-faces of the cage faces the cull removed
+    have = {tuple(sorted(int(keep[i]) for i in p.vertices)) for p in cage.data.polygons}
+    drop = [i for i, pf in enumerate(parent) if tuple(sorted(bfaces[pf])) not in have]
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+    layer = bm.verts.layers.int.new("av_orig")
+    for q in bm.verts:
+        q[layer] = q.index
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context="FACES")
+    sub_keep = np.array([q[layer] for q in bm.verts])
+    bm.verts.layers.int.remove(layer)
+    bm.to_mesh(body.data); bm.free()
+    assert np.array_equal(sub_keep[:len(keep)], keep)                    # cage order recoverable
+
+    # ---- variant warp, last, over everything alike
+    EYE_PIVOT[:] = (EYE_XC - 0.002, -0.1505, float(eye[2]) - EYE_DROP)
+    rest_a = {o.name: coords(o) for o in bpy.data.objects if o.type == "MESH"}
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            new_co = warp(rest_a[o.name], o.name.startswith("AV_Eye"))
+            if o.name == "AV_Mole":
+                new_co = rigid(rest_a[o.name])
+            o.data.vertices.foreach_set("co", new_co.astype(np.float32).ravel())
+            o.data.update()
+    full_mesh = bpy.data.meshes.get("AV_Body_Full")
+    if full_mesh:
+        c_ = np.array([q.co for q in full_mesh.vertices])
+        full_mesh.vertices.foreach_set("co", warp(c_).astype(np.float32).ravel())
+    if not V_["SUBDIV"]:
+        bpy.data.objects.remove(cage)
+    else:
+        cage.hide_render = True
+        cage.hide_viewport = True
+    final_w = warp(final)
+    zw = lambda z_, y_=-0.14: float(warp(np.array([(0.0, y_, z_)]))[0, 2])
+    bpy.context.scene["av_hairline_z"] = zw(HAIRLINE_Z, -0.12)
+    bpy.context.scene["av_nose_z"] = zw(NOSE_Z, -0.165)
+    bpy.context.scene["av_variant"] = VARIANT
+    report_measures(final_w)
+    report_real(final_w, bfaces)
+    i_body = keep
+
+    np.savez_compressed(os.path.join(OUT, "body_maps.npz"), base_full=base, styled_full=final_w,
                         AV_Body=i_body, mole_vert=mole_vert, AV_Teeth=i_teeth, AV_Tongue=i_tongue,
-                        scale=k, origin=origin, params=json.dumps(dict(S=S, MACROS=MACROS, RACE=RACE, TARGETS=TARGETS)))
-    return dict(base=base, L=L, k=k, eye=eye_c, final=final, faces=faces)
+                        scale=k, origin=origin, params=json.dumps(dict(S=S, MACROS=MACROS, RACE=RACE, TARGETS=TARGETS)),
+                        # posing: shapes are added in variant-A space, then warp()-ed (see posed_coords)
+                        variant=VARIANT, rest_a=final, sub_a=rest_a["AV_Body"], sub_keep=sub_keep,
+                        op_rows=op[0], op_cols=op[1], op_vals=op[2], op_count=count, eye_pivot=np.array(EYE_PIVOT),
+                        **{"a_" + n: rest_a[n] for n in ("AV_Brows", "AV_Lashes", "AV_Mole")})
+    return dict(base=base, L=L, k=k, eye=eye_c, final=final_w, faces=faces)
 
 
 # vertex-loop waypoints (+X side) of the vermilion border, centre to corner
@@ -1818,12 +2111,13 @@ def inside(poly, x, z):
     return hit
 
 
-def paint(body, faces, eye):
+def paint(body, faces, eye, op, count, epoint):
     """Skin colour variation (point colour "av_color"), skin roughness ("av_rough"), and lips as a
     face material slot so their edge stays crisp ("av_lip" shades the lip towards the slit)."""
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     co = coords(body)
-    co[:, 2] -= SMILE_LIFT
+    n_ = len(co)
+    co[:, 2] -= apply_op(op, count, SMILE_LIFT)
     z = co[:, 2]
     P = np.c_[np.abs(co[:, 0]), co[:, 1], co[:, 2]]
     mags = {}
@@ -1834,12 +2128,12 @@ def paint(body, faces, eye):
             w = line.split()
             if len(w) == 4 and not line.startswith("#") and int(w[0]) < N_BODY:
                 mag[int(w[0])] = np.linalg.norm([float(v) for v in w[1:]])
-        mags[part] = mag / mag.max()
+        mags[part] = apply_op(op, count, mag / mag.max())
     lip = np.maximum(mags["upperlip"], mags["lowerlip"])
     top, bottom = lip_paths(co, faces)
     outline = [(abs(co[i, 0]), co[i, 2]) for i in top + bottom[::-1]]
 
-    col = np.tile(np.array(srgb("D78A6A")[:3]), (N_BODY, 1))            # warm peach, a little pink
+    col = np.tile(np.array(srgb("D89374")[:3]), (n_, 1))            # warm peach, a little pink
 
     def blend(hex_, w):
         col[:] = col + (np.array(srgb(hex_)[:3]) - col) * np.clip(w, 0, 1)[:, None]
@@ -1870,13 +2164,15 @@ def paint(body, faces, eye):
     # deep-set, hooded orbit: a faint shade between the brow and the upper lid
     blend("B46450", 0.14 * gauss(P, (0.026, -0.156, 1.6915), (0.017, 0.022, 0.0050)))
     border = set(top) | set(bottom)
+    for path in (top, bottom):                                           # the loop now has a point on every edge
+        border |= {epoint[e] for e in ((min(a, b), max(a, b)) for a, b in zip(path, path[1:])) if e in epoint}
     border |= {int(np.argmin(np.linalg.norm(co - co[i] * (-1, 1, 1), axis=1))) for i in border}
-    adj = [[] for _ in range(N_BODY)]
+    adj = [[] for _ in range(n_)]
     for e in body.data.edges:
         i, j = e.vertices
         l = float(np.linalg.norm(co[i] - co[j]))
         adj[i].append((j, l)); adj[j].append((i, l))
-    dist = np.full(N_BODY, 1.0)
+    dist = np.full(n_, 1.0)
     queue = [(0.0, i) for i in border]
     for _, i in queue:
         dist[i] = 0.0
@@ -1893,7 +2189,7 @@ def paint(body, faces, eye):
         c = co[list(p.vertices)].mean(0)
         if c[1] < -0.140 and inside(outline, abs(c[0]), c[2]):
             lip_faces.append(p)
-    within = np.zeros(N_BODY, bool)
+    within = np.zeros(n_, bool)
     within[[v for p in lip_faces for v in p.vertices]] = True
     # the visible lip reaches past the mesh loop, out to LIP_Z at the middle and tapering into the corners
     edge = []
@@ -1901,26 +2197,26 @@ def paint(body, faces, eye):
         q = sorted((abs(co[i, 0]), co[i, 2]) for i in path)
         xq, zq = np.array(q).T
         edge.append(np.interp(P[:, 0], xq, zq) + (target - zq[0]) * smooth(0.0265, 0.0070, P[:, 0]))
-    soft = smooth(-0.0009, 0.0009, np.minimum(edge[0] - z, z - edge[1])) * smooth(0.0285, 0.0250, P[:, 0]) \
+    soft = smooth(-0.0015, 0.0013, np.minimum(edge[0] - z, z - edge[1])) * smooth(0.0285, 0.0250, P[:, 0]) \
         * smooth(-0.146, -0.153, co[:, 1])
-    loop = np.where(within, 0.78 + 0.22 * smooth(0.0, 0.0010, dist), 0.78 * smooth(0.0019, 0.0, dist))
+    loop = np.where(within, 0.62 + 0.38 * smooth(0.0, 0.0017, dist), 0.62 * smooth(0.0028, 0.0, dist))
     wing = np.maximum.reduce([gauss(P, c, (0.0016, 0.0045, 0.0024)) for c in
                               ((0.0148, -0.1590, 1.6385), (0.0148, -0.1590, 1.6430), (0.0128, -0.1603, 1.6472))])
     blend("9A4636", 0.34 * wing)                                  # the fold where each nose wing meets the cheek
     lipw = np.maximum(loop, 0.92 * soft)
-    blend("B65A4C", lipw)
+    blend("B96759", lipw)
     # satin skin, a little glossier on the nose and glossier still on the lips; one field, so no seam between slots
     rough = 0.52 - 0.12 * gauss(P, (0.0, -0.172, 1.650), (0.014, 0.022, 0.022)) - 0.11 * np.clip(lipw, 0, 1)
     r = body.data.attributes.new("av_rough", "FLOAT", "POINT")
     r.data.foreach_set("value", rough.astype(np.float32))
     a = body.data.color_attributes.new("av_color", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.c_[col, np.ones(N_BODY)].astype(np.float32).ravel())
+    a.data.foreach_set("color", np.c_[col, np.ones(n_)].astype(np.float32).ravel())
     lipcol = col.copy()
     line = 1.6092 + (CORNER_LIFT - MOUTH_CORNER_DROP) * corner_weight(P[:, 0], z)
     slit = np.exp(-((z - line) / 0.0012) ** 2) * smooth(0.0285, 0.0245, P[:, 0])
     lipcol += (np.array(srgb("8A4A44")[:3]) - lipcol) * slit[:, None]
     a = body.data.color_attributes.new("av_lip", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.c_[lipcol, np.ones(N_BODY)].astype(np.float32).ravel())
+    a.data.foreach_set("color", np.c_[lipcol, np.ones(n_)].astype(np.float32).ravel())
 
     def wire(m, layer, rough_layer=None):
         nt = m.node_tree
@@ -2014,7 +2310,15 @@ def views(eye):
 
 
 def main():
+    global OUT, VARIANT
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--variant" in argv:
+        VARIANT = argv[argv.index("--variant") + 1]
+        V_.update(VARIANTS[VARIANT])
+    if "--out" in argv:
+        OUT = os.path.abspath(argv[argv.index("--out") + 1])
+    elif VARIANT != "C":
+        OUT = os.path.join(DATA, "variants", VARIANT)
     os.makedirs(os.path.join(OUT, "renders"), exist_ok=True)
     R = build("--full-body" in argv)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "body.blend"), compress=True)
@@ -2038,41 +2342,78 @@ def main():
         shoot(cam, os.path.join(OUT, "renders", n + ".png"), **V[n])
 
 
-def expression_test(R, cam, V):
-    """Apply face-unit targets through the warp on the unsaved scene to see that they still work."""
+EXPRESSIONS = {
+    "neutral": {},
+    "smile": {"mouthSmileLeft": 0.68, "mouthSmileRight": 0.55, "cheekSquintLeft": 0.8, "cheekSquintRight": 0.65,
+              "eyeSquintLeft": 0.3, "eyeSquintRight": 0.3, "jawOpen": 0.11},
+    "wink": {"eyeBlinkLeft": 1.0, "mouthSmileLeft": 0.95, "mouthSmileRight": 0.6, "cheekSquintLeft": 0.3,
+             "browOuterUpRight": 0.35},
+    "surprise": {"browInnerUp": 1.0, "browOuterUpLeft": 1.0, "browOuterUpRight": 1.0, "eyeWideLeft": 0.9,
+                 "eyeWideRight": 0.9, "jawOpen": 0.5, "viseme_O": 0.3},
+    "blink": {"eyeBlinkLeft": 1.0, "eyeBlinkRight": 1.0},
+    "jaw": {"jawOpen": 1.0},
+    "viseme": {"viseme_O": 1.0},
+}
+
+
+def pose(R, weights):
+    """Put the loaded scene into an expression: face-unit targets through the styling warp, on the un-warped
+    (variant A) coordinates, then warp() again. Brows and mole ride on the skin, lashes follow blink_delta."""
     base, L, k = R["base"], R["L"], R["k"]
     maps = np.load(os.path.join(OUT, "body_maps.npz"))
-    parts = [(bpy.data.objects[n], maps[n]) for n in ("AV_Body", "AV_Teeth", "AV_Tongue")]
-    rest = {o.name: coords(o) for o, _ in parts}
-    for label, names in (("blink", ["eyeBlinkLeft", "eyeBlinkRight"]), ("jaw", ["jawOpen"]), ("viseme", ["viseme_O"])):
-        delta = np.zeros_like(base)
-        for n in names:
-            path = glob.glob(os.path.join(OUT, "packs/*/targets/*/%s.target" % n))[0]
-            for line in open(path):
-                p = line.split()
-                if len(p) == 4 and not line.startswith("#"):
-                    # .target offsets are in MakeHuman units with Y up
-                    delta[int(p[0])] += (float(p[1]) * 0.1, -float(p[3]) * 0.1, float(p[2]) * 0.1)
-        full = styled_delta(base, delta, L, k)
-        if label == "blink":
-            full = blink_fix(maps["styled_full"], full)
-        if label == "jaw":
-            full = jaw_fix(maps["styled_full"], full, R["faces"])
-        for o, idx in parts:
-            o.data.vertices.foreach_set("co", (rest[o.name] + full[idx]).astype(np.float32).ravel())
-            o.data.update()
-        mole = bpy.data.objects["AV_Mole"]
-        if label == "blink":
-            mole_rest = coords(mole)
-        mole.data.vertices.foreach_set("co", (mole_rest + full[maps["mole_vert"]]).astype(np.float32).ravel())
-        mole.data.update()
-        lashes = bpy.data.objects["AV_Lashes"]
-        if label == "blink":
-            lash_rest = coords(lashes)
-        moved = lash_rest + blink_delta(lash_rest) if label == "blink" else lash_rest
-        lashes.data.vertices.foreach_set("co", moved.astype(np.float32).ravel())
-        lashes.data.update()
+    V_.update(VARIANTS[str(maps["variant"])])          # warp() needs the same settings as the build
+    EYE_PIVOT[:] = maps["eye_pivot"]
+    rest = maps["rest_a"]
+    delta = np.zeros_like(base)
+    for n, w in weights.items():
+        if n.startswith("eyeBlink"):
+            continue
+        for line in open(glob.glob(os.path.join(DATA, "packs/*/targets/*/%s.target" % n))[0]):
+            p = line.split()
+            if len(p) == 4 and not line.startswith("#"):
+                # .target offsets are in MakeHuman units with Y up
+                delta[int(p[0])] += w * np.array((float(p[1]) * 0.1, -float(p[3]) * 0.1, float(p[2]) * 0.1))
+    full = styled_delta(base, delta, L, k) if delta.any() else np.zeros_like(rest)
+    if weights.get("jawOpen"):
+        full = jaw_fix(rest, full, R["faces"])
+    sides = [s_ for s_, n in ((1, "eyeBlinkLeft"), (-1, "eyeBlinkRight")) if weights.get(n)]
+    closed = blink_delta(rest)
+    for s_ in sides:            # the lids take the closing shape; the rest of the face keeps the expression (soft edge)
+        z_, ax_ = rest[:, 2], np.abs(rest[:, 0])
+        a_ = smooth(1.660, 1.672, z_) * smooth(1.700, 1.692, z_) * smooth(0.028, 0.020, np.abs(ax_ - EYE_XC)) \
+            * (np.sign(rest[:, 0]) == s_) * (np.arange(len(rest)) < N_BODY)
+        full = full * (1 - a_)[:, None] + closed * (np.sign(rest[:, 0]) == s_)[:, None] * (np.arange(len(rest)) < N_BODY)[:, None]
+    op = (maps["op_rows"], maps["op_cols"], maps["op_vals"])
+    count, sub_keep, sub_a = int(maps["op_count"]), maps["sub_keep"], maps["sub_a"]
+    dsub = apply_op(op, count, full[:N_BODY])[sub_keep]
+
+    def set_(name, co):
+        o = bpy.data.objects[name]
+        o.data.vertices.foreach_set("co", warp(co).astype(np.float32).ravel())
+        o.data.update()
+    set_("AV_Body", sub_a + dsub)
+    for n in ("AV_Teeth", "AV_Tongue"):
+        set_(n, rest[maps[n]] + full[maps[n]])
+    mole = rigid(maps["a_AV_Mole"] + full[maps["mole_vert"]])
+    bpy.data.objects["AV_Mole"].data.vertices.foreach_set("co", mole.astype(np.float32).ravel())
+    bpy.data.objects["AV_Mole"].data.update()
+    brows = maps["a_AV_Brows"]
+    set_("AV_Brows", brows + transfer(brows, sub_a, dsub))
+    lashes = maps["a_AV_Lashes"]
+    move = transfer(lashes, sub_a, dsub)
+    bd = blink_delta(lashes)
+    for s_ in sides:
+        side = np.sign(lashes[:, 0]) == s_
+        move[side] = bd[side]
+    set_("AV_Lashes", lashes + move)
+
+
+def expression_test(R, cam, V):
+    """Render the expressions on the unsaved scene to see that they still work."""
+    for label, weights in EXPRESSIONS.items():
+        pose(R, weights)
         shoot(cam, os.path.join(OUT, "renders", "expr_%s.png" % label), **V["face_front"])
+    pose(R, {})
 
 
 if __name__ == "__main__":
