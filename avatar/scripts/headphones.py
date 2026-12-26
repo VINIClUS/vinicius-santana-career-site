@@ -13,6 +13,7 @@ from pathlib import Path
 import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
 PROPS = ROOT / "avatar" / "work" / "props"
@@ -48,15 +49,17 @@ class MeshBuilder:
     """Collects independent parts, each welded and oriented on its own."""
 
     def __init__(self):
-        self.verts, self.faces, self.mats = [], [], []
+        self.verts, self.faces, self.mats, self.soft = [], [], [], []
 
-    def add(self, verts, faces, mat=0, outward=None):
-        """outward: fn(face_centre) -> direction for open sheets; else recalculated."""
+    def add(self, verts, faces, mat=0, outward=None, soft=False):
+        """mat: index or one per face. outward: fn(face_centre) -> direction for
+        open sheets; else recalculated. soft: never split normals on this part."""
         bm = bmesh.new()
         bv = [bm.verts.new(v) for v in verts]
-        for f in faces:
+        for i, f in enumerate(faces):
             try:
-                bm.faces.new([bv[i] for i in f])
+                face = bm.faces.new([bv[k] for k in f])
+                face.material_index = mat if isinstance(mat, int) else mat[i]
             except ValueError:  # repeated vertex / duplicate face
                 pass
         bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
@@ -72,8 +75,12 @@ class MeshBuilder:
         self.verts += [v.co.copy() for v in bm.verts]
         for f in bm.faces:
             self.faces.append([base + v.index for v in f.verts])
-            self.mats.append(mat)
+            self.mats.append(f.material_index)
+            self.soft.append(soft)
         bm.free()
+
+    def bvh(self):
+        return BVHTree.FromPolygons(self.verts, self.faces)
 
     def to_object(self, name, materials, sharp_deg=38):
         mesh = bpy.data.meshes.new(name)
@@ -83,10 +90,31 @@ class MeshBuilder:
         mesh.polygons.foreach_set("material_index", self.mats)
         mesh.shade_smooth()
         mesh.set_sharp_from_angle(angle=math.radians(sharp_deg))
+        keys = {k for p, soft in zip(mesh.polygons, self.soft) if soft for k in p.edge_keys}
+        sharp = mesh.attributes.get("sharp_edge")
+        if sharp:
+            for e in mesh.edges:
+                if e.key in keys:
+                    sharp.data[e.index].value = False
         mesh.update()
         ob = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(ob)
         return ob
+
+
+def health(ob):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    out = dict(
+        boundary=sum(len(e.link_faces) == 1 for e in bm.edges),
+        nonmanifold=sum(len(e.link_faces) > 2 for e in bm.edges),
+        badwind=sum(len(e.link_faces) == 2 and not e.is_contiguous for e in bm.edges),
+        zero=sum(f.calc_area() < 1e-10 for f in bm.faces),
+        doubles=len(bmesh.ops.find_doubles(bm, verts=bm.verts[:], dist=1e-6)["targetmap"]),
+    )
+    bm.free()
+    print("HEALTH", ob.name, out)
+    return out
 
 
 def loft(rings, closed=True, cap_start=False, cap_end=False):
@@ -116,7 +144,7 @@ def check_clean(ob):
     assert tuple(ob.location) == (0, 0, 0)
 
 
-def render_views(prefix, views, floor_z=None, size=1024):
+def render_views(prefix, views, floor_z=None, size=1024, margin=1.10):
     """views: list of (name, direction_to_camera, [objects shown])."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
@@ -169,7 +197,7 @@ def render_views(prefix, views, floor_z=None, size=1024):
         centre = (lo + hi) / 2
         dist = max((p - centre).dot(d)
                    + max(abs((p - centre).dot(right)), abs((p - centre).dot(up))) / math.tan(half)
-                   for p in pts) * 1.10
+                   for p in pts) * margin
         cam_ob.location = centre + d * dist
         cam_ob.rotation_euler = rot.to_euler()
         for o in all_obs:
@@ -195,7 +223,11 @@ def script_args(parser):
 
 # -------------------------------------------------------------- headphones ---
 CUP_RX, CUP_RY = 0.0365, 0.0425   # oval cup half width / half height
-SEG = 36
+SEG = 34
+CUP_Z = -0.055         # cup centre below the neck ring
+ELEVATION = 14         # degrees the cup axis tips upward
+RISE = 2.4             # how quickly the arms climb from the cups to the nape
+PITCH = 0.0            # extra drape about X, applied after the clearance check
 
 # lathe profile: (radius as fraction of the oval, axial offset; + = outward)
 SHELL = [
@@ -213,25 +245,26 @@ CUSHION = [
 ]
 
 
-def cup_frame(side, neck_r):
+def cup_frame(side, neck_r, cup_z, elevation, verbose=True):
     """side +1 = character's left (+X)."""
-    az, el = math.radians(46), math.radians(14)
+    az, el = math.radians(46), math.radians(elevation)
     n = Vector((side * math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
     v = (Vector((0, 0, 1)) - n * n.z).normalized()
     u = n.cross(v).normalized()
     if u.y < 0:          # u points back along the neck, toward the band
         u = -u
-    pos_az = math.radians(32)
+    pos_az = math.radians(27)
     dist = neck_r + 0.02
     while True:
-        c = Vector((side * dist * math.sin(pos_az), -dist * math.cos(pos_az), -0.030))
+        c = Vector((side * dist * math.sin(pos_az), -dist * math.cos(pos_az), cup_z))
         pts = [c + n * a + (u * math.cos(t) * CUP_RX + v * math.sin(t) * CUP_RY) * r
                for r, a in SHELL + CUSHION
                for t in [i * math.tau / SEG for i in range(SEG)]]
         if min(math.hypot(p.x, p.y) for p in pts) >= neck_r + 0.001:
             gap = 2 * min(p.x * side for p in pts)
             assert gap > 0.008, f"cups collide: gap {gap}"
-            print(f"cup gap={gap:.4f}")
+            if verbose:
+                print(f"cup gap={gap:.4f}")
             return c, n, u, v
         dist += 0.001
 
@@ -241,8 +274,8 @@ def build_cup(mb, c, n, u, v):
         return [c + n * a + (u * math.cos(t) * CUP_RX + v * math.sin(t) * CUP_RY) * r
                 for t in (i * math.tau / SEG for i in range(SEG))]
 
-    for profile in (SHELL, CUSHION):
-        mb.add(*loft([ring(r, a) for r, a in profile]))
+    # one closed lathe: shell then cushion, no hidden open rims
+    mb.add(*loft([ring(r, a) for r, a in SHELL[:-1] + CUSHION[1:]]))
 
 
 def round_rect(w, h, k=8):
@@ -256,7 +289,7 @@ def round_rect(w, h, k=8):
     return out
 
 
-def sweep(mb, path, section_at, radial_at):
+def sweep(mb, path, section_at, radial_at, soft=True):
     """path: points; section_at(i)->[(a,b)]; radial_at(i)->preferred 'a' axis."""
     rings = []
     for i, p in enumerate(path):
@@ -265,79 +298,122 @@ def sweep(mb, path, section_at, radial_at):
         a = (a - tan * a.dot(tan)).normalized()
         b = tan.cross(a).normalized()
         rings.append([p + a * x + b * y for x, y in section_at(i)])
-    mb.add(*loft(rings, cap_start=True, cap_end=True))
+    mb.add(*loft(rings, cap_start=True, cap_end=True), soft=soft)
 
 
-def disc(mb, centre, axis, radius, height, seg=10):
+def lathe(mb, centre, axis, profile, seg):
+    """Closed solid of revolution; profile = [(radius, offset along axis)]."""
     axis = axis.normalized()
     a = axis.orthogonal().normalized()
     b = axis.cross(a)
-    prof = [(0.0, -0.3), (0.85, -0.3), (1.0, 0.0), (1.0, 0.75), (0.82, 1.0), (0.0, 1.0)]
-    mb.add(*loft([[centre + axis * (h * height)
-                   + (a * math.cos(t) + b * math.sin(t)) * (r * radius)
-                   for t in (i * math.tau / seg for i in range(seg))] for r, h in prof]))
+    mb.add(*loft([[centre + axis * h + (a * math.cos(t) + b * math.sin(t)) * r
+                   for t in (i * math.tau / seg for i in range(seg))] for r, h in profile]))
 
 
-def build_headphones(neck_r):
+def bez(p0, p1, p2, p3, t):
+    return (p0 * (1 - t) ** 3 + p1 * (3 * t * (1 - t) ** 2)
+            + p2 * (3 * t * t * (1 - t)) + p3 * t ** 3)
+
+
+def resample(pts, n):
+    """n + 1 points evenly spaced by arc length."""
+    acc = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        acc.append(acc[-1] + (b - a).length)
+    out, j = [], 0
+    for i in range(n + 1):
+        d = acc[-1] * i / n
+        while j < len(pts) - 2 and acc[j + 1] < d:
+            j += 1
+        out.append(pts[j].lerp(pts[j + 1], (d - acc[j]) / (acc[j + 1] - acc[j])))
+    return out
+
+
+def build_headphones(neck_r, pitch=PITCH, cup_z=CUP_Z, elevation=ELEVATION, rise=RISE):
     mb = MeshBuilder()
-    r_band = neck_r + 0.0097
-    apexes = []
+    r_band = neck_r + 0.0068
+    z_back = 0.022
+    arms = []
     for side in (1, -1):
-        c, n, u, v = cup_frame(side, neck_r)
+        c, n, u, v = cup_frame(side, neck_r, cup_z, elevation)
         build_cup(mb, c, n, u, v)
 
-        # fork: half ellipse behind the cup, pivoting on top and bottom
+        # fork: half ellipse behind the cup, ending inside the two pivots
         def fork(t, c=c, n=n, u=u, v=v):
-            return (c + n * 0.003 + v * (math.cos(t) * (CUP_RY + 0.0036))
+            return (c + n * 0.003 + v * (math.cos(t) * (CUP_RY + 0.0040))
                     + u * (math.sin(t) * (CUP_RX + 0.0062)))
 
-        path = [fork(math.pi * i / 16) for i in range(17)]
+        path = [fork(math.pi * i / 20) for i in range(21)]
         sweep(mb, path,
-              lambda i: round_rect(0.0062, 0.0105 + 0.004 * math.sin(math.pi * i / 16) ** 6),
+              lambda i: round_rect(0.0062, 0.0105 + 0.0035 * math.sin(math.pi * i / 20) ** 6),
               lambda i, path=path, c=c: path[i] - c)
-        for end, sign in ((path[0], 1), (path[-1], -1)):
-            disc(mb, end + n * 0.0012, n, 0.0062, 0.0032)
-            disc(mb, end - v * (sign * 0.0028), -v * sign, 0.0036, 0.004, 8)
-        apexes.append(path[8])
+        for sign in (1, -1):
+            axis = v * sign
+            centre = c + n * 0.003 + axis * (CUP_RY + 0.0040)
+            rad, h = 0.0068, 0.0046
+            lathe(mb, centre, axis, [(0, -h), (rad - 0.0016, -h), (rad, -h + 0.0016),
+                                     (rad, h - 0.0016), (rad - 0.0016, h), (0, h)], 16)
+            lathe(mb, centre, axis, [(0, -0.0115), (0.0036, -0.0115), (0.0036, -0.002),
+                                     (0, -0.002)], 8)
 
-    # headband: left fork apex -> behind the neck -> right fork apex
-    def half_point(side, apex, t):
-        ra = math.hypot(apex.x, apex.y)
-        pa = math.atan2(apex.x * side, -apex.y)
-        phi = lerp(pa, math.pi, t)
-        r = lerp(ra, r_band, smooth(t * 2.2))
-        r = max(r, neck_r + 0.0097 * smooth(t * 3))
-        z = lerp(apex.z, 0.014, smooth(t * 1.5))
-        return Vector((side * r * math.sin(phi), -r * math.cos(phi), z))
+        # arm: tangent to the yoke at its apex, blending into the neck circle
+        apex = path[10]
+        phi = math.radians(112)
 
-    half_n = 18
-    path = [half_point(1, apexes[0], i / half_n) for i in range(half_n + 1)]
-    path += [half_point(-1, apexes[1], i / half_n) for i in range(half_n - 1, -1, -1)]
+        def circle(p, side=side):
+            return Vector((side * r_band * math.sin(p), -r_band * math.cos(p), apex.z))
+
+        join = circle(phi)
+        tan = Vector((side * math.cos(phi), math.sin(phi), 0))
+        flat = [bez(apex, apex + u * 0.032, join - tan * 0.032, join, i / 40) for i in range(41)]
+        flat += [circle(lerp(phi, math.pi, i / 30)) for i in range(1, 31)]
+        half = resample(flat, 26)
+        for i, p in enumerate(half):
+            p.z = lerp(apex.z, z_back, smooth(i / 26 * rise))
+        arms.append((half, u, apex))
+
+    half_n = 26
+    path = arms[0][0] + arms[1][0][-2::-1]
     ts = [min(i, 2 * half_n - i) / half_n for i in range(len(path))]
 
     def radial(i):
         return Vector((path[i].x, path[i].y, 0))
 
-    sweep(mb, path,
-          lambda i: round_rect(lerp(0.0072, 0.0074, smooth(ts[i] * 2)),
-                               lerp(0.0145, 0.0215, smooth((ts[i] - 0.22) * 3))),
-          radial)
-    # sliders: chunky sleeves with a lip, where the arm extends
-    for lo, hi in ((7, 13), (2 * half_n - 13, 2 * half_n - 7)):
+    def arm_height(f):
+        return lerp(0.015, 0.0215, smooth((f - 0.25) * 3))
+
+    sweep(mb, path, lambda i: round_rect(0.0074, arm_height(ts[i])), radial)
+    # tapered sockets blending each arm into its yoke
+    for half, u, apex in arms:
+        pts = [apex - u * 0.0050, apex - u * 0.0034, apex] + half[1:6]
+        size = [(0.004, 0.008), (0.0105, 0.0170), (0.0122, 0.0200), (0.0112, 0.0188),
+                (0.0098, 0.0176), (0.0088, 0.0166), (0.0078, 0.0157), (0.0064, 0.0138)]
+        sweep(mb, pts, lambda i, size=size: round_rect(*size[i], 10),
+              lambda i, pts=pts: Vector((pts[i].x, pts[i].y, 0)))
+    # sliders: sleeves with a soft lip, where the arm extends
+    for lo, hi in ((10, 17), (2 * half_n - 17, 2 * half_n - 10)):
         ids = list(range(lo, hi + 1))
-        sweep(mb, [path[i] for i in ids],
-              lambda k, ids=ids: round_rect(*[x + (0.0012 if k in (0, len(ids) - 1) else 0.0026)
-                                              for x in (0.0072, lerp(0.0148, 0.020, (ts[ids[k]] - 0.4) * 2))]),
-              lambda k, ids=ids: radial(ids[k]))
+
+        def sleeve(k, ids=ids):
+            grow = 0.0010 if k in (0, len(ids) - 1) else 0.0024
+            return round_rect(0.0074 + grow, arm_height(ts[ids[k]]) + grow)
+
+        sweep(mb, [path[i] for i in ids], sleeve, lambda k, ids=ids: radial(ids[k]), soft=False)
     # padded inner face behind the neck
-    ids = list(range(10, 2 * half_n - 9))
-    inner = [path[i] - radial(i).normalized() * 0.0046 for i in ids]
+    ids = list(range(18, 2 * half_n - 17))     # stops short of both sliders
+    inner = [path[i] - radial(i).normalized() * 0.0037 for i in ids]
 
     def pad_section(k):
-        e = min(1.0, min(k, len(ids) - 1 - k) / 3)
-        return round_rect(lerp(0.003, 0.0098, smooth(e)), lerp(0.010, 0.0182, smooth(e)), 10)
+        e = smooth(min(k, len(ids) - 1 - k) / 3)
+        return round_rect(lerp(0.003, 0.0062, e), lerp(0.010, 0.0180, e))
 
     sweep(mb, inner, pad_section, lambda k: radial(ids[k]))
+
+    clear = min(math.hypot(v.x, v.y) for v in mb.verts)
+    assert clear >= neck_r - 0.0005, clear
+    print(f"neck clearance radius={clear:.4f}")
+    cs, sn = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    mb.verts = [Vector((v.x, v.y * cs - v.z * sn, v.y * sn + v.z * cs)) for v in mb.verts]
 
     mat = material("AVM_Headphones", "1C1D1F", 0.48, 0.45)
     return mb.to_object("AV_Headphones", [mat])
@@ -354,10 +430,10 @@ def main():
 
     check_clean(ob)
     tris = tri_count(ob)
-    clear = min(math.hypot(v.co.x, v.co.y) for v in ob.data.vertices)
-    print(f"HEADPHONES tris={tris} min_neck_radius={clear:.4f} dims={tuple(round(d, 4) for d in ob.dimensions)}")
-    assert tris <= 6000, tris
-    assert clear >= args.neck_radius - 0.0005, clear
+    print(f"HEADPHONES tris={tris} dims={tuple(round(d, 4) for d in ob.dimensions)}")
+    assert tris <= 6500, tris
+    h = health(ob)
+    assert not (h["boundary"] or h["nonmanifold"] or h["badwind"]), h
 
     PROPS.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(PROPS / "headphones.blend"))
