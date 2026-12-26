@@ -30,6 +30,12 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 | MB-Lab | Rejeitado | Descontinuado em 2024; personagens exportados ficam sob AGPL, segundo as fontes consultadas |
 | `mcp-for-blender` (comunidade) | Rejeitado | Conflita em porta e nome com o oficial |
 
+| Human Base Meshes da Blender Studio | Adotado como alvo do corpo | Corpo escaneado marcado como CC0 nos metadados; licença a confirmar na fonte primária antes da entrega |
+| trimesh (`nricp_amberg`) | Adotado | Ajuste não rígido entre malhas; licença MIT |
+| Roupas do MPFB/MakeHuman (MHCLO) | Adotado | Encaixe e pesos das roupas; só peças CC0, com verificação por arquivo, pois três peças dos pacotes trazem texto AGPL |
+| Tecido do Blender (Cloth) | Uso pontual | Fonte de dobras em malhas leves; costurar moldes planos não fechou e o jeans simulado perdeu as dobras da barra |
+| Marvelous Designer | Rejeitado | No Linux, só na versão corporativa, segundo a pesquisa do auditor |
+
 ### FaceBuilder: condições de uso
 
 - Teste gratuito de 15 dias, com termos aceitos por delegação do usuário. Sem compra, conta ou chave.
