@@ -38,6 +38,13 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 - A malha do FaceBuilder e texturas com pixels das fotos não entram no repositório.
 - O projeto não depende da ferramenta depois do teste: a forma fica gravada na nossa malha.
 
+## Método de trabalho
+
+1. **Ferramenta pronta primeiro.** Recurso nativo do Blender, depois add-on mantido ou asset de licença livre, depois um script curto que os conecta. Fazer à mão só quando nada servir, com o motivo registrado.
+2. **Especialista antes da execução.** Um auditor define alvos e ordens de serviço com teste: cabeleireiro (cabelo), anatomista (corpo), alfaiate (roupas) e animador com biomecânica (movimento).
+3. **Etapas com aprovação.** Silhueta, forma, detalhe e material, nessa ordem.
+4. **Peças independentes.** Corpo com contrato estável, roupas em guarda-roupa modular e movimentos em biblioteca, para crescer sem refazer.
+
 ## Cabelo: abordagem híbrida
 
 Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detalhe assado em textura, com até 25 mil triângulos no LOD0 (a faixa inicial era de 6 a 10 mil, pensada para um modelo de 60 mil). Um auditor no papel de cabeleireiro define a ficha técnica do corte. Ver `HAIR.md`.
