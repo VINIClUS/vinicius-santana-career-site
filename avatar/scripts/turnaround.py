@@ -23,6 +23,9 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import studio
+
 # name -> (azimuth in degrees from -Y toward +X, framing "body" or "face")
 VIEWS = {
     "front": (0.0, "body"),
@@ -43,7 +46,6 @@ FRAMING = {
 
 LENS_MM = 85.0
 SENSOR_MM = 36.0
-BACKGROUND_SRGB = (0x5A, 0x57, 0x5C)
 CLAY_SRGB = 0.62  # neutral grey, sRGB
 
 
@@ -105,26 +107,6 @@ def make_camera(name, location, target):
     return cam
 
 
-def make_area_light(name, azimuth_deg, height, distance, energy, size):
-    light_data = bpy.data.lights.new(name, type="AREA")
-    light_data.energy = energy
-    light_data.shape = "SQUARE"
-    light_data.size = size
-    light = bpy.data.objects.new(name, light_data)
-    bpy.context.scene.collection.objects.link(light)
-    d = direction_from_azimuth(azimuth_deg)
-    light.location = Vector((d.x * distance, d.y * distance, height))
-    light.rotation_euler = look_at_rotation(light.location, (0.0, 0.0, 1.0))
-    return light
-
-
-def setup_three_point_light():
-    # Soft key, fill and rim; fixed in the world so the camera moves past them.
-    make_area_light("TA_Key", 35.0, 2.6, 4.0, 220.0, 2.5)
-    make_area_light("TA_Fill", -60.0, 1.4, 4.5, 70.0, 3.5)
-    make_area_light("TA_Rim", 150.0, 2.7, 3.5, 180.0, 1.5)
-
-
 def hide_original_lights():
     # Original file lights would change the look; hide them for render only.
     for ob in bpy.data.objects:
@@ -147,31 +129,13 @@ def apply_clay_materials(scene):
         ob.data.materials.append(clay)
 
 
-def setup_world(scene):
-    if scene.world is None:
-        scene.world = bpy.data.worlds.new("TA_World")
-    world = scene.world
-    if world.node_tree is None:
-        world.use_nodes = True
-    bg = world.node_tree.nodes.get("Background")
-    r, g, b = (srgb_to_linear(c / 255.0) for c in BACKGROUND_SRGB)
-    bg.inputs["Color"].default_value = (r, g, b, 1.0)
-    bg.inputs["Strength"].default_value = 1.0
-
-
 def configure_render(scene, args):
-    scene.render.engine = "BLENDER_EEVEE"
+    studio.setup(scene, transparent=bool(args.transparent))       # shared soft studio
     scene.render.resolution_x = args.size
     scene.render.resolution_y = args.size
     scene.render.resolution_percentage = 100
-    scene.eevee.taa_render_samples = 64
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.0
-    scene.view_settings.gamma = 1.0
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA" if args.transparent else "RGB"
-    scene.render.film_transparent = bool(args.transparent)
 
 
 def render_view(scene, name, out_dir):
@@ -181,6 +145,7 @@ def render_view(scene, name, out_dir):
     location = target + direction_from_azimuth(azimuth) * fr["distance"]
     cam = make_camera(f"TA_Cam_{name}", tuple(location), tuple(target))
     scene.camera = cam
+    studio.aim(cam)
     scene.render.filepath = os.path.join(out_dir, f"{name}.png")
     bpy.ops.render.render(write_still=True)
     print(f"[turnaround] wrote {scene.render.filepath}", flush=True)
@@ -213,10 +178,8 @@ def main():
     remove_previous_turnaround_objects()
     hide_original_lights()
     configure_render(scene, args)
-    setup_world(scene)
     if args.mode == "clay":
         apply_clay_materials(scene)
-    setup_three_point_light()
     report_bounds()
 
     for name in args.view_list:
