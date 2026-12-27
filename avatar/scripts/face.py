@@ -18,6 +18,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 SHAPE = os.environ.get("AV_HEAD_SHAPE") or os.path.join(ROOT, "avatar/data/head_shape.npz")
 TEX = os.path.join(ROOT, "avatar/textures")
+MAPS = os.path.join(ROOT, "avatar/textures")   # body_normal/ao/tint.png from master.py: read only, never from TEX
 DL = os.path.join(ROOT, "avatar/work/face/dl")
 PACKS = os.path.join(ROOT, "avatar/work/body/packs")
 BASE_OBJ = os.path.join(ROOT, "avatar/work/blender_user/extensions/user_default/mpfb/data/3dobjs/base.obj")
@@ -1058,9 +1059,14 @@ def paint_skin(F, body, surf, size=2048):
             rough[m] = np.roll(rough, s, ax_)[m]
             mask |= m
     assert np.isfinite(color).all() and np.isfinite(rough).all()
+    tint = read_png(os.path.join(MAPS, "body_tint.png"))               # elbows and knuckles; clear on the head
+    k = size // tint.shape[0]
+    tint = tint.repeat(k, 0).repeat(k, 1)
+    color += (tint[..., :3] - color) * tint[..., 3:]
     cimg = save_png("face_color.png", color)
     half_ = rough.reshape(size // 2, 2, size // 2, 2).mean((1, 3))
-    orm = np.dstack([np.ones_like(half_), half_, np.zeros_like(half_)])
+    ao = read_png(os.path.join(MAPS, "body_ao.png"))[..., 0]           # occlusion: glTF reads it from red
+    orm = np.dstack([ao, half_, np.zeros_like(half_)])
     mat = material("AVM_Skin", cimg, SKIN_ROUGH, orm=save_png("face_orm.png", orm, data=True), spec=0.42)
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Subsurface Weight"].default_value = 0.40
@@ -1069,6 +1075,31 @@ def paint_skin(F, body, surf, size=2048):
     me.materials.clear()
     me.materials.append(mat)
     me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))
+    skin_maps(mat)
+
+
+def skin_maps(mat=None):
+    """The baked maps on the skin material: body_normal.png, and the red channel of face_orm.png as the glTF
+    occlusion (EEVEE ignores it; the exporter looks for the "glTF Material Output" group). Safe to run twice, and on
+    the material of the released body.blend, which predates the maps."""
+    mat = mat or bpy.data.materials["AVM_Skin"]
+    nt = mat.node_tree
+    b = nt.nodes["Principled BSDF"]
+    if "skin_normal" not in nt.nodes:
+        t = nt.nodes.new("ShaderNodeTexImage"); t.name = "skin_normal"
+        t.image = bpy.data.images.load(os.path.join(MAPS, "body_normal.png"), check_existing=True)
+        t.image.colorspace_settings.name = "Non-Color"
+        n = nt.nodes.new("ShaderNodeNormalMap"); n.uv_map = "UVMap"
+        nt.links.new(t.outputs["Color"], n.inputs["Color"])
+        nt.links.new(n.outputs["Normal"], b.inputs["Normal"])
+    if "skin_occlusion" not in nt.nodes:
+        orm = b.inputs["Roughness"].links[0].from_node          # Separate Color of face_orm.png
+        group = bpy.data.node_groups.get("glTF Material Output")
+        if group is None:
+            group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+            group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        g = nt.nodes.new("ShaderNodeGroup"); g.node_tree = group; g.name = "skin_occlusion"
+        nt.links.new(orm.outputs["Red"], g.inputs["Occlusion"])
 
 
 # ---------------------------------------------------------------- shading

@@ -107,6 +107,13 @@ sorriso, arco do lábio que se abre no `mouthUpperUp`, pálpebras que contornam 
 `face_color.png` e `face_orm.png` saem do build do corpo e mudam um pouco (ruído do couro cabeludo e bordas das ilhas
 de UV) quando o corpo muda. Gere-os de novo no último build antes de commitar.
 
+### Mapas assados do corpo
+
+`paint_skin()` mistura `body_tint.png` na cor e põe `body_ao.png` no canal R do `face_orm.png`. `face.skin_maps()`
+liga `body_normal.png` no `AVM_Skin` e a oclusão no grupo `glTF Material Output` (só o glTF usa; o EEVEE ignora). O
+`build.py` chama `skin_maps()` porque o material do `body.blend` publicado é anterior aos mapas. Se o `master.py`
+rodar de novo, repinte as texturas do rosto.
+
 ## Licenças e origem
 
 | Origem | Uso | Licença |
