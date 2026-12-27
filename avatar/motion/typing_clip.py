@@ -387,6 +387,12 @@ def load_props(scene):
                            (v.co.y - (lo[1] + hi[1]) / 2) * scale[1] + centre_y, (v.co.z - lo[2]) * scale[2] + z0))
 
     chair, co = load("chairDesk")
+    for m in chair.data.materials:            # dark grey: the kit's orange reads as skin behind his arms
+        grey = {"carpet": 0.035, "metalMedium": 0.12}[m.name.split(".")[0]]
+        m.diffuse_color = (grey, grey, grey * 1.08, 1)
+        b = m.node_tree.nodes.get("Principled BSDF")
+        b.inputs["Base Color"].default_value = m.diffuse_color
+        b.inputs["Roughness"].default_value = 0.75
     # seat top: the highest large upward face in the lower two thirds of the chair
     seat = max((p for p in chair.data.polygons if p.normal.z > 0.9 and p.center.z < co[:, 2].max() * 0.66),
                key=lambda p: (round(p.area, 1), p.center.z)).center.z - co[:, 2].min()

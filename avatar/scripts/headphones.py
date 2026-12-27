@@ -2,9 +2,9 @@
 
 Rebuild:  avatar/scripts/blender.sh --python avatar/scripts/headphones.py -- [--no-render]
 
-Origin = neck-ring centre, character faces -Y, Z up. No modifiers, one object. The band is one smooth curve fitted to
-the neck of body 2.1.0 (about 6 mm off the skin at the sides) and the cups rest on the upper chest along the
-collarbones. Both are the constants BAND and CUP below; the per-outfit seat is in wardrobe/outfits/*.json.
+Origin = neck-ring centre, character faces -Y, Z up. No modifiers, one object. The band is a rigid flat U of constant
+section, tilted and placed as one piece round the neck of body 2.1.0; the cups swivel on its arm ends and rest on the
+upper chest. See the constants BAND and CUP below; the per-outfit seat is in wardrobe/outfits/*.json.
 The mesh/material/render helpers here are shared with shoes.py.
 """
 import argparse
@@ -324,11 +324,14 @@ def script_args(parser):
 # -------------------------------------------------------------- headphones ---
 CUP_RX, CUP_RY = 0.0365, 0.0425   # oval cup half width / half height
 SEG = 34
-HALF_N = 29            # band samples from yoke to nape
-# left half of the band's centre line, nape first; the last stretch runs into the left cup's yoke
-BAND = ((0.000, 0.090, 0.022), (0.061, 0.042, 0.040), (0.076, 0.000, 0.013), (0.056, -0.038, 0.012))
-# left cup: centre, then yaw of its axis from straight ahead, upward tip and lean of its long axis, degrees
-CUP = dict(centre=(0.061, -0.083, -0.036), yaw=38.1, tip=34.2, lean=7.5)
+ARM_N = 30             # band samples from nape to yoke
+ARM_W, ARM_H = 0.0074, 0.019      # band section: thickness in the plane of the U, width across it
+# The band is a rigid flat U: elliptical round the nape, then straight arms. nape = (y, z) of its middle; tilt in
+# degrees, the arms running forward and down; width/depth/reach = half width, depth of the round part and total
+# length of the centre line, in the U's own plane; toe = how far each arm end comes in.
+BAND = dict(nape_y=0.077, nape_z=0.041, tilt=19.9, width=0.076, depth=0.057, reach=0.150, toe=0.0056)
+# the cups hang from the arm ends and swivel there: yaw of the pad axis from straight ahead and its upward tip
+CUP = dict(yaw=32.0, tip=31.7)
 # lathe profile: (radius as fraction of the oval, axial offset; + = outward)
 SHELL = [
     (0.00, 0.0232), (0.45, 0.0230), (0.50, 0.0210),   # centre cap
@@ -345,17 +348,35 @@ CUSHION = [
 ]
 
 
-def cup_frame(side, cup):
-    """side +1 = character's left (+X). -> centre, outward axis n, back axis u, long axis v."""
-    x, y, z = cup["centre"]
+def band_line(band, n=72):
+    """Left half of the band's centre line, nape first, and the normal of its plane."""
+    th = math.radians(band["tilt"])
+    fwd = Vector((0, -math.cos(th), -math.sin(th)))
+    nape = Vector((0, band["nape_y"], band["nape_z"]))
+    w, d = band["width"], band["depth"]
+    xy = []
+    for i in range(n):
+        t = math.pi / 2 * i / n
+        xy.append((w * math.sin(t) ** 0.85, d * (1 - math.cos(t) ** 0.85)))
+    for i in range(n // 2 + 1):
+        s = i / (n // 2)
+        xy.append((w - band["toe"] * s * s, d + (band["reach"] - d) * s))
+    return [nape + Vector((x, 0, 0)) + fwd * along for x, along in xy], Vector((0, -math.sin(th), math.cos(th)))
+
+
+def cup_frame(side, cup, band):
+    """side +1 = character's left (+X). -> centre, outward axis n, back axis u, long axis v, arm end."""
+    line = band_line(band)[0]
+    mirror = Vector((side, 1, 1))
+    end = line[-1] * mirror
+    back = ((line[-2] - line[-1]) * mirror).normalized()
     az, el = math.radians(cup["yaw"]), math.radians(cup["tip"])
     n = Vector((side * math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-    v = (Vector((0, 0, 1)) - n * n.z).normalized()
-    v = Matrix.Rotation(math.radians(side * cup["lean"]), 3, n) @ v
-    u = n.cross(v).normalized()
-    if u.y < 0:          # u points back along the neck, toward the band
-        u = -u
-    return Vector((side * x, y, z)), n, u, v
+    u = (back - n * back.dot(n)).normalized()          # the yoke points back up the arm
+    v = n.cross(u).normalized()
+    if v.z < 0:
+        v = -v
+    return end - n * 0.003 - u * (CUP_RX + 0.0062), n, u, v, end
 
 
 def build_cup(mb, c, n, u, v):
@@ -435,30 +456,10 @@ def resample_turn(pts, n, turn_weight):
     return out
 
 
-def spline(points, steps=24):
-    """Centripetal Catmull-Rom through points[1:-1]; the end points only give the tangents."""
-    out = []
-    for p0, p1, p2, p3 in zip(points, points[1:], points[2:], points[3:]):
-        t = [0.0]
-        for a, b in ((p0, p1), (p1, p2), (p2, p3)):
-            t.append(t[-1] + max((b - a).length, 1e-6) ** 0.5)
-        for i in range(steps):
-            x = lerp(t[1], t[2], i / steps)
-            a1 = p0.lerp(p1, (x - t[0]) / (t[1] - t[0]))
-            a2 = p1.lerp(p2, (x - t[1]) / (t[2] - t[1]))
-            a3 = p2.lerp(p3, (x - t[2]) / (t[3] - t[2]))
-            b1 = a1.lerp(a2, (x - t[0]) / (t[2] - t[0]))
-            b2 = a2.lerp(a3, (x - t[1]) / (t[3] - t[1]))
-            out.append(b1.lerp(b2, (x - t[1]) / (t[2] - t[1])))
-    out.append(points[-2])
-    return out
-
-
 def build_headphones(band=BAND, cup=CUP):
     mb = MeshBuilder()
-    arms = []
     for side in (1, -1):
-        c, n, u, v = cup_frame(side, cup)
+        c, n, u, v, end = cup_frame(side, cup, band)
         build_cup(mb, c, n, u, v)
 
         # fork: half ellipse behind the cup, ending inside the two pivots
@@ -478,59 +479,44 @@ def build_headphones(band=BAND, cup=CUP):
                                      (rad, h - 0.0016), (rad - 0.0016, h), (0, h)], 16)
             lathe(mb, centre, axis, [(0, -0.0115), (0.0036, -0.0115), (0.0036, -0.002),
                                      (0, -0.002)], 8)
+        # swivel: the barrel joining the arm's end to the yoke
+        along = (end - band_line(band)[0][-2] * Vector((side, 1, 1))).normalized()
+        lathe(mb, end, along, [(0, -0.013), (0.0052, -0.013), (0.0068, -0.010), (0.0068, 0.003),
+                               (0.0052, 0.006), (0, 0.006)], 12)
 
-        # arm: one curve from the yoke's apex back round the neck, leaving the yoke along its own tangent
-        apex = path[10]
-        back = [Vector((side * x, y, z)) for x, y, z in reversed(band)]              # front first, nape last
-        lead = apex + u * 0.018
-        mirrored = Vector((-back[-2].x, back[-2].y, back[-2].z))                     # keeps the nape smooth
-        dense = spline([apex - u * 0.02, apex, lead] + back + [mirrored])
-        dense = resample(dense, 104)
-        even = resample(dense, 26)
-        half = resample_turn(dense, HALF_N, 0.045)
-        arms.append((half, u, apex, even))
-
-    half_n = HALF_N
-    path = arms[0][0] + arms[1][0][-2::-1]
-    length = [0.0]
-    for a, b in zip(arms[0][0], arms[0][0][1:]):
-        length.append(length[-1] + (b - a).length)
-    frac = [x / length[-1] for x in length]
-    ts = frac + frac[-2::-1]                     # 0 at the yoke, 1 at the nape
+    line, normal = band_line(band)
+    half = resample(line, ARM_N)                       # nape first
+    path = [Vector((-p.x, p.y, p.z)) for p in half[:0:-1]] + half
+    frac = [abs(i - ARM_N) / ARM_N for i in range(len(path))]          # 0 at the nape, 1 at the yoke
 
     def radial(i):
-        return Vector((path[i].x, path[i].y, 0))
+        return (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).cross(normal).normalized()
 
-    def arm_height(f):
-        return lerp(0.015, 0.0215, smooth((f - 0.25) * 3))
+    # outward in the plane of the U
+    centre = Vector((0, band["nape_y"], band["nape_z"])) + (half[-1] - half[0]) * Vector((0, 0.5, 0.5))
 
-    sweep(mb, path, lambda i: round_rect(0.0074, arm_height(ts[i])), radial)
-    # tapered sockets blending each arm into its yoke
-    for _, u, apex, even in arms:
-        pts = [apex - u * 0.0050, apex - u * 0.0034, apex] + even[1:6]
-        size = [(0.004, 0.008), (0.0105, 0.0170), (0.0122, 0.0200), (0.0112, 0.0188),
-                (0.0098, 0.0176), (0.0088, 0.0166), (0.0078, 0.0157), (0.0064, 0.0138)]
-        sweep(mb, pts, lambda i, size=size: round_rect(*size[i], 10),
-              lambda i, pts=pts: Vector((pts[i].x, pts[i].y, 0)))
+    def outward(i):
+        a = radial(i)
+        return a if a.dot(path[i] - centre) > 0 else -a
+
+    sweep(mb, path, lambda i: round_rect(ARM_W, ARM_H), outward)
     # sliders: sleeves whose ends tuck into the band, with chamfered lips
-    lo = min(i for i, f in enumerate(frac) if f >= 0.37)
-    hi = max(i for i, f in enumerate(frac) if f <= 0.66)
-    for ids in (list(range(lo, hi + 1)), list(range(2 * half_n - hi, 2 * half_n - lo + 1))):
+    for ids in ([i for i in range(ARM_N) if 0.45 <= frac[i] <= 0.72],
+                [i for i in range(ARM_N + 1, len(path)) if 0.45 <= frac[i] <= 0.72]):
         def sleeve(k, ids=ids):
             grow = (-0.0006, 0.0014, 0.0022)[min(2, k, len(ids) - 1 - k)]
-            return round_rect(0.0074 + grow, arm_height(ts[ids[k]]) + grow)
+            return round_rect(ARM_W + grow, ARM_H + grow)
 
-        sweep(mb, [path[i] for i in ids], sleeve, lambda k, ids=ids: radial(ids[k]))
+        sweep(mb, [path[i] for i in ids], sleeve, lambda k, ids=ids: outward(ids[k]))
     # padded inner face behind the neck
-    start = hi + 1                                # stops short of both sliders
-    ids = list(range(start, 2 * half_n - start + 1))
-    inner = [path[i] - radial(i).normalized() * 0.0037 for i in ids]
+    ids = [i for i in range(len(path)) if frac[i] < 0.40]          # stops short of both sliders
+    inner = [path[i] - outward(i) * 0.0037 for i in ids]
 
     def pad_section(k):
         e = smooth(min(k, len(ids) - 1 - k) / 3)
-        return round_rect(lerp(0.003, 0.0062, e), lerp(0.010, 0.0180, e))
+        return round_rect(lerp(0.003, 0.0062, e), lerp(0.010, 0.0165, e))
 
-    sweep(mb, inner, pad_section, lambda k: radial(ids[k]))
+    sweep(mb, inner, pad_section, lambda k: outward(ids[k]))
 
     mat = material("AVM_Headphones", "1C1D1F", 0.48, 0.45)
     return mb.to_object("AV_Headphones", [mat])
@@ -543,7 +529,8 @@ def main():
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ob = build_headphones()
-    gap = 2 * min(v.co.x for v in ob.data.vertices if v.co.z < CUP["centre"][2] and v.co.x > 0)
+    low = cup_frame(1, CUP, BAND)[0].z
+    gap = 2 * min(v.co.x for v in ob.data.vertices if v.co.z < low and v.co.x > 0)
     assert gap > 0.008, "cups collide: gap %.4f" % gap
     print("cup gap=%.4f" % gap)
 

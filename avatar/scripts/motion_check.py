@@ -33,6 +33,9 @@ WALK_USED = {
     "ankle": (-22, 17),         # late stance dorsiflexion: the captured walk itself reads 18 on this rig (16 after the
                                 # foot fit); the animator suggested 15, normal gait is quoted as 10 to 20
 }
+# a wave with the elbow under the shoulder and the hand beside the head folds the arm further than the rest-to-desk
+# clips do (human flexion reaches about 145); clips tagged gesture only
+GESTURE_USED = {"elbow": (5, 140)}
 # feet and toes flick after toe off: a real whip of the free foot, not noise
 FLICK_FRAMES, FLICK_ACC = 6, 15.0       # frames after a contact ends; degrees per frame squared
 # hard limits
@@ -331,8 +334,11 @@ def check(manifest, rig):
     for k, v in series.items():
         key = k.split(".")[0]
         for table, bad in ((USED, used), (HARD, hard)):
-            walk = table is USED and "locomotion" in manifest.get("tags", [])
-            lo, hi = WALK_USED.get(key, table[key]) if walk else table[key]
+            loose = {}
+            if table is USED:
+                tags = manifest.get("tags", [])
+                loose = WALK_USED if "locomotion" in tags else GESTURE_USED if "gesture" in tags else {}
+            lo, hi = loose.get(key, table[key])
             if min(v) < lo - 0.05 or max(v) > hi + 0.05:
                 bad.append("%s %.0f..%.0f (limit %d..%d)" % (k, min(v), max(v), lo, hi))
     add("joints", not used and not hard, outside_used=used[:8], over_hard=hard[:8], count=len(used))

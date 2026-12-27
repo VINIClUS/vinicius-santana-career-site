@@ -84,11 +84,16 @@ que o movem). `face.pose(pesos)` ajusta todas de uma vez.
 `face.EXPRESSIONS["calm"]` ("calmo, presente") é a base do build e de todos os clipes. `neutral` continua sendo a
 forma congelada, sem chave nenhuma.
 
-| Chave | Valor | Medida |
-|---|---|---|
-| `eyeBlinkLeft`, `eyeBlinkRight` | 0,12 | pálpebra de cima cerca de 1,1 mm (10% da abertura) |
-| `browDownLeft`, `browDownRight` | 0,30 | ponta interna da sobrancelha cerca de 1,1 mm |
-| `mouthSmileLeft`, `mouthDimpleLeft` | 0,12 e 0,10 | só o canto esquerdo sobe, cerca de 1,5 mm |
+| Chave | Valor |
+|---|---|
+| `eyeBlinkRight` | 0,015 |
+| `browDownLeft`, `browDownRight` | 0,05 e 0,04 |
+| `browInnerUp` | 0,08 |
+| `mouthSmileLeft`, `mouthSmileRight` | 0,12 e 0,095 (cerca de 1,3 e 1,1 mm) |
+| `mouthDimpleLeft` | 0,03 |
+
+As trilhas faciais dos clipes em `avatar/motion/*/manifest.json` foram gravadas sobre o repouso anterior e precisam ser
+geradas de novo.
 
 Os `eyeBlink*_mid` seguem sozinhos por *driver* (na web, pela fórmula). Para somar uma expressão por cima use
 `face.over(expr)`: `valor = base + (1 − base) · expressão`; `eyeWide` devolve as pálpebras e `browInnerUp` devolve a

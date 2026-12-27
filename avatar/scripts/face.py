@@ -612,7 +612,8 @@ def brow_ink(t):
     thicker through the body than the card's own line (`brow_shape`, which only places the strip), mostly upwards."""
     base = np.interp(t, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
     full = base * np.interp(t, [0.0, 0.12, 0.5, 0.78, 1.0], [1.08, 1.18, 1.20, 1.14, 1.04])
-    return full, 0.55 * (full - base)
+    up = 0.55 * (full - base)
+    return full * np.interp(t, [0.0, 0.55, 0.72, 0.9, 1.0], [1.0, 1.0, 1.30, 1.30, 1.10]), up    # a fuller outer third
 
 
 def brow_texture():
@@ -627,7 +628,7 @@ def brow_texture():
         v = rng.triangular(-1.0, -0.05, 1.0)
         if t < 0.28 and rng.random() < 0.40 * (1 - t / 0.28):
             continue                                                       # inner end at half density
-        if t > 0.60 and rng.random() < 0.75 * (t - 0.60) / 0.40:
+        if t > 0.60 and rng.random() < 0.55 * (t - 0.60) / 0.40:
             continue                                                       # and the tail thins out
         th, up = brow_ink(t)
         x, y = t * W, H / 2 + (v * th + up) * H / (2 * 1.6)
@@ -811,6 +812,8 @@ def rigid(a, b):
 # ---------------------------------------------------------------- skin
 SKIN_BASE, SKIN_ROUGH = "D79875", 0.52          # the body below the collar is exactly this
 ORANGE_CUT = 0.09                               # share of the face's colour pulled towards grey
+BLUSH = 0.60                                    # share of the first cheek and nose blush that is left
+FOREHEAD = (0.070, 0.155, 0.220)                   # forehead albedo taken down per channel: the render reads it as the arms
 SHADE = (0.105, 0.110, 0.105)                   # painted darkening under cheekbones and jaw, about 5 L
 
 
@@ -911,11 +914,11 @@ def paint_skin(F, body, surf, size=2048):
     face = smooth(-0.06, -0.11, y)
     # three zones: yellower forehead, redder middle third, cooler and greyer lower third
     blend("D6A077", 0.55 * smooth(eye[2] + 0.012, eye[2] + 0.04, z))
-    blend("D38E74", 0.45 * g1((z - (sub[2] + 0.012)) / 0.028) * above)
+    blend("D38E74", 0.36 * g1((z - (sub[2] + 0.012)) / 0.028) * above)
     blend("C4937C", 0.45 * smooth(st[2] + 0.028, st[2] + 0.004, z) * face * above)
-    blend("C96652", 0.30 * gauss(A, (0.040, -0.138, sub[2] + 0.013), (0.019, 0.040, 0.014))
-          + 0.30 * gauss(A, tuple(tip), (0.011, 0.012, 0.010))
-          + 0.20 * gauss(A, (0.016, tip[1] + 0.014, tip[2] - 0.005), (0.007, 0.012, 0.007))
+    blend("C96652", BLUSH * (0.30 * gauss(A, (0.040, -0.138, sub[2] + 0.013), (0.024, 0.048, 0.018))
+                             + 0.30 * gauss(A, tuple(tip), (0.013, 0.014, 0.012))
+                             + 0.20 * gauss(A, (0.016, tip[1] + 0.014, tip[2] - 0.005), (0.009, 0.014, 0.009)))
           + 0.14 * gauss(A, (0.0, chin[1], chin[2] + 0.012), (0.014, 0.020, 0.009)))
     ears = np.zeros(N_ALL, bool); ears[S["ears"]] = True
     from mathutils.kdtree import KDTree
@@ -1033,7 +1036,10 @@ def paint_skin(F, body, surf, size=2048):
                    + gauss(A, tuple(tip), (0.013, 0.014, 0.012)) + lipw, 0, 1)
     grey = col @ (0.299, 0.587, 0.114)
     calm_skin = smooth(-0.045, -0.085, y) * smooth(chin[2] - 0.035, chin[2] + 0.01, z) * (1 - rose)
-    col += (grey[:, None] - col) * (ORANGE_CUT * calm_skin)[:, None]
+    fore_w = smooth(eye[2] + 0.010, eye[2] + 0.034, z) * face       # soft lower edge, above the brows
+    fore_w *= 1 - 0.55 * smooth(eye[2] + 0.028, eye[2] + 0.058, z)  # the hairline sits in the fringe's shade: orange there
+    col += (grey[:, None] - col) * (ORANGE_CUT * calm_skin * (1 - fore_w))[:, None]
+    col *= 1 - np.array(FOREHEAD) * fore_w[:, None]
     # shade that slims the lower face: the hollow under the cheekbones, the side planes and the underside of the jaw
     normal = F.N_tex[head]
     normal = normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-9)[:, None]
@@ -1476,10 +1482,10 @@ def shape_keys(F, body, surf, follow):
 # named mixes (documented in FACE.md)
 EXPRESSIONS = {
     "neutral": {},           # the frozen shape itself
-    # the face at rest, "calm, present": lids a touch low, brows settled, one mouth corner barely up. The build and
-    # every clip start here; lay other expressions over it with `over()`
-    "calm": {"eyeBlinkLeft": 0.12, "eyeBlinkRight": 0.12, "browDownLeft": 0.30, "browDownRight": 0.30,
-             "mouthSmileLeft": 0.12, "mouthDimpleLeft": 0.10},
+    # the face at rest, "calm, present": lids open, brows almost level, both mouth corners barely up (his left a
+    # little more). The build and every clip start here; lay other expressions over it with `over()`
+    "calm": {"eyeBlinkRight": 0.015, "browDownLeft": 0.05, "browDownRight": 0.04, "browInnerUp": 0.08,
+             "mouthSmileLeft": 0.12, "mouthSmileRight": 0.095, "mouthDimpleLeft": 0.03},
     "smile": {"mouthSmileLeft": 0.62, "mouthSmileRight": 0.52, "cheekSquintLeft": 0.75, "cheekSquintRight": 0.65,
               "eyeSquintLeft": 0.40, "eyeSquintRight": 0.36, "mouthDimpleLeft": 0.25, "mouthDimpleRight": 0.2},
     "grin": {"mouthSmileLeft": 0.85, "mouthSmileRight": 0.85, "mouthUpperUpLeft": 0.85, "mouthUpperUpRight": 0.85,

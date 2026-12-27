@@ -25,7 +25,7 @@ SPECULAR = {"ST_fill": 0.0}
 # the single catchlight. Every other object keeps the whole key.
 EYES = "AV_Eye"                           # name prefix of the eyeballs
 EYE_KEY = ("ST_key_eye", 0.0)            # name and specular of the eyes' key; all else follows ST_key
-CATCH = ("ST_catch", (-0.52, 0.20, 0.74), 0.75, 10, (1.0, 0.97, 0.94))
+CATCH = ("ST_catch", (-0.52, 0.20, 0.74), 1.4, 15, (1.0, 0.97, 0.94))
 
 # Face over shoulders: body and head are one object, so light linking cannot separate them; a narrow cone can.
 # It follows the eyes, leaves them to their own lamps, and fades out as the camera goes round to the back.

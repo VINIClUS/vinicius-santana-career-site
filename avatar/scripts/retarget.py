@@ -28,7 +28,7 @@ CURL = {"thumb": (6, 12, 10), "index": (12, 22, 13), "middle": (15, 27, 16), "ri
 CLIPS = {
     "typing_seated": dict(kind="typing", source="quaternius_ual1", action="Sitting_Idle_Loop", frames=240, speed=0.0,
                           cycles=2, tags=["typing", "seated"], phase0="hands on the home row"),
-    "wave_right": dict(kind="wave", source="quaternius_ual1", action="Idle_Loop", frames=75, speed=0.0, loop=False,
+    "wave_right": dict(kind="wave", source="quaternius_ual1", action="Idle_Loop", frames=90, speed=0.0, loop=False,
                        tags=["gesture", "greeting", "standing"], phase0="idle frame 0"),
     "walk_mocap_trial": dict(kind="mocap_walk", source="style100", action="Neutral_FW", frames=34, speed=1.2,
                              trial=True, tags=["locomotion"], phase0="left_heel_strike", half_width=0.052,
@@ -1294,9 +1294,9 @@ def build_capture(rig, source, c):
 # ---------------------------------------------------------------- idle
 # idle (motion-sheet-2): hanging arms (flex, abduct, elbow, wrist per side, fitted by idle_fit.py), feet, weight
 IDLE_ARMS = {"l": (0.0, 2.6, 8.4, -5.0), "r": (0.0, 4.1, 8.2, -5.0)}
-IDLE_HALF_WIDTH, IDLE_SHIFT, IDLE_DROP, IDLE_TILT = 0.13, 0.028, 2.6, 2.0     # m, m, degrees, degrees
+IDLE_HALF_WIDTH, IDLE_SHIFT, IDLE_DROP, IDLE_TILT = 0.13, 0.018, 2.6, 1.5     # m, m, degrees, degrees
 # where the weight is: 1 on the left leg, -1 on the right. Two changes of leg with a small settle, never frozen
-WEIGHT = ((0, 1.0), (45, 0.84), (88, 0.95), (116, -1.08), (130, -0.95), (165, -0.84), (196, -0.96), (224, 1.08), (240, 1.0))
+WEIGHT = ((0, 1.0), (36, 0.88), (74, 0.95), (124, -1.05), (142, -0.95), (156, -0.9), (182, -0.95), (232, 1.05), (240, 1.0))
 BLINKS = (34, 109, 147, 205)                               # first closing frame of each
 
 
@@ -1341,7 +1341,7 @@ def build_idle(rig, source, c, overlay=None, out_frames=0):
         return smooth(p / 0.4) if p < 0.4 else 1 - smooth((p - 0.4) / 0.5)
 
     def weight(f):
-        return keyed(WEIGHT, f, N) + 0.11 * math.sin(2 * math.pi * 4 * f / N)
+        return keyed(WEIGHT, f, N) + 0.06 * math.sin(2 * math.pi * 4 * f / N)
 
     def turn(f):                                             # one slow look to his left and back
         f = f % N
@@ -1385,13 +1385,13 @@ def build_idle(rig, source, c, overlay=None, out_frames=0):
         P = Vector((x, rig.H["pelvis"].y, height(f) - 0.001 * (1 - b)))
         G["pelvis"] = D @ rig.T["pelvis"]
         cx, cy, cz = tor["spine_03"][f]
-        chest = (cx - 1.5 * b, cy + IDLE_TILT * weight(f - 3), cz + 0.8 * weight(f - 3) + 0.15 * turn(f - 3))
+        chest = (cx - 1.5 * b, cy + IDLE_TILT * weight(f - 3) + 1.6 * (weight(f - 4) - weight(f)), cz + 0.8 * weight(f - 3) + 0.15 * turn(f - 3))
         px, py, pz = D.to_euler("XYZ")
         pelv = tuple(math.degrees(v) for v in (px, py, pz))
         for n, k in (("spine_01", 1 / 3), ("spine_02", 2 / 3), ("spine_03", 1.0)):
             G[n] = euler(*[p * (1 - k) + q * k for p, q in zip(pelv, chest)]) @ rig.T[n]
         hx, hy, hz = tor["head"][f]
-        head = (hx + 1.0 * wave(f, 2, 1.0), hy - 0.8 * weight(f - 5) + 0.8 * wave(f, 1, 2.1),
+        head = (hx + 1.0 * wave(f, 2, 1.0), hy - 0.6 * weight(f - 4) + 0.8 * wave(f, 1, 2.1),
                 hz + 0.7 * wave(f, 3, 0.6) + turn(f))
         for n, k in (("neck_01", 0.4), ("neck_02", 0.7), ("head", 1.0)):
             G[n] = euler(*[p * (1 - k) + q * k for p, q in zip(chest, head)]) @ rig.T[n]
@@ -1423,8 +1423,9 @@ def build_idle(rig, source, c, overlay=None, out_frames=0):
 class Wave:
     """Right hand greeting (sheet order 11): small dip, arm up and out, three swings from the elbow, back down."""
 
-    PERIOD = 13                                              # 2.3 Hz
-    START, SWINGS_END, END = 22, 61, 75
+    PERIOD = 16                                              # 1.9 Hz
+    START, SWINGS_END, END = 21, 69, 90
+    SPREAD = {"index": -11.0, "ring": 10.0, "pinky": 34.0}   # past the relaxed hand, degrees: an open "hi"
 
     def __init__(self, rig):
         self.rig = rig
@@ -1434,18 +1435,18 @@ class Wave:
             t = min(max(t, 0.0), 1.0)
             return t * t * t * (t * (6 * t - 15) + 10)
 
-        return ease((f - 7) / 16) - ease((f - 56) / 19)
+        return ease((f - 6) / 16) - ease((f - 67) / 21)
 
     def shift(self, f):
-        return 0.012 * (smooth((f - 4) / 18) - smooth((f - 55) / 20))       # weight to the left foot
+        return 0.012 * (smooth((f - 4) / 18) - smooth((f - 66) / 22))       # weight to the left foot
 
     def swing(self, f):
         """Lateral angle of the forearm's swing, -1..1, each swing 15% smaller than the one before."""
         u = (f - self.START) / self.PERIOD
         if not 0 <= u <= 3:
             return 0.0
-        ease = smooth((f - self.START) / 6) * smooth((self.START + 3 * self.PERIOD - f) / 6)     # no corner at the ends
-        return 0.85 ** min(max(u - 0.5, 0.0), 2.0) * ease * math.sin(2 * math.pi * u)
+        ease = smooth((f - self.START) / 8) * smooth((self.START + 3 * self.PERIOD - f) / 11)     # no corner at the ends
+        return 0.92 ** min(max(u - 0.5, 0.0), 2.0) * ease * math.sin(2 * math.pi * u)
 
     def __call__(self, f, G, basis, chest):
         rig, w = self.rig, self.up(f)
@@ -1454,11 +1455,11 @@ class Wave:
         head0 = G["head"]
 
         def look(t):                                          # head f3-10, back f60-75
-            return smooth((t - 3) / 7) - smooth((t - 60) / 13)
+            return smooth((t - 3) / 7) - smooth((t - 72) / 15)
 
         def tipped(t):                                        # tilt toward the raised hand, a little turn and nod
             k = look(t)
-            return (Matrix.Rotation(rad(-4.0 * k), 3, "Z") @ Matrix.Rotation(rad(-5.0 * k), 3, "Y")
+            return (Matrix.Rotation(rad(-4.0 * k), 3, "Z") @ Matrix.Rotation(rad(-8.0 * k), 3, "Y")
                     @ Matrix.Rotation(rad(2.0 * k), 3, "X") @ head0)
 
         G["head"] = tipped(f)
@@ -1467,7 +1468,7 @@ class Wave:
         for n, k in (("neck_01", 0.35), ("neck_02", 0.65)):
             if n in G:
                 G[n] = G[n].to_quaternion().slerp((G[n] @ head0.inverted() @ G["head"]).to_quaternion(), k).to_matrix()
-        opened = Matrix.Rotation(rad(-3.5 * (smooth((f - 5) / 12) - smooth((f - 58) / 16))), 3, "Z")   # chest turns to it
+        opened = Matrix.Rotation(rad(-3.5 * (smooth((f - 5) / 12) - smooth((f - 70) / 18))), 3, "Z")   # chest turns to it
         for n in ("spine_02", "spine_03", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"):
             G[n] = (opened.to_quaternion().slerp(Quaternion(), 0.5).to_matrix() if n == "spine_02" else opened) @ G[n]
         dip = math.sin(math.pi * min(max((f - 3) / 10, 0), 1)) ** 2
@@ -1478,15 +1479,16 @@ class Wave:
         side = -1
 
         def forearm(t):                                       # from the vertical, outwards positive
-            return 6 + 12 * self.swing(t)
+            return 12 + 22 * self.swing(t)
 
-        drift = smooth((f - self.START) / 36)                 # the elbow settles a little through the three swings
-        u = Vector((side * 0.85, -0.11, -0.32 - 0.10 * drift + 0.09 * self.swing(f - 1))).normalized()
+        drift = smooth((f - self.START) / 48)                 # the elbow settles a little through the three swings
+        # the elbow hangs well under the shoulder: at shoulder height the arm reads as an oath
+        u = Vector((side * 0.60, -0.41, -0.63 - 0.05 * drift + 0.05 * self.swing(f - 1))).normalized()
         tilt = forearm(f)
-        arc = -0.05 - 0.07 * abs(self.swing(f))              # a shallow arc: a touch forward at the ends
+        arc = -0.03 - 0.06 * abs(self.swing(f))              # a shallow arc: a touch forward at the ends
         fore = Vector((side * math.sin(rad(tilt)), arc, math.cos(rad(tilt)))).normalized()
         hinge = u.cross(fore).normalized()
-        hand_tilt = tilt + 0.72 * (forearm(f - 3) - tilt)                                   # the wrist comes later
+        hand_tilt = tilt + 0.50 * (forearm(f - 3.5) - tilt) + 1.5                           # the wrist comes later
         y = Vector((side * math.sin(rad(hand_tilt)), arc * 0.6, math.cos(rad(hand_tilt)))).normalized()
         H = rig.H["hand_r"]
         flat = (rig.H["index_01_r"] - H).cross(rig.H["pinky_01_r"] - H).normalized()       # out of the right palm
@@ -1509,7 +1511,15 @@ class Wave:
         # the way up goes out to the side, not forward like a handshake: a pose out there pulls the path towards it
         via = arm_pose(Vector((side * 0.45, -0.02, -0.89)).normalized(), Vector((side * 0.72, 0.13, 0.68)).normalized(),
                        Vector((side * 0.70, 0.11, 0.71)).normalized(), 4)
-        fingers = relaxed_hand(rig, "r", -9 - 6 * (self.swing(f - 4) - self.swing(f - 2)))     # open, a beat later
+        fingers = relaxed_hand(rig, "r", -11 - 5 * (self.swing(f - 5) - self.swing(f - 3)))    # open, a beat later
+        for n in fingers:                                    # a greeting hand is nearly straight, not resting
+            if n.split("_")[1] in ("02", "03") and not n.startswith("thumb"):
+                fingers[n] = fingers[n].to_quaternion().slerp(Quaternion(), 0.6).to_matrix()
+        for name, angle in self.SPREAD.items():
+            n = name + "_01_r"
+            T = rig.T[n].to_3x3()
+            fingers[n] = T.inverted() @ Matrix.Rotation(rad(angle), 3, flat) @ T @ fingers[n]
+        fingers["thumb_01_r"] = rot("Z", -20.0) @ fingers["thumb_01_r"]
 
         def mix(a, b, t):
             return a.to_quaternion().slerp(b.to_quaternion(), t).to_matrix()
@@ -1529,9 +1539,9 @@ def build_wave(rig, source, c):
     import face as F
     face = []
     for f in range(len(frames)):                              # a smile over the resting face, one blink as it starts
-        k = 0.75 * (smooth((f - 6) / 10) - smooth((f - 60) / 14))
+        k = smooth((f - 5) / 10) - smooth((f - 72) / 16)                    # the preset, in full
         e = {n: v * k for n, v in F.EXPRESSIONS["smile"].items()}
-        shut = blink(f, (2,))
+        shut = blink(f, (2, 76))
         e.update({n: e.get(n, 0.0) + (1 - e.get(n, 0.0)) * shut for n in ("eyeBlinkLeft", "eyeBlinkRight")})
         face.append(e)
     notes.update(authored="arm, head and weight keys over idle frame 0: no capture or library wave fits the sheet",
