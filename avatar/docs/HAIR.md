@@ -50,7 +50,7 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 
 | Zona | Como é construída | Pontas / borda |
 |---|---|---|
-| Franja (az 0–50) | mechas `L1–L4`, `R1–R4`, fio `S1`, duas subpontas em `FL2 FL3 FR2 FR3` | altura dos olhos nas laterais |
+| Franja (az 0–50) | mechas `L1–L4`, `R1–R4`, fios soltos `S1 S1b S1c` (finos, pontas desiguais), duas subpontas em `FL2 FL3 FR2 FR3` | altura dos olhos nas laterais |
 | Topo e crista lateral | `U` (7 por lado) sobre `M` (6 por lado) | `U` z1728–1760, `M` z1736–1754 |
 | Coroa única | `P0–P4`, da risca até o redemoinho, cobrindo o polo da casca | — |
 | Têmpora | `T` (3 por lado) sob o fim da franja | z1688–1709 |
@@ -59,7 +59,7 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 | Contorno | `X0–X5`, mechas finas levantadas; `X5` deitada | — |
 | Costeleta | casca + cards estreitos; 5 cards de 3 mm esfumam a borda de trás; fios finos, quase paralelos à queda, cruzam os dois cortes (frente e trás) | base quadrada |
 | Sobre a orelha | arco arredondado da casca + cards | cards 7–9 mm acima do topo da orelha |
-| Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | cards até z≈1594 |
+| Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | nuca arredondada, cards até z≈1599 |
 
 Alturas medidas na cabeça final (`body.blend` 2.0.0, hash `31dabd8a8506b83a`).
 
@@ -89,9 +89,9 @@ os cards têm 4–5 mm (8 nas outras), passo de 2,6° ±30 % e comprimentos desi
 | Objeto | Triângulos | Material |
 |---|---:|---|
 | `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
-| `AV_Hair_Locks` | ~15000 | `AVM_Hair` |
+| `AV_Hair_Locks` | ~15400 | `AVM_Hair` |
 | `AV_Hair_Cards` | ~5600 | `AVM_HairCards` |
-| **Total** | **~23400** (teto 25000) | |
+| **Total** | **~23800** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 

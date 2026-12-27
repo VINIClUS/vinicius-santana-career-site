@@ -238,8 +238,8 @@ REF_AZ = [0.0, 30.0, 84.37, 104.59, 180.0]      # 0, 30, front and back of the e
 # hem height u (0 = eye centre, 1 = top of the skull) against |az|: front hairline, temple recess, soft square
 # sideburn, arch over the ear, steep drop behind it, round turn into the nape
 HEM = [(0, .58), (8, .54), (18, .59), (32, .52), (44, .34), (54, .25), (58, .07), (61, -.155), (63, -.18), (70, -.18),
-       (73, -.14), (75.5, .02), (78, .10), (82, .170), (90, .174), (100, .168), (105, .12), (110, .0), (116, -.17), (122, -.32),
-       (130, -.40), (140, -.455), (150, -.52), (160, -.585), (170, -.625), (180, -.635)]
+       (73, -.14), (75.5, .02), (78, .10), (82, .170), (90, .174), (100, .168), (105, .12), (110, .0), (116, -.17), (122, -.33),
+       (130, -.43), (140, -.495), (150, -.54), (160, -.57), (170, -.588), (180, -.594)]
 # thickness in mm over the scalp, rows = elevation, columns = |az|
 AZ = (0, 30, 55, 80, 105, 140, 180)
 THICK = {90: (16, 17, 16, 15, 14, 13, 13),
@@ -392,17 +392,22 @@ LOCKS = [
     ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 6.5), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
     ("R4", 16, -24, [(-3, 47, -1), (-22, 52, 9), (-40, 35, 10), (-47, 18, 11), (-42, 6, 8)]),
     # the one loose strand: from the part down across the right of the forehead, ending above the brow
-    ("S1", 4.2, 20, [(3, 42, 0), (-2, 35, 7), (-9, 26, 5), (-10, 17, 4), (-5, 11, 4)]),
+    # first of three fine strands on one path (the other two are STRAYS)
+    ("S1", 1.55, 20, [(3, 42, 0), (-2, 35, 7), (-9, 26, 5), (-10, 17, 4), (-5.5, 11.5, 4)]),
 ]
+# the other two, with uneven ends, so that it reads as loose hair and not as one solid hook. They are built after every
+# other lock: a lock's place in the list picks its atlas strip, so nothing may be inserted before the layered ones.
+STRAYS = [("S1b", 1.35, -10, [(2, 43, 0), (-3.5, 36, 6), (-11, 27, 4.5), (-12.5, 20, 3.5), (-10.5, 15, 3.5)], 12),
+          ("S1c", 1.25, 30, [(4, 41, 0), (-0.5, 34, 7.5), (-7, 25, 5.8), (-7.5, 16, 4.8), (-2.5, 13.5, 5)], 12)]
 SEG = 16
 BLUNT = dict(L2=0.62, R1=0.66, R3=0.60)      # how far the tip narrows (default 0.88): these end less like needles
 SHEEN_MIX = 0.62                              # lock normals are bent towards the head's radial direction
 WIDTH = 1.22                      # scales every lock
 MAX_WIDTH = 39.0                  # mm on the reference head
-STRIP = dict(L1=1, L2=0, L3=5, L4=4, R1=1, R2=0, R3=5, R4=4, S1=5)      # atlas strip of the front locks
+STRIP = dict(L1=1, L2=0, L3=5, L4=4, R1=1, R2=0, R3=5, R4=4, S1=5, S1b=5, S1c=5)      # atlas strip of the front locks
 # S-curve of each lock, mm of sideways swing at its two halves (+ towards one side, then the other)
 SWAY = dict(L1=2, L2=-5, L3=6, L4=-4, L5=5, L6=-3, R1=-2, R2=5, R3=-6, R4=4, R5=-5, R6=3,
-            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=1.5)
+            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=1.5, S1b=1.0, S1c=1.0)
 TOP_U = (-1.0, -0.62, 0.0, 0.62, 1.0)
 BOT_U = (0.55, 0.0, -0.55)
 
@@ -567,7 +572,7 @@ def clear(H, p, gap):
 
 def make_locks(H, under_base):
     V, F, UV, VU, guides = [], [], [], [], []
-    for li, (name, width, twist, ctrl, SEG) in enumerate([(*l, globals()["SEG"]) for l in LOCKS] + layered(H)):
+    for li, (name, width, twist, ctrl, SEG) in enumerate([(*l, globals()["SEG"]) for l in LOCKS] + layered(H) + STRAYS):
         path, lift = lock_path(H, ctrl, SEG)
         rings, widths = [], []
         for i in range(SEG + 1):
