@@ -39,6 +39,19 @@ $B --python avatar/scripts/render_sheet.py                            # pose par
 $B --python avatar/work/assembly/check.py                             # checks.json (fora do git)
 ```
 
+Exportar o GLB (clipes e corretivos incluídos, pele escondida apagada, malhas já trianguladas; o `.blend` não muda):
+
+```sh
+$B --python avatar/scripts/export.py -- avatar/work/assembly/avatar.blend          # avatar.glb ao lado
+node avatar/scripts/validate_glb.mjs avatar/work/assembly/avatar.glb --max-mb 25 \
+  --clips idle_relaxed,walk_relaxed_inplace,typing_seated,wave_right \
+  --loop idle_relaxed,walk_relaxed_inplace,typing_seated
+```
+
+O limite do LOD0 é 25 MB; o padrão do validador (10 MB) não vale para ele. Reimportar o GLB no Blender mostra um
+triângulo escuro no braço que não está no arquivo (provavelmente o importador refaz mal as normais sobre triângulos muito finos); o
+three.js desenha as normais como estão.
+
 `build.py` só lê as entradas e para se o corpo (2.1.0) ou o rig (`93918b2c02a76d19`) não forem os congelados.
 `--no-transfer` monta sem os corretivos nas roupas.
 
