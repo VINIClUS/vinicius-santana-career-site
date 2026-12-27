@@ -2,6 +2,31 @@
 
 Personagem estilizado para animação e ilustração. Cada módulo tem o seu documento; a montagem só os junta.
 
+## Do clone limpo até a montagem
+
+Só `avatar/work/` fica fora do git. Gere nesta ordem, da raiz do repositório (`B=avatar/scripts/blender.sh`).
+**A sequência ainda não foi rodada num clone limpo**; ela vem da leitura dos scripts.
+
+1. **MPFB 2.0.18 no perfil isolado.** `blender.sh` usa `avatar/work/blender_user`. Baixe o zip da extensão e instale:
+   `$B --command extension install-file -r user_default --enable <mpfb.zip>`.
+2. **Pacotes de *targets*** `faceunits01` e `visemes02` (MakeHuman, CC0), descompactados de modo que os arquivos
+   fiquem em `avatar/work/body/packs/<pacote>/targets/<grupo>/*.target`.
+3. **Corpo:** `$B --python avatar/scripts/body.py` → `work/body/`. Na primeira vez, `face.py` baixa
+   `makehuman_system_assets_cc0.zip` para `work/face/dl/` (precisa de rede). O comando também **reescreve
+   `avatar/textures/face_*.png`**, que estão no git.
+4. **Cabelo:** `$B --python avatar/scripts/hair.py` → `work/hair/` (lê `work/body/`). Grava também
+   `work/hair/scalp_mask.npz`, que `face.py` usa para sombrear o couro cabeludo. No passo 3 a máscara ainda não
+   existe, então as texturas saem sem essa sombra: restaure as versionadas com
+   `git checkout -- 'avatar/textures/face_*.png'`.
+5. **Tênis e fone:** `$B --python avatar/scripts/shoes.py` e `$B --python avatar/scripts/headphones.py` → `work/props/`.
+6. Roupas (`avatar/wardrobe/`) e clipes (`avatar/motion/`) já vêm no git. Refazer: `CLOTHES.md` e
+   `avatar/motion/rebuild.sh`.
+7. Montar e renderizar (abaixo).
+
+**Lacuna conhecida:** `build.py` exige o sha256 exato de `body.blend` anotado em `avatar/data/skeleton.json` e
+`body_maps.npz`. Um `body.blend` regerado não sai byte a byte igual, então num clone limpo a montagem deve parar
+até que se congele o esqueleto de novo (`rig.py --freeze`, que muda o hash e obriga a refazer os clipes).
+
 ## Montar, renderizar, conferir
 
 Da raiz do repositório:
@@ -10,20 +35,12 @@ Da raiz do repositório:
 B=avatar/scripts/blender.sh
 $B --python avatar/scripts/build.py                                   # avatar/work/assembly/avatar.blend
 $B --python avatar/scripts/build.py -- --outfit tshirt --out avatar/work/assembly/avatar_tshirt.blend
-$B --python avatar/scripts/render_sheet.py                            # renders/ e sheet.png (usa os dois .blend)
+$B --python avatar/scripts/render_sheet.py                            # pose parada de data/poses/relaxed.json
 $B --python avatar/work/assembly/check.py                             # checks.json (fora do git)
 ```
 
 `build.py` só lê as entradas e para se o corpo (2.1.0) ou o rig (`93918b2c02a76d19`) não forem os congelados.
 `--no-transfer` monta sem os corretivos nas roupas.
-
-### Entradas que não estão no git
-
-| Arquivo em `avatar/work/` | Como gerar |
-|---|---|
-| `body/body.blend`, `body/body_maps.npz` | `BODY.md`. **Atenção:** o rig está preso ao sha256 deste arquivo; regerar pode exigir novo congelamento (não testado) |
-| `hair/hair.blend` | `HAIR.md` |
-| `props/shoes.blend`, `props/headphones.blend` | `$B --python avatar/scripts/shoes.py`, idem `headphones.py` (opções não documentadas; não testado aqui) |
 
 ## O que há no .blend
 

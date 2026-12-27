@@ -1,20 +1,22 @@
-"""Renders the assembled avatar, both outfits, in the relaxed pose (first frame of idle_relaxed).
+"""Renders the assembled avatar, both outfits, in the still pose "relaxed"
+(avatar/data/poses/relaxed.json).
 
   avatar/scripts/blender.sh --python avatar/scripts/render_sheet.py -- [--dir avatar/work/assembly]
-                                                                     [--action ID --frame N] [--views a,b]
+                                                                     [--pose NAME | --action ID --frame N] [--views a,b]
 
 Needs avatar.blend and avatar_tshirt.blend from build.py. Writes renders/<outfit>_<view>_{studio,alpha}.png and, from
 the studio set, sheet.png (one row of full views and one of busts per outfit)."""
-import argparse, sys
+import argparse, json, sys
 from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Matrix, Quaternion
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import studio
-from build import VIEWS, WORK
+from build import AV, VIEWS, WORK
 from wardrobe import write_png
 
 BLENDS = {"default": "avatar.blend", "tshirt": "avatar_tshirt.blend"}
@@ -30,13 +32,29 @@ def pixels(path):
     return a.reshape(h, w, 4)[..., :3]                  # rows bottom-up, as write_png takes them
 
 
+def still(data):
+    """Put AV_Rig in a still pose from avatar/data/poses (no action); the cor_* drivers follow."""
+    rig = bpy.data.objects["AV_Rig"]
+    assert data["skeleton_hash"] == rig["av_skeleton_hash"], "pose made for another skeleton"
+    rig.animation_data.action = None
+    for b in rig.pose.bones:
+        b.matrix_basis = Matrix.Identity(4)
+    for name, q in data["rotations"].items():
+        rig.pose.bones[name].matrix_basis = Quaternion(q).to_matrix().to_4x4()
+    rig.pose.bones["pelvis"].location = data["pelvis_location"]
+    bpy.context.view_layer.update()
+
+
 def shoot(outfit, a, folder):
     bpy.ops.wm.open_mainfile(filepath=str(Path(a.dir).resolve() / BLENDS[outfit]))
     scene = bpy.context.scene
-    rig = bpy.data.objects["AV_Rig"]
-    rig.animation_data.action = bpy.data.actions[a.action]
-    rig.animation_data.action_slot = bpy.data.actions[a.action].slots[0]
-    scene.frame_set(a.frame)
+    if a.action:
+        rig = bpy.data.objects["AV_Rig"]
+        rig.animation_data.action = bpy.data.actions[a.action]
+        rig.animation_data.action_slot = bpy.data.actions[a.action].slots[0]
+        scene.frame_set(a.frame)
+    else:
+        still(json.loads((AV / "data" / "poses" / (a.pose + ".json")).read_text()))
     scene.eevee.taa_render_samples = 48
     for view in a.views.split(","):
         scene.camera = bpy.data.objects["AV_Cam_" + view]
@@ -71,7 +89,8 @@ def sheet(folder, out, views):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=str(WORK / "assembly"))
-    ap.add_argument("--action", default="idle_relaxed")
+    ap.add_argument("--pose", default="relaxed", help="still pose in avatar/data/poses")
+    ap.add_argument("--action", help="a clip instead of the still pose")
     ap.add_argument("--frame", type=int, default=0)
     ap.add_argument("--views", default=",".join(VIEWS))
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
