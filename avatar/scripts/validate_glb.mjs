@@ -119,6 +119,7 @@ const skipTextures = {
 };
 
 function parseGltf(buffer) {
+  globalThis.self ??= globalThis; // three reads `self` while loading WebP maps
   const loader = new GLTFLoader();
   loader.register(() => skipTextures);
   return new Promise((resolvePromise, reject) => {
