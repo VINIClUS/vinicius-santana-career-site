@@ -1,0 +1,74 @@
+{
+ "cor_shoulder_side_l": {
+  "bone": "upperarm_l",
+  "axis": "Z",
+  "start": 0,
+  "full": 85.0
+ },
+ "cor_shoulder_side_r": {
+  "bone": "upperarm_r",
+  "axis": "Z",
+  "start": 0,
+  "full": -85.0
+ },
+ "cor_shoulder_fwd_l": {
+  "bone": "upperarm_l",
+  "axis": "X",
+  "start": 0,
+  "full": 85.2
+ },
+ "cor_shoulder_fwd_r": {
+  "bone": "upperarm_r",
+  "axis": "X",
+  "start": 0,
+  "full": 85.2
+ },
+ "cor_elbow_l": {
+  "bone": "lowerarm_l",
+  "axis": "X",
+  "start": 20,
+  "full": 90.0
+ },
+ "cor_elbow_r": {
+  "bone": "lowerarm_r",
+  "axis": "X",
+  "start": 20,
+  "full": 90.0
+ },
+ "cor_hip_l": {
+  "bone": "thigh_l",
+  "axis": "X",
+  "start": 0,
+  "full": 90.0
+ },
+ "cor_hip_r": {
+  "bone": "thigh_r",
+  "axis": "X",
+  "start": 0,
+  "full": 90.0
+ },
+ "cor_knee_l": {
+  "bone": "calf_l",
+  "axis": "X",
+  "start": 30,
+  "full": 90.0
+ },
+ "cor_knee_r": {
+  "bone": "calf_r",
+  "axis": "X",
+  "start": 30,
+  "full": 90.0
+ },
+ "cor_fist_l": {
+  "bone": "middle_02_l",
+  "axis": "X",
+  "start": 0,
+  "full": 95.0
+ },
+ "cor_fist_r": {
+  "bone": "middle_02_r",
+  "axis": "X",
+  "start": 0,
+  "full": 95.0
+ }
+}
