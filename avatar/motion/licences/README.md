@@ -6,7 +6,7 @@
 | 100STYLE, Ian Mason, Sebastian Starke, Taku Komura | CC BY 4.0 | https://zenodo.org/records/8127870 (metadado `cc-by-4.0`) | `CC-BY-4.0.txt` |
 
 Crédito obrigatório quando um clipe 100STYLE for publicado: "The 100STYLE Dataset - Ian Mason, Sebastian Starke, Taku Komura (CC BY 4.0), retargeted and modified".
-Nenhum clipe publicado usa o 100STYLE: a caminhada dele foi testada (`walk_mocap_trial`, só em `avatar/work/`) e a atual foi mantida.
+Usado em `walk_relaxed_inplace` (retargeted and modified; a modificação está no manifesto).
 
 Objetos de cena (`../props/`): Kenney, Furniture Pack (cadeira, mesa, teclado), CC0 1.0, baixado de https://opengameart.org/content/furniture-kit em 27/12/2026 (zip sha256 `68afa4e6…067`); texto em `../props/Kenney-License.txt`.
 

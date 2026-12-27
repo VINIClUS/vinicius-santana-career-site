@@ -26,9 +26,6 @@ FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 CURL = {"thumb": (6, 12, 10), "index": (12, 22, 13), "middle": (15, 27, 16), "ring": (18, 31, 18), "pinky": (21, 33, 19)}
 
 CLIPS = {
-    "walk_capture": dict(kind="capture", source="style100", action="Neutral_FW", frames=40, speed=0.0,
-                         tags=["locomotion", "capture"], phase0="left heel strike", arm_clear=4.0625,
-                         tune=dict(h_thr=0.025, v_thr=0.425, dz=0.0, ease=0.8188, start_l=1, end_l=0, start_r=1, end_r=0, x_l=-0.0037, y_l=0.0062, x_r=0.0075, y_r=0.0025, reach=1.0, lift=0.0029)),
     "typing_seated": dict(kind="typing", source="quaternius_ual1", action="Sitting_Idle_Loop", frames=240, speed=0.0,
                           cycles=2, tags=["typing", "seated"], phase0="hands on the home row"),
     "wave_right": dict(kind="wave", source="quaternius_ual1", action="Idle_Loop", frames=75, speed=0.0, loop=False,
@@ -36,7 +33,10 @@ CLIPS = {
     "walk_mocap_trial": dict(kind="mocap_walk", source="style100", action="Neutral_FW", frames=34, speed=1.2,
                              trial=True, tags=["locomotion"], phase0="left_heel_strike", half_width=0.052,
                              arm_mean=1.0, arm_pp=32.0, sway_pp=0.038, bob=0.040, min_knee=7.0, stance=21.0, foot_back=0.012, bob_advance=2.5, heel_lead=2.0, retract=0.6, swing_drop=0.25),
-    "walk_relaxed_inplace": dict(kind="walk", source="quaternius_ual1", action="Walk_Loop", frames=34, speed=1.2,
+    "walk_relaxed_inplace": dict(kind="capture", source="style100", action="Neutral_FW", frames=40, speed=0.0,
+                         tags=["locomotion", "relaxed", "capture"], phase0="left heel strike", denoise=(("calf_r", 25),), arm_clear=1.0625,
+                         tune=dict(r0=0.991, dz=0.0, h_thr=0.025, v_thr=0.425, ease=0.4188, start_l=2, end_l=0, start_r=1, end_r=0, x_l=-0.0017, y_l=-0.0038, x_r=0.0075, y_r=0.0025, reach=0.075, lift=0.0024, heel_l=4.0, lead_l=1, heel_r=2.5, lead_r=3, soften=1)),
+    "walk_procedural": dict(trial=True, kind="walk", source="quaternius_ual1", action="Walk_Loop", frames=34, speed=1.2,
                                  tags=["locomotion", "relaxed"], phase0="left heel strike"),
     "idle_relaxed": dict(kind="idle", source="quaternius_ual1", action="Idle_Loop", frames=240, speed=0.0,
                          cycles=3, tags=["idle", "relaxed", "standing"], phase0="start of inhale"),
@@ -451,6 +451,38 @@ def arm_globals(rig, G, D_chest, s, side, flex, abduct, elbow, wrist, curl_open)
     G["hand_" + s] = G[low] @ rig.rel["hand_" + s] @ rot("X", wrist)
 
 
+# the shared relaxed hand: absolute flexion MCP, PIP, DIP from index to little finger, fingers together
+RELAXED = {"index": (15, 25, 12), "middle": (20, 30, 15), "ring": (25, 35, 18), "pinky": (30, 40, 20)}
+THUMB = {"l": (10.0, -18.0, 12.0, 12.0), "r": (10.0, 18.0, 12.0, 12.0)}   # 01 flex, 01 about Z, 02, 03 (hand_fit.py)
+ADDUCT = {"l": {"index": 7.5, "ring": -8.0, "pinky": -28.0},                 # about the palm's normal, past the splay
+          "r": {"index": 7.5, "ring": -8.0, "pinky": -28.0}}                # (hand_fit.py)
+
+
+def relaxed_hand(rig, s, ease=0.0, close=1.0):
+    """Finger rotations of the shared relaxed hand; `ease` degrees more curl on every joint of the four fingers."""
+    out = finger_basis(rig, s, 0, close)
+    hand = rig.H["hand_" + s]
+    for name, angles in RELAXED.items():
+        for k in (1, 2, 3):
+            n = "%s_%02d_%s" % (name, k, s)
+            d, ax = rig.axis(n, 1), rig.axis(n, 0)
+            dp = (rig.H[n] - hand).normalized() if k == 1 else rig.axis("%s_%02d_%s" % (name, k - 1, s), 1)
+            rest = math.degrees(math.atan2(ax.dot(dp.cross(d)), dp.dot(d)))
+            turn = rot("X", angles[k - 1] + ease - rest)
+            if k == 1:                       # keep the closing of the splay that finger_basis put on the knuckle
+                turn = out[n] @ rot("X", CURL[name][0]).inverted() @ turn
+            out[n] = turn
+    flat = (rig.H["index_01_" + s] - hand).cross(rig.H["pinky_01_" + s] - hand).normalized()
+    for name, angle in ADDUCT[s].items():
+        n = "%s_01_%s" % (name, s)
+        T = rig.T[n].to_3x3()
+        out[n] = T.inverted() @ Matrix.Rotation(rad(angle), 3, flat) @ T @ out[n]
+    flex, about, mid, tip = THUMB[s]
+    out["thumb_01_" + s] = rot("Z", about) @ rot("X", flex)
+    out["thumb_02_" + s], out["thumb_03_" + s] = rot("X", mid), rot("X", tip)
+    return out
+
+
 def finger_basis(rig, s, curl_open, close=0.6):
     """Finger rotations: the CURL table (less curl_open), and the rest pose's splay closed towards the middle finger."""
     out = {}
@@ -761,7 +793,7 @@ def build_walk(rig, source, c):
             G["clavicle_" + s] = Dc @ rig.T["clavicle_" + s]
             fl, ab, el = arms[s]
             arm_globals(rig, G, Dc, s, side, fl[f], ab[f], el[f], WALK_WRIST, 0)
-            basis.update(finger_basis(rig, s, -WALK_CURL))
+            basis.update(relaxed_hand(rig, s))
         P = Vector((sway[f], rig.H["pelvis"].y, heights[f]))
         for s, side in SIDES:
             A, pitch, toe = ankle(s, side, f, shift)
@@ -984,6 +1016,84 @@ def capture_fk(rig, source, c):
     return out, scale
 
 
+# the orders on the winning walk (motion-sheet-2, "Walk choice"): constant offsets on top of the captured movement
+HEAD_LIFT = {"spine_02": 1.5, "spine_03": 3.0, "neck_01": 12.0, "neck_02": 14.0, "head": 16.5}    # degrees back up
+ARMS_BACK = 5.5          # both upper arms, degrees about the side axis
+CHEST_TURN = 0.45        # the chest and arms turn this much of the pelvis's own yaw swing the other way
+
+
+def seam_blend(fk, half):
+    """The captured cycle does not end at the speed it starts with. Low-pass `half` frames either side of the seam,
+    fading out, so the mismatch is spread instead of landing on one frame."""
+    N = len(fk)
+    w = np.zeros(N)
+    for f in range(N):
+        d = min(f, N - f)
+        if d <= half:
+            w[f] = 0.5 * (1 + math.cos(math.pi * d / (half + 1)))
+
+    def soft(v):
+        low = v
+        for _ in range(4):
+            low = (np.roll(low, 1, 0) + 2 * low + np.roll(low, -1, 0)) / 4
+        return v + (low - v) * w.reshape((-1,) + (1,) * (v.ndim - 1))
+
+    P = soft(np.array([np.array(p) for _, p in fk]))
+    out = [({}, Vector(p)) for p in P]
+    for n in fk[0][0]:
+        q = [G[n].to_quaternion() for G, _ in fk]
+        for i in range(1, N):
+            if q[i].dot(q[i - 1]) < 0:
+                q[i].negate()
+        v = soft(np.array([np.array(x) for x in q]))
+        for i in range(N):
+            out[i][0][n] = Quaternion(v[i]).normalized().to_matrix()
+    return out
+
+
+def denoise(fk, spots):
+    """One-frame glitches of the capture itself (they are spikes on the uncorrected capture too): that bone takes the
+    1-2-1 mean around that frame, half of it on the neighbours."""
+    N = len(fk)
+    for bone, f in spots:
+        q = {d: fk[(f + d) % N][0][bone].to_quaternion() for d in range(-2, 3)}
+        for d, weight in ((-1, 0.5), (0, 1.0), (1, 0.5)):
+            mean = q[d - 1].slerp(q[d + 1], 0.5).slerp(q[d], 0.5)
+            fk[(f + d) % N][0][bone] = q[d].slerp(mean, weight).to_matrix()
+
+
+def posture(rig, fk):
+    """Head up, arms a little back, chest a little more against the pelvis: fixed rules over the captured movement."""
+    def yaw_of(G):
+        d = (G["pelvis"] @ rig.T["pelvis"].inverted()) @ Vector((0, -1, 0))
+        return math.atan2(d.x, -d.y)
+
+    yaw = np.array([yaw_of(G) for G, _ in fk])
+    yaw -= yaw.mean()
+    for (G, _), turn in zip(fk, yaw):
+        side_axis = (G["spine_03"] @ rig.T["spine_03"].inverted()) @ Vector((1, 0, 0))
+        for n, up in HEAD_LIFT.items():
+            if n not in G:                       # not captured: it follows its parent
+                continue
+            G[n] = Matrix.Rotation(rad(-up), 3, side_axis) @ G[n]
+        back = Matrix.Rotation(rad(ARMS_BACK), 3, side_axis)
+        against = Matrix.Rotation(-CHEST_TURN * turn, 3, Vector((0, 0, 1)))
+        for s_, _side in SIDES:
+            for n in ("upperarm_", "lowerarm_", "hand_"):
+                G[n + s_] = against @ back @ G[n + s_]
+            G["clavicle_" + s_] = against @ G["clavicle_" + s_]
+        G["spine_03"] = against @ G["spine_03"]
+
+
+def face_tracks(face):
+    """[expression per frame] -> {shape key: [[frame, weight]]} over the resting face (face.over), moving keys only."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import face as F
+    full = [F.over(e) for e in face]
+    keys = sorted({k for e in face for k, v in e.items() if v})
+    return {k: [[f, round(w.get(k, 0.0), 3)] for f, w in enumerate(full)] for k in keys}
+
+
 def build_capture(rig, source, c):
     """capture_fk plus the least that makes the feet hold the floor: one pelvis height offset, and leg IK that moves
     each ankle to a no-slip stance. The correction in swing is blended between stances; foot rotation, trunk, arms and
@@ -996,10 +1106,22 @@ def build_capture(rig, source, c):
                                   (G["spine_03"] @ rig.T["spine_03"].inverted()) @ Vector((0, 1, 0)))
             for n in ("upperarm_", "lowerarm_", "hand_"):
                 G[n + s] = out @ G[n + s]
+    posture(rig, fk)
+    fk = seam_blend(fk, c.get("seam", 6))
+    denoise(fk, c.get("denoise", ()))
+    tune = c.get("tune", {})
+    N_ = len(fk)
+    for s_, strike in (("l", N_ // 2), ("r", 0)):      # the back heel leaves the floor as the other foot comes down
+        for f, (G, _) in enumerate(fk):
+            d = (f - (strike - tune.get("lead_" + s_, tune.get("lead", 4)))) % N_
+            k = smooth(d / 7) if d < 7 else 1 - smooth((d - 7) / 9) if d < 16 else 0.0
+            heel = tune.get("heel_" + s_, tune.get("heel", 0.0))
+            if k > 0:
+                axis = (G["pelvis"] @ rig.T["pelvis"].inverted()) @ Vector((1, 0, 0))
+                G["foot_" + s_] = Matrix.Rotation(rad(heel * k), 3, axis) @ G["foot_" + s_]
     speed = source.picked["speed"] * scale
     c["speed"] = round(speed, 3)
     v = c["speed"] / FPS
-    tune = c.get("tune", {})
     feet = {s: Foot(rig, s, side, 0) for s, side in SIDES}
     offset = {}
     for n in rig.order:
@@ -1073,13 +1195,17 @@ def build_capture(rig, source, c):
                 move = np.median(move[:, :2], axis=0)                     # what the sole as a whole does
                 each = (pb - pa)[np.maximum(pa[:, 2] - pa[:, 2].min(), pb[:, 2] - pb[:, 2].min()) < 0.002][:, :2]
                 if len(each):                                              # and no single vertex on the floor slides
-                    lo, hi = each.max(0) - 0.0018, each.min(0) + 0.0018
+                    lo, hi = each.max(0) - 0.0017, each.min(0) + 0.0017
                     if (lo > hi).any() or (np.abs(np.clip(move, lo, hi) - move) > 0.0018).any():
                         clash.append(f % N)                 # keep the whole sole's motion, the vertices come up
                     else:
                         move = np.clip(move, lo, hi)
                 path.append(path[-1] + np.array((0.0, v)) - move)
             path = np.array(path)
+            for _ in range(int(tune.get("soften", 0))):       # no corner in the stance path
+                v_ = np.diff(path, axis=0)
+                v_[1:-1] = (v_[:-2] + 2 * v_[1:-1] + v_[2:]) / 4
+                path = np.vstack([path[:1], path[0] + np.cumsum(v_, axis=0)])
             fkxy = np.array([ankles[s][f % N, :2] for f in range(a, b + 1)])
             path += (fkxy - path).mean(0) + (tune.get("x_" + s, 0.0), tune.get("y_" + s, 0.0))
             C = np.full((N, 3), np.nan)
@@ -1133,7 +1259,7 @@ def build_capture(rig, source, c):
             bend += Vector((0, -0.004, 0))                    # a straight captured leg still has a front
             bend = line.rotation_difference(ankle - hip) @ bend
             r = (ankle - hip).length / (upper + lower)
-            r0, r1 = 0.990, 0.9995               # ease into full extension: a clamped leg locks straight and then snaps
+            r0, r1 = tune.get("r0", 0.990), 0.9995               # ease into full extension: a clamped leg locks straight and then snaps
             if r > r0:
                 ankle = hip + (ankle - hip) * ((r0 + (r1 - r0) * math.tanh((r - r0) / (r1 - r0))) / r)
             knee, _ = two_bone(hip, ankle, upper, lower, bend)                  # bends the way it was captured
@@ -1147,13 +1273,16 @@ def build_capture(rig, source, c):
             moved.append((ankle - ankle0).length * 1000)
         basis = {}
         for s, _ in SIDES:
-            basis.update(finger_basis(rig, s, -WALK_CURL))
+            basis.update(relaxed_hand(rig, s))
         basis.update(twist_bones(rig, G, basis))
         frames.append((solve_frame(rig, G, basis)[1], P))
     contacts = [{"part": "foot_" + s, "from": contact[s][0] % N, "to": contact[s][1] % N} for s, _ in SIDES]
     notes = {"capture_cycle": source.picked, "leg_scale": round(scale, 4), "speed_mps": c["speed"],
              "stride_mm": round(c["speed"] * N / FPS * 1000), "pelvis_offset_mm": round(dz * 1000, 1),
              "arm_clear_deg": c.get("arm_clear", 0.0),
+             "head_lift_deg": HEAD_LIFT, "arms_back_deg": ARMS_BACK, "seam_blend_frames": c.get("seam", 6),
+             "denoised": list(c.get("denoise", ())),
+             "heel_off_extra_deg": {s: tune.get("heel_" + s, tune.get("heel", 0.0)) for s in "lr"},
              "ankle_moved_mm": {"mean": round(float(np.mean(moved)), 1), "max": round(float(np.max(moved)), 1)},
              "knee_change_deg": {"rms": round(float(np.sqrt(np.mean(np.square(dev_knee)))), 2),
                                  "max": round(float(np.max(np.abs(dev_knee))), 1)},
@@ -1163,6 +1292,26 @@ def build_capture(rig, source, c):
 
 
 # ---------------------------------------------------------------- idle
+# idle (motion-sheet-2): hanging arms (flex, abduct, elbow, wrist per side, fitted by idle_fit.py), feet, weight
+IDLE_ARMS = {"l": (0.0, 2.6, 8.4, -5.0), "r": (0.0, 4.1, 8.2, -5.0)}
+IDLE_HALF_WIDTH, IDLE_SHIFT, IDLE_DROP, IDLE_TILT = 0.13, 0.028, 2.6, 2.0     # m, m, degrees, degrees
+# where the weight is: 1 on the left leg, -1 on the right. Two changes of leg with a small settle, never frozen
+WEIGHT = ((0, 1.0), (45, 0.84), (88, 0.95), (116, -1.08), (130, -0.95), (165, -0.84), (196, -0.96), (224, 1.08), (240, 1.0))
+BLINKS = (34, 109, 147, 205)                               # first closing frame of each
+
+
+def keyed(keys, f, period):
+    f = f % period
+    for (a, va), (b, vb) in zip(keys, keys[1:]):
+        if a <= f <= b:
+            return va + (vb - va) * smooth((f - a) / (b - a))
+    return keys[0][1]
+
+
+def blink(f, at):
+    return max([{-1: 0.55, 0: 1.0, 1: 0.8, 2: 0.4, 3: 0.12}.get(f - b, 0.0) for b in at])
+
+
 def build_idle(rig, source, c, overlay=None, out_frames=0):
     """overlay(f, G, basis, chest) turns the loop into a one-shot: the body holds idle frame 0 and it changes what it needs."""
     N = c["frames"]
@@ -1191,8 +1340,12 @@ def build_idle(rig, source, c, overlay=None, out_frames=0):
         p = (f % (N / 2)) / (N / 2)                       # two breaths: in 40%, out 50%, pause 10%
         return smooth(p / 0.4) if p < 0.4 else 1 - smooth((p - 0.4) / 0.5)
 
-    def shift(f):
-        return smooth((f - 55) / 30) - smooth((f - 165) / 34)
+    def weight(f):
+        return keyed(WEIGHT, f, N) + 0.11 * math.sin(2 * math.pi * 4 * f / N)
+
+    def turn(f):                                             # one slow look to his left and back
+        f = f % N
+        return 7.0 * (smooth((f - 146) / 26) - smooth((f - 192) / 32))
 
     def wave(f, harmonic, phase=0.0):
         return math.sin(2 * math.pi * harmonic * f / N + phase)
@@ -1201,59 +1354,69 @@ def build_idle(rig, source, c, overlay=None, out_frames=0):
         return Matrix.Rotation(rad(z), 3, "Z") @ Matrix.Rotation(rad(y), 3, "Y") @ Matrix.Rotation(rad(x), 3, "X")
 
     hip0 = {s: rig.H["thigh_" + s] - rig.H["pelvis"] for s, _ in SIDES}
-    FREE_AHEAD = 0.075          # the free (right) foot sits a little forward, so its knee stays soft, not bent
-    A = {s: Vector((side * (0.15 if s == "l" else 0.185), rig.H["foot_" + s].y - (FREE_AHEAD if s == "r" else 0), feet[s].ground(0, 0))) for s, side in SIDES}
+    A = {s: Vector((side * IDLE_HALF_WIDTH, rig.H["foot_" + s].y, feet[s].ground(0, 0))) for s, side in SIDES}
 
     def pelvis_xy_rot(f):
-        w = shift(f)
-        rx, ry, rz = tor["pelvis"][f]
-        return 0.030 * w, euler(rx, ry - 2.7 * w, rz)
+        w = weight(f)
+        rx, ry, rz = tor["pelvis"][f % N]
+        return IDLE_SHIFT * w, euler(rx, ry - IDLE_DROP * w, rz)
 
     def reach(f, s):
         x, D = pelvis_xy_rot(f)
         a, b = rig.length("thigh_" + s, "calf_" + s), rig.length("calf_" + s, "foot_" + s)
-        L = math.sqrt(a * a + b * b + 2 * a * b * math.cos(rad(4)))
+        L = math.sqrt(a * a + b * b + 2 * a * b * math.cos(rad(3.5)))
         off = D @ hip0[s]
         dx, dy = x + off.x - A[s].x, rig.H["pelvis"].y + off.y - A[s].y
         return A[s].z + math.sqrt(L * L - dx * dx - dy * dy) - off.z
 
-    base = min(reach(0, s) for s in "lr")
-    loaded = min(reach(110, "l"), base)                   # weight on the left leg, which stays nearly straight
-    frames = []
+    def height(f):                                           # soft minimum: the straighter leg is the loaded one
+        k = 0.002
+        zs = [reach(f, s) for s in "lr"]
+        return min(zs) - k * math.log(1 + math.exp(-abs(zs[0] - zs[1]) / k))
+
+    frames, face, knees = [], [], []
     for step in range(out_frames or N):
         f = 0 if overlay else step
         G, basis = {}, {}
-        b, w = breath(f), shift(f)
+        b = breath(f)
         x, D = pelvis_xy_rot(f)
         if overlay:
             x += overlay.shift(step)
-        P = Vector((x, rig.H["pelvis"].y, base + (loaded - base) * w - 0.001 * (1 - b)))
+        P = Vector((x, rig.H["pelvis"].y, height(f) - 0.001 * (1 - b)))
         G["pelvis"] = D @ rig.T["pelvis"]
         cx, cy, cz = tor["spine_03"][f]
-        chest = (cx - 1.5 * b, cy + 1.0 * w, cz)
+        chest = (cx - 1.5 * b, cy + IDLE_TILT * weight(f - 3), cz + 0.8 * weight(f - 3) + 0.15 * turn(f - 3))
         px, py, pz = D.to_euler("XYZ")
         pelv = tuple(math.degrees(v) for v in (px, py, pz))
         for n, k in (("spine_01", 1 / 3), ("spine_02", 2 / 3), ("spine_03", 1.0)):
             G[n] = euler(*[p * (1 - k) + q * k for p, q in zip(pelv, chest)]) @ rig.T[n]
         hx, hy, hz = tor["head"][f]
-        head = (hx + 1.0 * wave(f, 2, 1.0), hy + 0.8 * wave(f, 1, 2.1), hz + 2.2 * wave(f, 1) + 0.7 * wave(f, 3, 0.6))
+        head = (hx + 1.0 * wave(f, 2, 1.0), hy - 0.8 * weight(f - 5) + 0.8 * wave(f, 1, 2.1),
+                hz + 0.7 * wave(f, 3, 0.6) + turn(f))
         for n, k in (("neck_01", 0.4), ("neck_02", 0.7), ("head", 1.0)):
             G[n] = euler(*[p * (1 - k) + q * k for p, q in zip(chest, head)]) @ rig.T[n]
+        eyes = turn(step + 5) - turn(step) + 2.2 * (smooth((step - 62) / 2) - smooth((step - 88) / 2)) if not overlay else 0.0
+        for s, side in SIDES:
+            G["eye_" + s] = Matrix.Rotation(rad(eyes), 3, "Z") @ G["head"] @ rig.rel["eye_" + s]
         Dc = euler(*chest)
         for s, side in SIDES:
             G["clavicle_" + s] = Dc @ rot(rig.axis("clavicle_" + s, 0), 1.5 * b) @ rig.T["clavicle_" + s]
             dfl, dab, del_ = arms[s]
-            late = breath(f - 6)
-            flex, ab, el = (2, 11, 16) if s == "l" else (3.5, 12, 19)
-            arm_globals(rig, G, Dc, s, side, flex + dfl[f], ab + dab[f] + 0.6 * late, el + del_[f] + 1.0 * late, 5, 0)
-            basis.update(finger_basis(rig, s, 2.5 * breath(f - 9)))
+            late, sway = breath(f - 6), weight(f - 7)
+            flex, ab, el, wrist = c.get("arms", IDLE_ARMS)[s]
+            arm_globals(rig, G, Dc, s, side, flex + dfl[f] + 0.8 * (sway - weight(f - 11)) * 4,
+                        ab + dab[f] + 0.6 * late + 3.5 * max(0.0, side * sway)
+                        + 3.5 * max(0.0, 1.0 - abs(sway)), el + del_[f] + 1.0 * late, wrist, 0)
+            basis.update(relaxed_hand(rig, s, -2.5 * breath(f - 9)))
             leg_globals(rig, G, s, side, P + D @ hip0[s], A[s], feet[s], 0, 0)
         if overlay:
             overlay(step, G, basis, Dc)
         basis.update(twist_bones(rig, G, basis))
         frames.append((solve_frame(rig, G, basis)[1], P))
+        shut = blink(step, BLINKS)
+        face.append({"eyeBlinkLeft": shut, "eyeBlinkRight": shut})
     contacts = [{"part": "foot_" + s, "from": 0, "to": N} for s, _ in SIDES]
-    return frames, contacts, {"pelvis_height_mm": round(base * 1000, 1)}
+    return frames, contacts, {"pelvis_height_mm": round(height(0) * 1000, 1), "face": face}
 
 
 # ---------------------------------------------------------------- wave, over the idle's first frame
@@ -1267,7 +1430,11 @@ class Wave:
         self.rig = rig
 
     def up(self, f):
-        return smooth((f - 8) / 14) - smooth((f - 57) / 18)
+        def ease(t):                                          # no corner in acceleration either
+            t = min(max(t, 0.0), 1.0)
+            return t * t * t * (t * (6 * t - 15) + 10)
+
+        return ease((f - 7) / 16) - ease((f - 56) / 19)
 
     def shift(self, f):
         return 0.012 * (smooth((f - 4) / 18) - smooth((f - 55) / 20))       # weight to the left foot
@@ -1277,24 +1444,50 @@ class Wave:
         u = (f - self.START) / self.PERIOD
         if not 0 <= u <= 3:
             return 0.0
-        return 0.85 ** int(min(u, 2.999)) * math.sin(2 * math.pi * u)
+        ease = smooth((f - self.START) / 6) * smooth((self.START + 3 * self.PERIOD - f) / 6)     # no corner at the ends
+        return 0.85 ** min(max(u - 0.5, 0.0), 2.0) * ease * math.sin(2 * math.pi * u)
 
     def __call__(self, f, G, basis, chest):
         rig, w = self.rig, self.up(f)
         dip = math.sin(math.pi * min(max((f - 3) / 10, 0), 1)) ** 2
-        look = smooth((f - 3) / 6) - smooth((f - 60) / 15)
-        G["head"] = Matrix.Rotation(rad(-4 * look), 3, "Y") @ Matrix.Rotation(rad(-2 * look), 3, "X") @ G["head"]
-        G["clavicle_r"] = Matrix.Rotation(rad(-7 * dip), 3, "Y") @ G["clavicle_r"]      # the hand dips before it rises
         _, rest = solve_frame(rig, G, basis)                 # the idle pose, as local rotations
+        head0 = G["head"]
+
+        def look(t):                                          # head f3-10, back f60-75
+            return smooth((t - 3) / 7) - smooth((t - 60) / 13)
+
+        def tipped(t):                                        # tilt toward the raised hand, a little turn and nod
+            k = look(t)
+            return (Matrix.Rotation(rad(-4.0 * k), 3, "Z") @ Matrix.Rotation(rad(-5.0 * k), 3, "Y")
+                    @ Matrix.Rotation(rad(2.0 * k), 3, "X") @ head0)
+
+        G["head"] = tipped(f)
+        for s_, _side in SIDES:                               # the eyes get there three frames before the head
+            G["eye_" + s_] = tipped(f + 3) @ rig.rel["eye_" + s_]
+        for n, k in (("neck_01", 0.35), ("neck_02", 0.65)):
+            if n in G:
+                G[n] = G[n].to_quaternion().slerp((G[n] @ head0.inverted() @ G["head"]).to_quaternion(), k).to_matrix()
+        opened = Matrix.Rotation(rad(-3.5 * (smooth((f - 5) / 12) - smooth((f - 58) / 16))), 3, "Z")   # chest turns to it
+        for n in ("spine_02", "spine_03", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"):
+            G[n] = (opened.to_quaternion().slerp(Quaternion(), 0.5).to_matrix() if n == "spine_02" else opened) @ G[n]
+        dip = math.sin(math.pi * min(max((f - 3) / 10, 0), 1)) ** 2
+        G["clavicle_r"] = opened @ Matrix.Rotation(rad(-7 * dip), 3, "Y") @ G["clavicle_r"]   # the hand dips first
+        _, rest = solve_frame(rig, G, basis)
 
         arm = ("clavicle_r", "upperarm_r", "lowerarm_r", "hand_r")
         side = -1
-        tilt = 6 + 14 * self.swing(f)                        # forearm from the vertical, outwards positive
-        u = Vector((side * 0.85, -0.30, -0.40)).normalized()
-        fore = Vector((side * math.sin(rad(tilt)), -0.16, math.cos(rad(tilt)))).normalized()
+
+        def forearm(t):                                       # from the vertical, outwards positive
+            return 6 + 12 * self.swing(t)
+
+        drift = smooth((f - self.START) / 36)                 # the elbow settles a little through the three swings
+        u = Vector((side * 0.85, -0.11, -0.32 - 0.10 * drift + 0.09 * self.swing(f - 1))).normalized()
+        tilt = forearm(f)
+        arc = -0.05 - 0.07 * abs(self.swing(f))              # a shallow arc: a touch forward at the ends
+        fore = Vector((side * math.sin(rad(tilt)), arc, math.cos(rad(tilt)))).normalized()
         hinge = u.cross(fore).normalized()
-        hand_tilt = tilt + 12 * self.swing(f - 2)            # the wrist trails two frames
-        y = Vector((side * math.sin(rad(hand_tilt)), -0.10, math.cos(rad(hand_tilt)))).normalized()
+        hand_tilt = tilt + 0.72 * (forearm(f - 3) - tilt)                                   # the wrist comes later
+        y = Vector((side * math.sin(rad(hand_tilt)), arc * 0.6, math.cos(rad(hand_tilt)))).normalized()
         H = rig.H["hand_r"]
         flat = (rig.H["index_01_r"] - H).cross(rig.H["pinky_01_r"] - H).normalized()       # out of the right palm
         y0 = rig.axis("hand_r", 1)
@@ -1303,20 +1496,26 @@ class Wave:
             z = (palm - a * palm.dot(a)).normalized()
             return Matrix((a, z, a.cross(z))).transposed()
 
-        turn = frame(y, Vector((0, -1, 0))) @ frame(y0, flat).transposed()                 # palm to the viewer
-        high = dict(G)
-        high["clavicle_r"] = chest @ Matrix.Rotation(rad(10), 3, "Y") @ rig.T["clavicle_r"]
-        high["upperarm_r"] = chest @ frame_of(u, hinge)
-        high["lowerarm_r"] = chest @ frame_of(fore, hinge)
-        high["hand_r"] = chest @ turn @ rig.T["hand_r"]
-        _, raised = solve_frame(rig, high, basis)
-        fingers = finger_basis(rig, "r", 9)
+        def arm_pose(upper, lower, hand_dir, clavicle):
+            high = dict(G)
+            high["clavicle_r"] = chest @ Matrix.Rotation(rad(clavicle), 3, "Y") @ rig.T["clavicle_r"]
+            high["upperarm_r"] = chest @ frame_of(upper, upper.cross(lower).normalized())
+            high["lowerarm_r"] = chest @ frame_of(lower, upper.cross(lower).normalized())
+            turn = frame(hand_dir, Vector((0, -1, 0))) @ frame(y0, flat).transposed()       # palm to the viewer
+            high["hand_r"] = chest @ turn @ rig.T["hand_r"]
+            return solve_frame(rig, high, basis)[1]
+
+        raised = arm_pose(u, fore, y, 10)
+        # the way up goes out to the side, not forward like a handshake: a pose out there pulls the path towards it
+        via = arm_pose(Vector((side * 0.45, -0.02, -0.89)).normalized(), Vector((side * 0.72, 0.13, 0.68)).normalized(),
+                       Vector((side * 0.70, 0.11, 0.71)).normalized(), 4)
+        fingers = relaxed_hand(rig, "r", -9 - 6 * (self.swing(f - 4) - self.swing(f - 2)))     # open, a beat later
 
         def mix(a, b, t):
             return a.to_quaternion().slerp(b.to_quaternion(), t).to_matrix()
 
         for n in arm:
-            basis[n] = mix(rest[n], raised[n], w)
+            basis[n] = mix(mix(rest[n], via[n], w), mix(via[n], raised[n], w), w)
             G.pop(n, None)
         for n, m in fingers.items():
             basis[n] = mix(basis[n], m, w)
@@ -1326,8 +1525,17 @@ def build_wave(rig, source, c):
     wave = Wave(rig)
     frames, contacts, notes = build_idle(rig, source, CLIPS["idle_relaxed"], wave, Wave.END + 1)
     contacts = [dict(part, to=Wave.END) for part in contacts]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import face as F
+    face = []
+    for f in range(len(frames)):                              # a smile over the resting face, one blink as it starts
+        k = 0.75 * (smooth((f - 6) / 10) - smooth((f - 60) / 14))
+        e = {n: v * k for n, v in F.EXPRESSIONS["smile"].items()}
+        shut = blink(f, (2,))
+        e.update({n: e.get(n, 0.0) + (1 - e.get(n, 0.0)) * shut for n in ("eyeBlinkLeft", "eyeBlinkRight")})
+        face.append(e)
     notes.update(authored="arm, head and weight keys over idle frame 0: no capture or library wave fits the sheet",
-                 morphs={"smile": [[0, 0.0], [8, 0.0], [16, 0.35], [62, 0.35], [75, 0.0]]})
+                 face=face)
     return frames, contacts, notes
 
 
@@ -1479,7 +1687,7 @@ MODIFIED = {
     "mocap_walk": "retargeted and retimed to 1.2 m/s; feet placed by IK for contact, heel lift and swing adjusted",
     "wave": "only the idle's first pose comes from the source; arm, head and weight keys are authored in retarget.py",
     "capture": "one captured cycle at its own cadence, scaled by leg length; one pelvis height offset and leg IK for "
-               "foot contact; upper arms turned out by a constant few degrees to clear the torso; relaxed fingers added",
+               "foot contact; upper arms turned out by a constant few degrees to clear the torso; constant offsets on head, neck, chest and arms; chest turned a little more against the pelvis; loop seam low-passed over 6 frames a side; a one-frame capture glitch on the right calf smoothed; a little extra heel-off; relaxed fingers added",
     "typing": "only the small torso and head motion comes from the source; sitting pose, arms and fingers are built by "
               "typing_clip.py",
 }
@@ -1521,12 +1729,15 @@ def main():
         "contacts": contacts, "phase0": c["phase0"], "secondary": "none", "props": [], "notes": notes, "checks": {},
     }
     manifest.update(c.get("manifest_extra", {}))
+    face = notes.pop("face", None)
+    if face:
+        manifest["morphs"] = face_tracks(face + face[:1] if loop else face)
     props = c["load_props"]() if c.get("load_props") else []
     if props:
         os.makedirs(out, exist_ok=True)
         export_glb(os.path.join(out, "props.glb"), props)
     if a.preview:
-        preview(clip_id, c, None if scratch else out)
+        preview(clip_id, c, None if scratch else out, manifest.get("morphs"))
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and o.name.startswith("AV_")]
     if c["kind"] == "idle" and not a.raw:
         export_glb(os.path.join(WORK, "build/avatar.glb"), [rig.obj] + meshes, reduce)
@@ -1552,7 +1763,7 @@ def save_clip(rig_obj, manifest, out, sparse=False):
     import rig as av_rig                                  # corrective weights of this clip, baked for export
     weights = av_rig.corrective_weights(rig_obj, manifest["frames"])
     if weights:
-        manifest["morphs"] = weights
+        manifest["morphs"] = dict(manifest.get("morphs", {}), **weights)
         with open(os.path.join(out, "manifest.json"), "w") as f:
             json.dump(manifest, f, indent=1)
             f.write("\n")
@@ -1562,7 +1773,7 @@ def save_clip(rig_obj, manifest, out, sparse=False):
 
 
 # ---------------------------------------------------------------- preview
-def preview(clip_id, c, library):
+def preview(clip_id, c, library, morphs=None):
     """Side and front strips over a floor whose stripes travel at belt speed."""
     sys.path.insert(0, os.path.join(AV, "scripts"))
     import studio
@@ -1590,8 +1801,17 @@ def preview(clip_id, c, library):
     sc.camera = cam
     cam.data.type = "ORTHO"
 
+    sys.path.insert(0, os.path.join(AV, "scripts"))
+    import face as F
+    F.pose(F.EXPRESSIONS["calm"])
+
     def shot(path, frame, az, el, size, scale):
         sc.frame_set(frame)
+        for name, track in (morphs or {}).items():
+            for o in (bpy.data.objects.get(n) for n in F.FACE_OBJECTS):
+                key = o and o.data.shape_keys and o.data.shape_keys.key_blocks.get(name)
+                if key and not name.startswith("cor_"):
+                    key.value = track[frame][1]
         for i, o in enumerate(stripes):
             o.location.y = ((i * 0.3 + frame * c["speed"] / FPS) % 4.2) - 2.1
         d = Vector((math.sin(rad(az)) * math.cos(rad(el)), -math.cos(rad(az)) * math.cos(rad(el)), math.sin(rad(el))))
@@ -1605,7 +1825,7 @@ def preview(clip_id, c, library):
 
     tmp = os.path.join(WORK, "preview/_" + clip_id)
     os.makedirs(tmp, exist_ok=True)
-    picks = [0, 4, 10, 14, 17, 21, 27, 33] if c["kind"].endswith("walk") else [0, 30, 60, 85, 110, 150, 185, 215]
+    picks = [0, 4, 10, 14, 17, 21, 27, 33] if c["kind"].endswith(("walk", "capture")) else [0, 30, 60, 85, 110, 150, 185, 215]
     if c["kind"] == "wave":
         picks = [0, 9, 15, 22, 25, 32, 51, 75]
     W, H = 680 if c["kind"] == "wave" else 480, 960

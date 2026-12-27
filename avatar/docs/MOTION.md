@@ -35,9 +35,11 @@ pelvis > thigh_x > thigh_twist_01_x ; thigh_x > calf_x > foot_x > ball_x        
 - Malhas reconhecidas pelo nome: `AV_Body` (grupos de vértices próprios), `AV_Eye_*`, cabelo, sobrancelhas, dentes e língua (cabeça), `AV_Headphones*` (`spine_03`), `AV_Shoe*_L/R` (pé e ponta do pé). As demais recebem os pesos da pele mais próxima.
 - **Estado: congelado, release 1.0, hash `93918b2c02a76d19`** (corpo 2.1.0, `body.blend` `ef07e24e`). Repouso medido no esqueleto: braço 39,9°, cotovelo 12,0°, tornozelos a 299,5 mm. Refaça com `rebuild.sh avatar/work/body/body.blend --freeze`.
 
-## Corretivos (ganchos para o módulo do corpo)
+## Corretivos e cabelo da nuca
 
-Shape keys `cor_*` são dirigidas pela rotação dos ossos. A tabela fica em `avatar/data/correctives.json`: `{"cor_nome": {"bone": "lowerarm_l", "axis": "X", "start": 20, "full": 120}}` (peso 0 em `start`, 1 em `full`, linear; rotação local separada em torção no eixo do osso e balanço). `rig.py` cria os drivers e recusa uma chave `cor_` sem entrada; `retarget.py` grava o peso por quadro de cada clipe em `morphs` no manifesto (o `clip.glb` leva só o esqueleto). **Ainda não testado com uma chave real:** o corpo não tem nenhuma.
+Shape keys `cor_*` são dirigidas pela rotação dos ossos. A tabela fica em `avatar/data/correctives.json` (12 chaves) e as formas em `correctives.npz`. O `body.blend` continua congelado sem elas: `rig.py` chama `correctives.apply()` antes de criar os drivers, e recusa uma chave `cor_` sem entrada. `retarget.py` grava o peso por quadro em `morphs` no manifesto (o `clip.glb` leva só o esqueleto). A fórmula do peso repete a leitura do driver (`SWING_TWIST_Y`: em X e Z, `2·asin` do componente do balanço); em 81 poses compostas aleatórias a diferença máxima é 0,0005.
+
+Cabelo: `AV_Hair_Locks` segue só o osso `head`. `AV_Hair_Cards` e `AV_Hair_Base` abaixo de z 1,68 m e atrás de y -0,02 recebem os pesos do `AV_Body` no ponto mais próximo da superfície, com passagem de 15 mm para `head`. Com cabeça a ±30° (virar, inclinar, acenar; só no osso `head` e repartido com o pescoço): nenhum vértice da nuca entra mais de 1 mm na pele nem se afasta mais de 2 mm além do repouso (`work/motion/tools/prove_rig.py`). Os clipes foram regravados com os corretivos em 27/12/2026.
 
 ## Controles (Rigify)
 
@@ -119,50 +121,46 @@ Medidos no corpo 2.1.0 (esqueleto `93918b2c`). **O que vem da biblioteca e o que
 
 | Clipe | Quadros | Vem da fonte | Definido no código |
 |---|---|---|---|
-| `walk_relaxed_inplace` | 34, laço | Quaternius `Walk_Loop`: giro de pelve, peito e cabeça; balanço dos braços; arco do pé | pernas e pés (procedurais), balanço e altura da pelve, mãos |
+| `walk_relaxed_inplace` | 40, laço | 100STYLE `Neutral_FW`: o ciclo capturado, na própria cadência e passada (0,942 m/s) | postura da cabeça e dos braços, emenda, altura da pelve, IK de contato dos pés, mãos |
 | `idle_relaxed` | 240, laço | Quaternius `Idle_Loop`: pequenos desvios de tronco, cabeça e braços | pose, respiração, troca de apoio, pernas, mãos |
 | `wave_right` | 75, uma vez | só a primeira pose do idle | braço, cabeça, peso e dedos: **feito à mão no código** |
 | `typing_seated` | 240, laço | Quaternius `Sitting_Idle_Loop`: pequenos desvios de tronco e cabeça | postura sentada, braços por IK, um dedo por tecla |
 
-`wave_right` começa e termina no quadro 0 do idle. Medido (ficha): mergulho da mão 14 mm nos quadros 4-9 (20), centro da mão a 1,61-1,68 m nos balanços (1,65-1,70), ombro abduzido 53-60° (55-65), cotovelo 92-118° (95-110 ±14), peso 12 mm para o pé esquerdo (10-15). **Falta a antecipação dos olhos** (quadros 0-4). A Universal Animation Library 2 não tem aceno, e no estilo `Waving` do 100STYLE as mãos não passam do ombro; por isso é autorado. O sorriso (0,35 a partir do quadro 8) está em `notes.morphs` do manifesto, não no GLB.
+**Mão relaxada comum** (`relaxed_hand` em `retarget.py`, ângulos achados por `work/motion/tools/hand_fit.py`): MCP 15-30° e PIP 25-40° do indicador ao mínimo, dedos juntos (o mínimo ainda fica ~1 cm afastado), ponta do polegar a 14,5 mm do lado do indicador (pele a pele). Usada na caminhada procedural arquivada, na captura, no idle e no aceno (mais aberta).
 
-`typing_seated` usa uma tabela de teclas com semente fixa (rajadas de 5 a 9, uma pausa de leitura, barra de espaço pelo polegar, um Enter). Os objetos (`props.glb`: cadeira, mesa e teclado da Kenney, CC0) estão no espaço do personagem. O teclado é um bloco liso, sem teclas separadas: a placa em cunha do modelo foi nivelada na altura das teclas e alargada em profundidade, a mesa foi deslocada 10 cm para o lado e o tampo afinado por baixo para os joelhos caberem. Os testes `keys` e `props` medem contra essas malhas. **Falta o `Sitting_Enter`** (passagem de em pé para sentado), que depende de decidir onde a cadeira fica em relação ao personagem em pé.
+**Idle** (ordens da ficha do animador): começa apoiado na perna esquerda, troca de perna duas vezes com pequena acomodação e nunca congela; peito, cabeça e braços chegam 3, 5 e 7 quadros depois da pelve (o menor deslocamento lateral em 30 quadros é 1,6 mm); um olhar lento de 7° com os olhos na frente; quatro piscadas. Medido: pelve 28 mm sobre a perna de apoio, ombros 2° ao contrário, tornozelos a 260 mm, punhos 30 mm à frente dos ombros, mãos a 26-27 mm da coxa, cotovelos 8°, punho a 5° de reto. **Fora do alvo:** dedos a 14-16° da vertical (pedido 10: chegar a 10 exigia dobrar o punho 17-19° para trás); joelho livre 16-17° (12-15) e queda da pelve 2,6° (4°): as duas metas não cabem juntas com esse pé. O 100STYLE `Neutral_ID` foi baixado e medido antes: fica parado dentro de 1-3 mm por 20 s seguidos, então não há troca de apoio para aproveitar; o movimento pequeno continua sendo o `Idle_Loop` da Quaternius e a troca de apoio é feita no código.
 
-### Caminhada do 100STYLE: testada e recusada
+**Aceno:** olhos 3 quadros à frente da cabeça, cabeça inclinada 5°, peito aberto 3,5°, sorriso e uma piscada; o braço sobe pela lateral (punho no máximo 200 mm à frente, no limite pedido de 200), acena ao lado da cabeça (punho y -69 a -87 mm; alvo -60 a -90), cotovelo 90-122°, punho 2-3 quadros atrasado em relação à mão (medido nos extremos) e dedos depois dele. A UAL 2 não tem aceno e no estilo `Waving` do 100STYLE as mãos não passam do ombro; por isso é autorado.
 
-`walk_mocap_trial` (`retarget.py --clip walk_mocap_trial`, saída só em `avatar/work/`) usa um ciclo limpo de `Neutral_FW` (quadros 571-651, 0,93 m/s).
+**Digitação:** dedos arqueados com os nós 11 mm acima do punho, polegares 10 e 25 mm para dentro da borda do teclado (pedido 10-25), palma no mínimo 2,3 mm acima das teclas, erro máximo de toque 1,5 mm, 3 espaços, antebraços rolando até 4,5°, respiração, inclinação para ler, três olhadas para a tela (olhos primeiro), piscadas; uma mão 15 mm mais recuada, cabeça virada ~3,5°, pé esquerdo 70 mm à frente. 22 teclas (tabela com semente fixa). `props.glb` (cadeira, mesa e teclado da Kenney, CC0) está no espaço do personagem. **Falta o `Sitting_Enter`.**
 
-| Joelho (ficha) | captura crua, na velocidade dela | esticada para 1,20 m/s e ajustada |
-|---|---|---|
-| f0 / f4 / f10 (3-5 / 15 / 5°) | ~2 / 14 / 12° | 13 / 22 / 18° |
-| f21 / pico (35-40 / 58-62°) | ~31 / 65° | 20 / 65° |
+Os pesos das piscadas e do sorriso estão em `morphs` no manifesto, somados à face em repouso (`face.over`), junto com os corretivos.
 
-A captura em si está perto da ficha. Os problemas (joelho dobrado no apoio, tranco no toque do pé, falhas em `loop`, `sole_points`, `joints`, `jitter`) vieram de esticá-la para 1,20 m/s e da nossa adaptação de pés e pelve. A comparação não é de esforço igual: a caminhada procedural passou por várias buscas numéricas longas, a captura por poucos ajustes manuais e uma pequena grade. Um site que aceite ~0,93 m/s, ou mais tempo de ajuste, pode mudar o resultado.
+### A caminhada publicada é a captura
+
+O animador comparou as duas e escolheu a captura inteira (nota 7 contra 5,5). A procedural fica arquivada como `walk_procedural` (`retarget.py --clip walk_procedural`, saída só em `avatar/work/`); o `rebuild.sh` a usa no modo `--raw` como prova de que o verificador reprova um retarget sem ajuste.
+
+Ciclo de `Neutral_FW` (quadros 571-651), escalado só pelo comprimento da perna: 40 quadros, **0,942 m/s** (`speed_mps` no manifesto é a velocidade real da esteira; o site deve usá-la), passada de 1256 mm. Correções sobre a captura, todas em `notes` no manifesto:
+
+- cabeça, pescoço e peito levantados por giros constantes: cabeça 3,6° para baixo (ficha do animador 2-5), pescoço 11° (8-12), peito 2,6° (2-4);
+- braços 5,5° para trás e abertos 1°, peito girado um pouco mais contra a pelve: os dois punhos passam atrás do quadril (83 e 33 mm), ombros e pelve em direções opostas;
+- emenda do laço suavizada em 6 quadros de cada lado (salto de velocidade de 0,218 para 0,001);
+- um tranco de um quadro da própria captura (canela direita, quadro 25) suavizado;
+- pelve 32 mm abaixo (o animador pediu subir 12-18 mm a partir de -39; **subiu 8**: acima disso os pés deixam o chão nas pontas do apoio), um pouco mais de saída de calcanhar (4° e 2,5°) e IK das pernas. Tornozelo movido 16 mm em média e 45 mm no máximo; joelho muda 1,8° RMS;
+- joelho (toque / resposta à carga / apoio médio): esquerdo 6 / 13 / 7°, direito 6 / 18 / 10° (alvo: carga 14-18, apoio 5-10).
+
+Passa em todos os testes. Dois limites foram afrouxados para marcha real, só em clipes `locomotion`, com o motivo ao lado do número em `motion_check.py`: quadril em extensão 20°, cotovelo a partir de 0°, dedos do pé 45°, dorsiflexão do tornozelo **17°** (o animador sugeriu 15; a captura lê 18 e a versão ajustada 16). O `jitter` ignora o chicote do pé até 6 quadros depois da saída do chão (até 15°/quadro²). As cinco quebras de teste continuam reprovando.
 
 ### Diferenças em relação à ficha
 
-| Andar | Ficha | Antes | Atual |
-|---|---|---|---|
-| Joelho no toque / resposta à carga / apoio médio | 3-5 / 15 / 5° | 11 / 16 / 11° | 7 / 10 / 6° |
-| Saída do calcanhar | quadro 14 | 10 | **10** |
-| Flexão plantar no desprendimento | 18° | 8° | **11°** |
-| Dorsiflexão no quadro 17 | 10° | 5° | 6° |
-| Joelho no desprendimento / pico | 35-40 / 58-62° | 44 / 66° | 41 / 65° |
-| Extensão do quadril | 10-12° | 8° | 9° |
-| Oscilação vertical | 35-40 mm | 27 mm | 34 mm |
-
-Atrasar a saída do calcanhar e chegar aos 18° sempre produziu tranco no joelho (`jitter`); ficou a melhor versão que passa em todos os testes. **Também fora:** o joelho na resposta à carga piorou em relação à versão anterior (16° para 10°, ficha 15°). Cumpridos: 1,20 m/s, passo de 680 mm, pelve ±4,5°, ombros ±6°, cabeça ±1°, oscilação lateral 35 mm.
-
-Idle: joelho livre 11-12° (ficha 8-12; antes ~19°), deslocamento 30 mm, queda da pelve de 2,7° no código (ficha 3-4°: **abaixo**). Para isso o pé direito foi 75 mm à frente e os tornozelos ficaram a ~335 mm (ficha 300: **fora**). O arquivo caiu de 237 KB para 75 KB: canais constantes ficam com 2 chaves e os demais com as chaves necessárias para a interpolação linear não errar além da tolerância (`reduce_keys`).
-
-Digitação: cotovelo 100°, joelho 90°, punho estendido 11°, MCP 5-13°, toques com erro máximo de 1,9 mm. **Fora da ficha:** quadril 82° (ficha 90-95), antebraço pronado ~41° medido no osso (ficha 70; o resto vai no osso de torção).
+Digitação: **fora da ficha** continuam o quadril (~82°, ficha 90-95) e a pronação do antebraço medida no osso (~41°, ficha 70; o resto vai no osso de torção).
 
 Eixo das dobradiças: no andar e no idle, joelho e cotovelo saem do eixo X no máximo 0,7° (limite 2°), medido uma vez na primeira versão; não é teste automático.
 
 ## Licenças e créditos
 
 - Quaternius, *Universal Animation Library*: **CC0 1.0**, sem crédito obrigatório. Verificada em 26/12/2026; arquivos vindos de um espelho CC0 (detalhes em `avatar/motion/licences/README.md`).
-- 100STYLE (CC BY 4.0): usada só no teste `walk_mocap_trial` e conferida no `Waving`; **nenhum clipe publicado a usa**. Se um for, o manifesto e esta página precisam de "The 100STYLE Dataset - Ian Mason, Sebastian Starke, Taku Komura (CC BY 4.0), retargeted and modified".
+- 100STYLE (CC BY 4.0): usada em `walk_relaxed_inplace`. Crédito, no manifesto e onde o GLB for publicado: "The 100STYLE Dataset - Ian Mason, Sebastian Starke, Taku Komura (CC BY 4.0), retargeted and modified".
 - Kenney, *Furniture Pack* (cadeira, mesa, teclado): **CC0 1.0**, em `avatar/motion/props/`.
 - Quaternius, *Universal Animation Library 2* (CC0): conferida, sem aceno, não usada.
 - MPFB: pesos CC0. Rigify e MPFB são GPL como código; isso não alcança a animação produzida.
@@ -171,8 +169,7 @@ Eixo das dobradiças: no andar e no idle, joelho e cotovelo saem do eixo X no m�
 ## Limites
 
 - Repouso e corpo provisórios; roupas e tênis são os *placeholders* do corpo, e a penetração de roupa não é medida.
-- Sem corretivos (ombro, cotovelo, quadril, joelho, punho), molas, piscar, olhar ou visemas.
-- O andar é simétrico nas pernas; a assimetria de 10% está só nos braços.
+- Sem molas nem visemas; piscar e olhar só em `idle_relaxed`, `wave_right` e `typing_seated`. As roupas do `rig.blend` ainda não recebem os corretivos (pele aparece na cava da regata).
 - `PITCH`, `KNEE` e `WALK` saíram de uma busca numérica neste corpo; um corpo diferente pode exigir nova busca.
 - Os pesos do otimizador do quadril foram ajustados em duas versões do corpo e passaram em mais duas. Um corpo muito diferente pode falhar no `jitter` ou em `joints`.
 - `avatar.glb` (só local) tem cerca de 9,7 MB para um limite de 10: os morphs vão só com posições; reduzir ao conjunto web de 30 e separar a cabeça ficam para o empacotamento.

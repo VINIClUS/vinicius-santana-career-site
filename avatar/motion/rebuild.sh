@@ -12,8 +12,8 @@ clips=("${looped[@]}" wave_right)
 blender avatar/scripts/rig.py -- --body "$body" "$@"
 for clip in "${clips[@]}"; do blender avatar/scripts/retarget.py -- --clip "$clip" --preview; done
 # the untouched retarget has to fail, otherwise the checks are not measuring anything
-blender avatar/scripts/retarget.py -- --clip walk_relaxed_inplace --raw
-if blender avatar/scripts/motion_check.py -- --clip "$build/walk_relaxed_inplace_raw"; then
+blender avatar/scripts/retarget.py -- --clip walk_procedural --raw
+if blender avatar/scripts/motion_check.py -- --clip "$build/walk_procedural_raw"; then
   echo "raw retarget passed the checks: the checker is broken" >&2; exit 1
 fi
 blender avatar/scripts/motion_check.py -- --self-test --write --clip "${clips[@]/#/avatar/motion/}"

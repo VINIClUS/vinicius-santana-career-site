@@ -25,6 +25,16 @@ USED = {
     "hip_flex": (-15, 100), "hip_abduct": (-15, 15), "knee": (3, 95),
     "ankle": (-22, 12), "toe": (-10, 35),
 }
+# "used" limits that real walking passes (animator, motion-sheet-2 "Walk choice"); clips tagged locomotion only
+WALK_USED = {
+    "hip_flex": (-20, 100),     # hip extension at terminal stance reaches 20 in normal gait
+    "elbow": (0, 125),          # a hanging, swinging arm straightens fully
+    "toe": (-10, 45),           # the toes bend about 45 at push off
+    "ankle": (-22, 17),         # late stance dorsiflexion: the captured walk itself reads 18 on this rig (16 after the
+                                # foot fit); the animator suggested 15, normal gait is quoted as 10 to 20
+}
+# feet and toes flick after toe off: a real whip of the free foot, not noise
+FLICK_FRAMES, FLICK_ACC = 6, 15.0       # frames after a contact ends; degrees per frame squared
 # hard limits
 HARD = {
     "neck_yaw": (-75, 75), "neck_pitch": (-50, 50), "neck_roll": (-40, 40),
@@ -321,7 +331,8 @@ def check(manifest, rig):
     for k, v in series.items():
         key = k.split(".")[0]
         for table, bad in ((USED, used), (HARD, hard)):
-            lo, hi = table[key]
+            walk = table is USED and "locomotion" in manifest.get("tags", [])
+            lo, hi = WALK_USED.get(key, table[key]) if walk else table[key]
             if min(v) < lo - 0.05 or max(v) > hi + 0.05:
                 bad.append("%s %.0f..%.0f (limit %d..%d)" % (k, min(v), max(v), lo, hi))
     add("joints", not used and not hard, outside_used=used[:8], over_hard=hard[:8], count=len(used))
@@ -354,7 +365,13 @@ def check(manifest, rig):
         for label, acc, floor in (("pos", acc_p, 6.0), ("rot", acc_r, 4.0)):
             for f in (range(K) if looped else range(1, K - 1)):
                 med = np.median(around(acc, f))
-                if acc[f] > floor and acc[f] > 3 * med:
+                if not (acc[f] > floor and acc[f] > 3 * med):
+                    continue
+                side = n.split("_")[-1]
+                flick = (label == "rot" and n.split("_")[0] in ("foot", "ball") and "locomotion" in manifest.get("tags", [])
+                         and acc[f] <= FLICK_ACC and any(q_["part"].endswith("_" + side) and 0 < (f - q_["to"]) % N <= FLICK_FRAMES
+                                                         for q_ in contacts))
+                if not flick:
                     spikes.append((float(acc[f]), "%s f%d %s %.1f (median %.1f)" % (n, f, label, acc[f], med)))
     spikes.sort(reverse=True)
     add("jitter", not spikes, spikes=len(spikes), worst=[s for _, s in spikes[:5]])

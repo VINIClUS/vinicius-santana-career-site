@@ -9,14 +9,20 @@ from mathutils import Matrix, Vector
 PROPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "props")
 SEAT, DESK, KEYTOP = 0.460, 0.725, 0.745
 LONG = ("index", "middle", "ring", "pinky")
-PIP, DIP = 16.0, 8.0                      # neutral curl of the middle and end joints
-NEUTRAL = {"index": 30, "middle": 16, "ring": 14, "pinky": 18}     # knuckle curl with the hand at rest
-HAND_YAW, WRIST_LOW = 8.0, 0.023      # hand against forearm, degrees; wrist below the neutral-curl height, m
+PIP, DIP = 34.0, 16.0                     # neutral curl of the middle and end joints
+NEUTRAL = {"index": 24, "middle": 16, "ring": 14, "pinky": 18}     # knuckle curl with the hand at rest
+HAND_YAW, WRIST_LOW = 8.0, 0.0212      # hand against forearm, degrees; wrist below the neutral-curl height, m
 HOME_X = {"index": 0.044, "middle": 0.064, "ring": 0.083, "pinky": 0.102}    # home row, from the middle line
 DESK_SHIFT = 0.10                          # towards the left hand, so the drawer unit clears the knees
 POLE = Vector((0.22, 0.6, -0.55))         # where the elbow points (right arm; x mirrored)
 HOVER = 0.004                             # resting fingertips above the keys
 N_KEYS_SEED = 7
+HAND_EXT = 6.0                             # hand rising to the knuckles, degrees: they sit level with the wrist or above
+RIGHT_BACK = 0.015                         # the right hand rests a little nearer the body than the left
+FOOT_AHEAD = 0.07                          # the left foot is further forward
+THUMB_IN = 0.011                           # thumb tips this far inside the keyboard's front edge
+BLINKS = (27, 96, 170, 224)
+GLANCES = ((52, 74), (150, 171), (206, 222))          # eyes and head up to the screen
 
 
 def key_table(N):
@@ -24,14 +30,14 @@ def key_table(N):
     reading pause of 35, a space every 5-6 keys and one Enter. Fixed seed."""
     rng = random.Random(N_KEYS_SEED)
     out, f, since_space, read_done = [], 12, 0, False
-    next_space = rng.randint(5, 6)
+    next_space = rng.randint(4, 5)
     while f < N - 30:
         for _ in range(rng.randint(5, 9)):
             if f >= N - 30:
                 break
             if since_space >= next_space:
                 out.append((f, rng.choice("lr"), "thumb", 0, 0))
-                since_space, next_space = 0, rng.randint(5, 6)
+                since_space, next_space = 0, rng.randint(4, 5)
             else:
                 while True:                               # never the same finger twice running
                     s, finger = rng.choice("lr"), rng.choice(LONG)
@@ -105,7 +111,7 @@ class Hands:
     def reach(self, s, name, G_hand, wrist, x, z, pip, start=(15.0, 0.0)):
         """curl and spread of the knuckle that put the pad at (x, z); x None leaves the spread alone."""
         curl, spread = start
-        for _ in range(12):
+        for _ in range(40):
             t = self.tip(s, name, G_hand, wrist, self.finger(s, name, curl, spread, pip))
             tc = self.tip(s, name, G_hand, wrist, self.finger(s, name, curl + 1, spread, pip))
             if x is None:
@@ -179,9 +185,17 @@ def build(R, rig, source, c):
         """Trunk, head and legs; returns G, basis, pelvis position, chest rotation."""
         G, basis = {}, {}
         breath = (1 - math.cos(2 * math.pi * 3 * f / N)) / 2
-        look = R.smooth((f - read_from - 4) / 10) - R.smooth((f - read_to + 12) / 10)
-        chest = (5.0 - 0.9 * breath + dev["spine_03"][f][0], dev["spine_03"][f][1], dev["spine_03"][f][2])
-        head = (14.0 - 4.0 * look + dev["head"][f][0], dev["head"][f][1], dev["head"][f][2])
+        def up(t):                                           # looking at the screen: the reading pause and glances
+            v = R.smooth((t - read_from - 4) / 10) - R.smooth((t - read_to + 12) / 10)
+            return max([v] + [R.smooth((t - a_) / 7) - R.smooth((t - b_) / 9) for a_, b_ in GLANCES])
+
+        lean = R.smooth((f - read_from) / 14) - R.smooth((f - read_to + 8) / 16)       # in to read, back to type
+        sway = math.sin(2 * math.pi * 2 * f / N + 0.7), math.sin(2 * math.pi * 3 * f / N + 2.0)
+        chest = (5.0 + 8.0 * lean - 1.5 * breath + dev["spine_03"][f][0], 0.5 * sway[0] + dev["spine_03"][f][1],
+                 0.8 * sway[1] + dev["spine_03"][f][2])
+        head = (15.0 - 8.0 * up(f) + 0.3 * chest[0] + dev["head"][f][0], 1.0 * sway[1] + dev["head"][f][1],
+                3.5 + 1.2 * sway[0] + dev["head"][f][2])
+        eyes = -7.0 * (up(f + 3) - up(f))                    # the eyes go first
         P = Vector((0.0, rig.H["pelvis"].y, pz))
         G["pelvis"] = euler(-2.0) @ rig.T["pelvis"]
         for n, k in (("spine_01", 1 / 3), ("spine_02", 2 / 3), ("spine_03", 1.0)):
@@ -191,10 +205,11 @@ def build(R, rig, source, c):
             G[n] = euler(*[a * (1 - k) + b * k for a, b in zip(chest, head)]) @ rig.T[n]
         for s, side in R.SIDES:
             G["clavicle_" + s] = Dc @ rig.T["clavicle_" + s]
+            G["eye_" + s] = euler(eyes) @ G["head"] @ rig.rel["eye_" + s]
             hip = P + euler(-2.0) @ (rig.H["thigh_" + s] - rig.H["pelvis"])
             shin = rig.length("calf_" + s, "foot_" + s)
             thigh = rig.length("thigh_" + s, "calf_" + s)
-            ankle = Vector((side * 0.13, hip.y - thigh + 0.05, feet[s].ground(0, 0)))
+            ankle = Vector((side * 0.13, hip.y - thigh + 0.05 - (FOOT_AHEAD if s == "l" else 0.0), feet[s].ground(0, 0)))
             R.leg_globals(rig, G, s, side, hip, ankle, feet[s], 0, 0)
         return G, basis, P, Dc
 
@@ -244,10 +259,10 @@ def build(R, rig, source, c):
         yaw = 14.0
         for _ in range(3):                                   # the hand follows the forearm, 8 degrees short of it
             def level(roll):                                 # the pads of the neutral curls at one height
-                g = hand_frame(s, side, -3.0, roll, yaw)
+                g = hand_frame(s, side, HAND_EXT, roll, yaw)
                 z = [hands.tip(s, f, g, Vector((0, 0, 0)), hands.finger(s, f, k, 0)).z for f, k in NEUTRAL.items()]
                 return float(np.ptp(z))
-            G_hand[s] = hand_frame(s, side, -3.0, min(np.arange(-24, 25, 2.0), key=level), yaw)
+            G_hand[s] = hand_frame(s, side, HAND_EXT, min(np.arange(-24, 25, 2.0), key=level), yaw)
             tips = {f: hands.tip(s, f, G_hand[s], Vector((0, 0, 0)), hands.finger(s, f, k, 0))
                     for f, k in NEUTRAL.items()}
             z = KEYTOP + HOVER - WRIST_LOW - float(np.mean([t.z for t in tips.values()]))
@@ -260,7 +275,7 @@ def build(R, rig, source, c):
             yaw = math.degrees(math.atan2(-side * fore.x, -fore.y)) + HAND_YAW
     y_common = (home_wrist["l"].y + home_wrist["r"].y) / 2
     for s, side in R.SIDES:
-        home_wrist[s].y = y_common
+        home_wrist[s].y = y_common + (RIGHT_BACK if s == "r" else 0.0)
         for f in LONG:
             start = hands.reach(s, f, G_hand[s], home_wrist[s], side * HOME_X[f], KEYTOP + HOVER, PIP)
             home[s, f] = (hands.tip(s, f, G_hand[s], home_wrist[s], hands.finger(s, f, *start)), start[0], start[1])
@@ -293,13 +308,17 @@ def build(R, rig, source, c):
             elbow, _ = R.two_bone(shoulder, wrist, a, b, Vector((side * POLE.x, POLE.y, POLE.z)))
             u, w = (elbow - shoulder).normalized(), (wrist - elbow).normalized()
             hinge = u.cross(w).normalized()
+            roll = sum(4.0 * pulse(f, t, 8, 12, 2) * (1 if finger in ("ring", "pinky") else -1)
+                       for t, hs, finger, row, col in table if hs == s and finger != "thumb")
+            roll = max(-4.5, min(4.5, roll)) + 1.0 * math.sin(2 * math.pi * 4 * f / N + side)
+            rolled = Matrix.Rotation(math.radians(roll), 3, G_hand[s] @ Vector((0, 1, 0))) @ G_hand[s]
             G["upperarm_" + s] = R.frame_of(u, hinge)
             low = R.frame_of(w, hinge)
             # the forearm bone takes its share of the pronation, the wrist only flexes
-            rel = (low @ rig.rel["hand_" + s]).inverted() @ G_hand[s]
+            rel = (low @ rig.rel["hand_" + s]).inverted() @ rolled
             turn = R.twist_of(rel)
             G["lowerarm_" + s] = low @ Matrix.Rotation(turn * 0.45, 3, "Y")
-            G["hand_" + s] = G_hand[s]
+            G["hand_" + s] = rolled
             # neighbours of a striking finger follow by 30%
             lift = {finger: 0.0 for finger in R.FINGERS}
             press = {finger: 0.0 for finger in R.FINGERS}
@@ -316,14 +335,14 @@ def build(R, rig, source, c):
             for i, finger in enumerate(LONG):
                 near = [LONG[j] for j in (i - 1, i + 1) if 0 <= j < len(LONG)]
                 follow = 0.3 * max(lift[n] for n in near) if not press[finger] and not lift[finger] else 0.0
-                z = KEYTOP + (HOVER + lift[finger] + follow) * (1 - press[finger])
+                z = KEYTOP + (HOVER + lift[finger] + follow) * (1 - press[finger]) + 0.0006 * press[finger]      # the skin under the pad sits lower than the pad point
                 x = goal[finger].x + shift.x * press[finger] * 0      # the key stays where it is
-                curl, spread = hands.reach(s, finger, G_hand[s], wrist, x, z, pips[finger],
+                curl, spread = hands.reach(s, finger, rolled, wrist, x, z, pips[finger],
                                            last.get((s, finger), home[s, finger][1:]))
                 last[s, finger] = (curl, spread)
                 basis.update(hands.finger(s, finger, curl, spread, pips[finger]))
             z = KEYTOP + (HOVER + lift["thumb"]) * (1 - press["thumb"])
-            curl, spread = hands.reach(s, "thumb", G_hand[s], wrist, None, z, PIP,
+            curl, spread = hands.reach(s, "thumb", rolled, wrist, None, z, PIP,
                                        last.get((s, "thumb"), (home[s, "thumb"][1], 0.0)))
             last[s, "thumb"] = (curl, spread)
             basis.update(hands.finger(s, "thumb", curl, spread))
@@ -334,8 +353,13 @@ def build(R, rig, source, c):
     contacts = [{"part": "foot_" + s, "from": 0, "to": N} for s, _ in R.SIDES]
     mid = (home[("l", "index")][0] + home[("r", "index")][0]) / 2
     scene = {"seat_top": SEAT, "desk_top": DESK, "key_top": KEYTOP, "pelvis_y": rig.H["pelvis"].y,
-             "keyboard_centre": [0.0, round(float(mid.y), 4)]}
-    notes = {"pelvis_height_mm": round(pz * 1000, 1), "keys": len(keys), "reading_pause": [read_from, read_to],
+             "keyboard_centre": [0.0, round(float(mid.y), 4)],
+             "keyboard_front": round(float(sum(home[(s, "thumb")][0].y for s in "lr") / 2) + THUMB_IN, 4)}
+    face = []
+    for f in range(N):
+        shut = max({-1: 0.55, 0: 1.0, 1: 0.8, 2: 0.4, 3: 0.12}.get(f - b_, 0.0) for b_ in BLINKS)
+        face.append({"eyeBlinkLeft": shut, "eyeBlinkRight": shut})
+    notes = {"face": face, "spaces": sum(k[2] == "thumb" for k in table), "pelvis_height_mm": round(pz * 1000, 1), "keys": len(keys), "reading_pause": [read_from, read_to],
              "scene": scene, "table_seed": N_KEYS_SEED}
     return frames, contacts, notes, keys, scene
 
@@ -380,8 +404,8 @@ def load_props(scene):
             v.co.z = 0.655
     board, co = load("computerKeyboard")
     size = co.max(0) - co.min(0)
-    place(board, co, (0.44 / size[0], 0.20 / size[1], (scene["key_top"] - scene["desk_top"]) / size[2]), 0.0, ky + 0.014,   # under the thumbs
-          scene["desk_top"])
+    place(board, co, (0.44 / size[0], 0.20 / size[1], (scene["key_top"] - scene["desk_top"]) / size[2]), 0.0,
+          scene["keyboard_front"] - 0.10, scene["desk_top"])
     for v in board.data.vertices:                 # the model is a wedge: level its key plate at the key height
         if v.co.z > scene["desk_top"] + 0.001:
             v.co.z = scene["key_top"]
