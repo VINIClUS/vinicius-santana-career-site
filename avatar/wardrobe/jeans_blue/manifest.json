@@ -1,0 +1,131 @@
+{
+ "schema": 1,
+ "id": "jeans_blue",
+ "object": "AV_Jeans",
+ "slot": "lower",
+ "layer": 10,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "85ca342fac919dd44e834dc6d2b4fc356a6af6c112148cde2a81300008682765",
+  "refit": "jeans_blue.mhclo"
+ },
+ "blend": "jeans_blue.blend",
+ "base": [
+  6611,
+  6528
+ ],
+ "offset_mm": {
+  "free": 9.5,
+  "under_upper": 6.0,
+  "max": 45
+ },
+ "tuck": "under",
+ "hides": [
+  "AV_Body_foot_L__jeans_blue",
+  "AV_Body_foot_R__jeans_blue",
+  "AV_Body_knee_L__jeans_blue",
+  "AV_Body_knee_R__jeans_blue",
+  "AV_Body_pelvis__jeans_blue",
+  "AV_Body_shin_L__jeans_blue",
+  "AV_Body_shin_R__jeans_blue",
+  "AV_Body_thigh_L__jeans_blue",
+  "AV_Body_thigh_R__jeans_blue"
+ ],
+ "hides_file": "hidden.npz",
+ "ease_cm": {
+  "waist": 3.0,
+  "hip": 4.0,
+  "thigh": 8.0,
+  "knee": 13.0,
+  "hem": 29.0
+ },
+ "materials": {
+  "AVM_Denim": {
+   "color": "textures/cloth_jeans_blue_color.png",
+   "normal": "textures/cloth_jeans_blue_normal.png",
+   "orm": "textures/cloth_jeans_blue_orm.png"
+  }
+ },
+ "variants": {
+  "default": {}
+ },
+ "correctives": [
+  "sit",
+  "squat",
+  "stride"
+ ],
+ "lods": {
+  "0": 13524
+ },
+ "budget": 18000,
+ "source": {
+  "kind": "own",
+  "author": "avatar project",
+  "url": "",
+  "licence": "LicenseRef-Avatar-Project",
+  "credit": "",
+  "note": "licence not chosen yet"
+ },
+ "checks": {
+  "date": "2026-12-26",
+  "poses": {
+   "rest": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   },
+   "reference": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   },
+   "sit": {
+    "rays_masked_skin": 2,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   },
+   "arms_up": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   },
+   "stride": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 19
+   },
+   "squat": {
+    "rays_masked_skin": 2,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   },
+   "twist": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 0,
+    "skin_px_poke_uncut": 0
+   }
+  },
+  "glb": "not tested"
+ }
+}

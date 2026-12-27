@@ -1,0 +1,124 @@
+{
+ "schema": 1,
+ "id": "tshirt_grey",
+ "object": "AV_TShirt",
+ "slot": "upper_inner",
+ "layer": 20,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "e29242a42e879e24816f6d2fedc81c7b5e5113aa720bb43c391734b34c93b284",
+  "refit": "tshirt_grey.mhclo"
+ },
+ "blend": "tshirt_grey.blend",
+ "base": null,
+ "offset_mm": {
+  "free": 6.0,
+  "over_lower": 9.5,
+  "max": 30
+ },
+ "tuck": "over",
+ "hides": [
+  "AV_Body_abdomen__tshirt_grey",
+  "AV_Body_back__tshirt_grey",
+  "AV_Body_chest__tshirt_grey",
+  "AV_Body_neck__tshirt_grey",
+  "AV_Body_pelvis__tshirt_grey",
+  "AV_Body_shoulder_L__tshirt_grey",
+  "AV_Body_shoulder_R__tshirt_grey",
+  "AV_Body_upperarm_L__tshirt_grey",
+  "AV_Body_upperarm_R__tshirt_grey"
+ ],
+ "hides_file": "hidden.npz",
+ "ease_cm": {},
+ "materials": {
+  "AVM_TShirt": {
+   "color": "textures/cloth_tshirt_grey_color.png",
+   "normal": "textures/cloth_tshirt_grey_normal.png",
+   "orm": "textures/cloth_tshirt_grey_orm.png"
+  }
+ },
+ "variants": {
+  "default": {}
+ },
+ "correctives": [
+  "arms_up",
+  "reference",
+  "sit",
+  "squat",
+  "stride",
+  "twist"
+ ],
+ "lods": {
+  "0": 2068
+ },
+ "budget": 6000,
+ "source": {
+  "kind": "library",
+  "author": "Elvaerwyn",
+  "url": "http://www.makehumancommunity.org/node/1416",
+  "licence": "CC0",
+  "credit": "Makehuman edited by Elvaerwyn"
+ },
+ "checks": {
+  "date": "2026-12-26",
+  "poses": {
+   "rest": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 8,
+    "skin_px_poke_uncut": 0
+   },
+   "reference": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 4,
+    "skin_px_poke_uncut": 0
+   },
+   "sit": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 8,
+    "skin_px_poke_uncut": 0
+   },
+   "arms_up": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 371,
+    "skin_px_poke_uncut": 0
+   },
+   "stride": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 14,
+    "skin_px_poke_uncut": 0
+   },
+   "squat": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 68,
+    "skin_px_poke_uncut": 0
+   },
+   "twist": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 20,
+    "skin_px_poke_uncut": 0
+   }
+  },
+  "glb": "not tested"
+ }
+}

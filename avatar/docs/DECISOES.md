@@ -84,3 +84,9 @@ Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detal
 ## Licença das roupas próprias
 
 Ainda não escolhida. As fichas usam `LicenseRef-Avatar-Project` até o dono do projeto decidir; CC0 é difícil de desfazer depois de publicado.
+
+## Roupas: decisões da segunda rodada
+
+- **Dobras:** modeladas. O teste com Blender Cloth não gerou vincos úteis e foi descartado.
+- **Segunda peça:** camiseta CC0 de Elvaerwyn (pacote shirts01 do MakeHuman), com pintura própria, para provar que o processo serve a peças de biblioteca.
+- **Mangas longas:** ainda não suportadas, porque `wardrobe.py` zera os pesos do antebraço. É o próximo ajuste antes de moletons e camisas.

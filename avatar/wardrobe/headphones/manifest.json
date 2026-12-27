@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "id": "headphones",
+ "object": "AV_Headphones",
+ "slot": "neck",
+ "layer": 40,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "",
+  "refit": ""
+ },
+ "offset_mm": {},
+ "tuck": "none",
+ "hides": [],
+ "ease_cm": {},
+ "materials": {},
+ "variants": {
+  "default": {}
+ },
+ "correctives": [],
+ "lods": {
+  "0": 6400
+ },
+ "budget": 8000,
+ "source": {
+  "kind": "own",
+  "author": "avatar project",
+  "url": "",
+  "licence": "LicenseRef-Avatar-Project",
+  "credit": "",
+  "note": "licence not chosen yet"
+ },
+ "checks": {
+  "date": "",
+  "poses": {},
+  "glb": "not tested"
+ }
+}

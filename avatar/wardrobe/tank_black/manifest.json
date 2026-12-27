@@ -1,0 +1,125 @@
+{
+ "schema": 1,
+ "id": "tank_black",
+ "object": "AV_Tank",
+ "slot": "upper_inner",
+ "layer": 20,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "85ca342fac919dd44e834dc6d2b4fc356a6af6c112148cde2a81300008682765",
+  "refit": "tank_black.mhclo"
+ },
+ "blend": "tank_black.blend",
+ "base": null,
+ "offset_mm": {
+  "free": 6.5,
+  "over_lower": 10.5,
+  "max": 16
+ },
+ "tuck": "over",
+ "hides": [
+  "AV_Body_abdomen__tank_black",
+  "AV_Body_back__tank_black",
+  "AV_Body_chest__tank_black",
+  "AV_Body_neck__tank_black",
+  "AV_Body_pelvis__tank_black"
+ ],
+ "hides_file": "hidden.npz",
+ "ease_cm": {
+  "chest": 3.0,
+  "waist": 5.0,
+  "hem": 8.5
+ },
+ "materials": {
+  "AVM_Tank": {
+   "color": "textures/cloth_tank_black_color.png",
+   "normal": "textures/cloth_tank_black_normal.png",
+   "orm": "textures/cloth_tank_black_orm.png"
+  }
+ },
+ "variants": {
+  "default": {}
+ },
+ "correctives": [
+  "arms_up",
+  "reference",
+  "sit",
+  "squat",
+  "stride",
+  "twist"
+ ],
+ "lods": {
+  "0": 5912
+ },
+ "budget": 10000,
+ "source": {
+  "kind": "own",
+  "author": "avatar project",
+  "url": "",
+  "licence": "LicenseRef-Avatar-Project",
+  "credit": "",
+  "note": "licence not chosen yet"
+ },
+ "checks": {
+  "date": "2026-12-26",
+  "poses": {
+   "rest": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 10,
+    "skin_px_poke_uncut": 0
+   },
+   "reference": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 14,
+    "skin_px_poke_uncut": 0
+   },
+   "sit": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 1,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 14,
+    "skin_px_poke_uncut": 0
+   },
+   "arms_up": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 6,
+    "skin_px_poke_uncut": 0
+   },
+   "stride": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 16,
+    "skin_px_poke_uncut": 0
+   },
+   "squat": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 2,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 2,
+    "skin_px_poke_uncut": 0
+   },
+   "twist": {
+    "rays_masked_skin": 0,
+    "rays_near_openings": 0,
+    "skin_px_poke_visible": 0,
+    "lower_through_upper_px": 0,
+    "skin_px_opening": 12,
+    "skin_px_poke_uncut": 0
+   }
+  },
+  "glb": "not tested"
+ }
+}

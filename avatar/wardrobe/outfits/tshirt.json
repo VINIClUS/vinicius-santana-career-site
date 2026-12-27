@@ -1,0 +1,19 @@
+{
+ "id": "tshirt",
+ "items": [
+  {
+   "id": "jeans_blue",
+   "variant": "default"
+  },
+  {
+   "id": "tshirt_grey",
+   "variant": "default"
+  },
+  {
+   "id": "sneakers"
+  },
+  {
+   "id": "headphones"
+  }
+ ]
+}
