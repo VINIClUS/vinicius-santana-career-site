@@ -6,15 +6,15 @@
  "layer": 20,
  "body": {
   "topology": "mpfb-hm08",
-  "built_on": "e29242a42e879e24816f6d2fedc81c7b5e5113aa720bb43c391734b34c93b284",
+  "built_on": "9af8602494537370a1158feac3d52be6f5ba0b0a22eabd6b6b89e9fcb9d602d5",
   "refit": "tshirt_grey.mhclo"
  },
  "blend": "tshirt_grey.blend",
  "base": null,
  "offset_mm": {
-  "free": 6.0,
+  "free": 7.0,
   "over_lower": 9.5,
-  "max": 30
+  "max": 60
  },
  "tuck": "over",
  "hides": [
@@ -22,6 +22,7 @@
   "AV_Body_back__tshirt_grey",
   "AV_Body_chest__tshirt_grey",
   "AV_Body_neck__tshirt_grey",
+  "AV_Body_pelvis__jeans_blue__tshirt_grey",
   "AV_Body_pelvis__tshirt_grey",
   "AV_Body_shoulder_L__tshirt_grey",
   "AV_Body_shoulder_R__tshirt_grey",
@@ -29,7 +30,11 @@
   "AV_Body_upperarm_R__tshirt_grey"
  ],
  "hides_file": "hidden.npz",
- "ease_cm": {},
+ "ease_cm": {
+  "chest": 10.6,
+  "waist": 16.9,
+  "cuff": 4.0
+ },
  "materials": {
   "AVM_TShirt": {
    "color": "textures/cloth_tshirt_grey_color.png",
@@ -38,7 +43,12 @@
   }
  },
  "variants": {
-  "default": {}
+  "default": {},
+  "navy": {
+   "AVM_TShirt": {
+    "color": "textures/cloth_tshirt_grey_color_navy.png"
+   }
+  }
  },
  "correctives": [
   "arms_up",
@@ -49,9 +59,11 @@
   "twist"
  ],
  "lods": {
-  "0": 2068
+  "0": 9784,
+  "1": 4891,
+  "2": 1956
  },
- "budget": 6000,
+ "budget": 10500,
  "source": {
   "kind": "library",
   "author": "Elvaerwyn",
@@ -60,14 +72,15 @@
   "credit": "Makehuman edited by Elvaerwyn"
  },
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "poses": {
    "rest": {
     "rays_masked_skin": 0,
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 8,
+    "skin_px_opening": 18,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "reference": {
@@ -75,7 +88,8 @@
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 4,
+    "skin_px_opening": 20,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "sit": {
@@ -83,7 +97,8 @@
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 8,
+    "skin_px_opening": 50,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "arms_up": {
@@ -91,7 +106,8 @@
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 371,
+    "skin_px_opening": 6,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "stride": {
@@ -99,15 +115,17 @@
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 14,
+    "skin_px_opening": 20,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "squat": {
-    "rays_masked_skin": 0,
+    "rays_masked_skin": 7,
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 68,
+    "skin_px_opening": 40,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "twist": {
@@ -115,10 +133,17 @@
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 20,
+    "skin_px_opening": 15,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    }
   },
-  "glb": "not tested"
- }
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
+ },
+ "glb": {
+  "0": "tshirt_grey.glb",
+  "1": "tshirt_grey_lod1.glb",
+  "2": "tshirt_grey_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19"
 }

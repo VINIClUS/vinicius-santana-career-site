@@ -19,7 +19,9 @@
  },
  "correctives": [],
  "lods": {
-  "0": 6400
+  "0": 6400,
+  "1": 3200,
+  "2": 1280
  },
  "budget": 8000,
  "source": {
@@ -33,6 +35,16 @@
  "checks": {
   "date": "",
   "poses": {},
-  "glb": "not tested"
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
+ },
+ "glb": {
+  "0": "headphones.glb",
+  "1": "headphones_lod1.glb",
+  "2": "headphones_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19",
+ "outfit_glb": {
+  "default": "headphones.glb",
+  "tshirt": "headphones_tshirt.glb"
  }
 }

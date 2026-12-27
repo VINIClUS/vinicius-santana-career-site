@@ -13,7 +13,15 @@
    "id": "sneakers"
   },
   {
-   "id": "headphones"
+   "id": "headphones",
+   "fit": {
+    "offset_from_neck_m": [
+     0.0,
+     0.0393,
+     0.0409
+    ],
+    "rotation_x_deg": 0.0
+   }
   }
  ]
 }

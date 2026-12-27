@@ -27,7 +27,7 @@ def folds_tank(p, n):
     def ridge(dz, amp, s):
         return amp * (math.exp(-(dz / s) ** 2) - 0.55 * math.exp(-((dz - 1.6 * s) / s) ** 2))
     # soft horizontal-diagonal breaks above the hem, strongest at the sides
-    for zc, amp, c, w, slope in ((1.047, 0.0062, 80, 50, 0.016), (1.072, 0.0072, -88, 55, -0.022),
+    for zc, amp, c, w, slope in ((1.040, 0.0031, 80, 50, 0.016), (1.090, 0.0072, -88, 55, -0.022),
                                  (1.108, 0.0064, 62, 42, 0.030), (1.096, 0.0050, -38, 32, 0.022),
                                  (1.060, 0.0048, 180, 60, 0.010), (1.136, 0.0052, -104, 40, 0.030),
                                  (1.084, 0.0036, 30, 30, -0.026), (1.140, 0.0034, 118, 34, -0.020)):
@@ -242,7 +242,7 @@ def paint_tank(tm, ti, trees):
     A.H += np.where(band_, 0.00028 * cross, 0).astype(np.float32)
     A.C *= (1 + np.where(band_, 0.10 * cross, 0))[..., None]
     A.C[band_] *= 1.06
-    thread = rgb("2A2A2B")
+    thread = rgb("232324")
     N = P["tank_cols"]
     for name in ("front", "back"):
         low, (uup, vup) = ti["uv_low"][name], ti["uv_up"][name]

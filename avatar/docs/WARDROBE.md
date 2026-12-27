@@ -41,11 +41,23 @@ O `body_maps.npz` precisa estar ao lado do corpo (ou em `--maps`). Precisa do MP
    peça. `info["base"] = (vértices, faces)` marca a peça propriamente dita quando há remendos soltos; se os remendos
    precisam de ajuste depois de um `--refit`, declare `after_refit(mesh, base)` (bolsos do `jeans_blue`).
    **Peça de biblioteca:** declare `LIBRARY = "source/x.mhclo"` e `SOURCE = dict(kind="library", author, url,
-   licence, credit)`; o `clothes.py` ajusta a malha ao corpo com o MPFB e chama `build(body, shoes, mesh)` com ela no
-   quadro de projeto, com as UVs da peça. Exemplo: `tshirt_grey`.
+   licence, credit)`; o `clothes.py` ajusta a malha ao corpo com o MPFB, passa pelo corte (abaixo) e a leva ao quadro de
+   projeto, com as UVs da peça; a peça não declara `build`. Exemplo: `tshirt_grey`. Para o corte,
+   declare `CUT = dict(TYPES["<tipo>"])` e pinte com `knit_paint`; a peça não precisa de código de geometria.
+   Manga: `SLEEVES = True`; manga longa: também `FOREARM = True` (mantém os pesos do antebraço).
+   `OVER_LOWER = 0.014` afasta o pano do quadril nas poses, sobre a calça.
 4. Porta de silhueta: `--only <id> --mode clay --no-pose --no-save --stage geo`.
 5. `paint` monta um `Atlas` e pinta altura, cor, rugosidade (veja `jeans_blue`).
 6. Acrescente a peça a um conjunto, rode o comando completo, olhe `sheet.png` e `stats.json`, depois `--validate`.
+
+## Corte de peças de biblioteca
+
+`tailor()` em `wardrobe.py` recorta a camisa ajustada pelo MPFB segundo uma linha da tabela `TYPES`
+(`fitted_tank`, `tshirt`, `shirt`, `sweater`, `hoodie`): folga no peito, na cintura e no punho (m), altura da barra,
+comprimento da manga (em braços superiores; 1 = cotovelo, 1,88 = quase o punho) e largura da gola. Passos: refino;
+manga como tubo sobre os ossos do braço; tronco caindo reto do peito e das escápulas; barra nivelada; gola; alisamento
+do peito e dos ombros; dobras; bordas com espessura. A suavização do peito não toca as mangas (o corpo usado nela não
+tem braços).
 
 ## Marcos do corpo
 
@@ -77,7 +89,7 @@ as partes da peça. Acrescentar uma peça pede gerar as partes de novo.
 Pesos por `ClothesService.interpolate_weights` do MPFB, mais correções nomeadas: média com os vizinhos, remendos
 seguem o pano de baixo, uma perna ignora a outra, o tronco ignora antebraços, a cintura segue a coluna, 4
 influências. Correções de pose viram shape keys (`reference`, `sit`, `squat`, `stride`, `arms_up`, `twist`), calculadas para cada
-corpo. O rig de teste é o padrão do MPFB; o rig final `AV_Rig` ainda não é usado.
+corpo. O rig de teste é o padrão do MPFB; o `AV_Rig` entra só na exportação GLB (os testes por pose não rodam nele).
 
 ## Testes
 
@@ -89,6 +101,7 @@ peça sozinha (`stats.json`):
 | `rays_near_openings` | vértices de pele à mostra perto das aberturas (raio de 80 mm) | 0 |
 | `rays_masked_skin` | idem em pele escondida (não aparece) | informativo |
 | `lower_through_upper_px` | pixels da camada de baixo atravessando a de cima | 0 |
+| `lower_past_edge_px` | camada de baixo vista por fora, além de uma borda da de cima | informativo |
 | `skin_px_poke_visible` | pixels de pele que atravessa o pano, vistos por 8 câmeras | 0 |
 | `skin_px_opening` | pele vista por dentro da gola ou das cavas | informativo |
 | `skin_px_poke_uncut` | o mesmo, com o corpo sem recorte | informativo |
@@ -116,8 +129,31 @@ manifesto diz `kind: own` sem URL nem crédito. Também confirma a recusa das tr
   tornozelo, joelho, quadril e axila.
 - A barra da regata é nivelada e a cintura do jeans sobe 2 cm atrás: a cobertura é de cerca de 3 cm na frente e 5 cm
   atrás.
-- O fone encosta na gola da regata (contagem em `stats.json`, `phones_overlap`).
+- O fone é assentado por conjunto, sem cruzar pele nem pano (`stats.json`, `phones_overlap`); peça nova pede novo ajuste.
+- Depois de um `--refit`, a barra do jeans ainda fica um pouco irregular na frente do tênis (o forro aparece).
+- A bainha da manga da camiseta tem um pequeno corte escuro do lado de dentro.
 - Só peças com `SLEEVES = True` têm a pele do braço mascarada, testada e usada nas correções.
-- Depois de um `--refit`, a barra do jeans fica irregular na frente do tênis (o forro aparece).
+- O corte foi provado em camiseta e suéter; `shirt`, `hoodie` e `fitted_tank` ainda não têm peça.
+- No suéter de teste os ombros ainda mostram o volume do músculo.
 - Peças da biblioteca usadas por `--with-lower` não recebem correções de pose.
-- Variantes de cor, LODs e exportação GLB ainda não existem.
+- Nos GLB, as shape keys das poses vão como morphs com peso 0: quem exibe precisa acioná-las (não estão em
+  `data/correctives.json`). LOD1 e LOD2 não levam morphs.
+- Os pesos do corpo entram nas peças pela pele; ajustes presos a vértices auxiliares da malha base ficam com os do MPFB.
+
+## Exportação GLB
+
+```sh
+avatar/scripts/blender.sh --python avatar/scripts/rig.py -- --body avatar/work/body/body.blend \
+  --out <dir>/rig.blend --skeleton <dir>/skeleton.json        # sem tocar em data/skeleton.json
+cp avatar/work/body/body_maps.npz <dir>/
+avatar/scripts/blender.sh --python avatar/scripts/wardrobe_glb.py -- --rig <dir>/rig.blend
+node avatar/scripts/validate_glb.mjs avatar/wardrobe/<id>/<id>.glb --skip clips,loop,height
+```
+
+Um GLB por peça, todos no `AV_Rig` congelado (63 ossos), mais `_lod1` e `_lod2` (Decimate, texturas reduzidas). O
+conjunto é a lista de arquivos exibidos; a pele a esconder está em `hidden.npz`/`hides`. Variante de cor é só um mapa
+de cor extra (`variants` no manifesto): regata branca, camiseta azul-marinho, jeans preto.
+
+O ajuste do fone por conjunto fica no item `headphones` de `outfits/<id>.json` (`offset_from_neck_m`, relativo ao
+vértice 815, e `rotation_x_deg`); há um GLB do fone por conjunto (`headphones.glb`, `headphones_tshirt.glb`;
+`outfit_glb` no manifesto).

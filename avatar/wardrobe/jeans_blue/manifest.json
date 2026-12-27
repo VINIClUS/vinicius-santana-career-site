@@ -6,7 +6,7 @@
  "layer": 10,
  "body": {
   "topology": "mpfb-hm08",
-  "built_on": "85ca342fac919dd44e834dc6d2b4fc356a6af6c112148cde2a81300008682765",
+  "built_on": "9af8602494537370a1158feac3d52be6f5ba0b0a22eabd6b6b89e9fcb9d602d5",
   "refit": "jeans_blue.mhclo"
  },
  "blend": "jeans_blue.blend",
@@ -21,8 +21,6 @@
  },
  "tuck": "under",
  "hides": [
-  "AV_Body_foot_L__jeans_blue",
-  "AV_Body_foot_R__jeans_blue",
   "AV_Body_knee_L__jeans_blue",
   "AV_Body_knee_R__jeans_blue",
   "AV_Body_pelvis__jeans_blue",
@@ -47,7 +45,12 @@
   }
  },
  "variants": {
-  "default": {}
+  "default": {},
+  "black": {
+   "AVM_Denim": {
+    "color": "textures/cloth_jeans_blue_color_black.png"
+   }
+  }
  },
  "correctives": [
   "sit",
@@ -55,7 +58,9 @@
   "stride"
  ],
  "lods": {
-  "0": 13524
+  "0": 13476,
+  "1": 6737,
+  "2": 2694
  },
  "budget": 18000,
  "source": {
@@ -67,7 +72,7 @@
   "note": "licence not chosen yet"
  },
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "poses": {
    "rest": {
     "rays_masked_skin": 0,
@@ -75,6 +80,7 @@
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
     "skin_px_opening": 0,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "reference": {
@@ -83,15 +89,17 @@
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
     "skin_px_opening": 0,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "sit": {
-    "rays_masked_skin": 2,
+    "rays_masked_skin": 0,
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 0,
-    "skin_px_poke_uncut": 0
+    "skin_px_opening": 1,
+    "lower_past_edge_px": 0,
+    "skin_px_poke_uncut": 35
    },
    "arms_up": {
     "rays_masked_skin": 0,
@@ -99,6 +107,7 @@
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
     "skin_px_opening": 0,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    },
    "stride": {
@@ -107,25 +116,34 @@
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
     "skin_px_opening": 0,
-    "skin_px_poke_uncut": 19
+    "lower_past_edge_px": 0,
+    "skin_px_poke_uncut": 0
    },
    "squat": {
-    "rays_masked_skin": 2,
+    "rays_masked_skin": 0,
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
     "skin_px_opening": 0,
-    "skin_px_poke_uncut": 0
+    "lower_past_edge_px": 0,
+    "skin_px_poke_uncut": 5
    },
    "twist": {
     "rays_masked_skin": 0,
     "rays_near_openings": 0,
     "skin_px_poke_visible": 0,
     "lower_through_upper_px": 0,
-    "skin_px_opening": 0,
+    "skin_px_opening": 1,
+    "lower_past_edge_px": 0,
     "skin_px_poke_uncut": 0
    }
   },
-  "glb": "not tested"
- }
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
+ },
+ "glb": {
+  "0": "jeans_blue.glb",
+  "1": "jeans_blue_lod1.glb",
+  "2": "jeans_blue_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19"
 }

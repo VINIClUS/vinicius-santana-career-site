@@ -19,7 +19,9 @@
  },
  "correctives": [],
  "lods": {
-  "0": 8956
+  "0": 8956,
+  "1": 4476,
+  "2": 1773
  },
  "budget": 14000,
  "source": {
@@ -33,7 +35,13 @@
  "checks": {
   "date": "",
   "poses": {},
-  "glb": "not tested"
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
  },
- "hides_file": "hidden.npz"
+ "hides_file": "hidden.npz",
+ "glb": {
+  "0": "sneakers.glb",
+  "1": "sneakers_lod1.glb",
+  "2": "sneakers_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19"
 }

@@ -8,7 +8,7 @@ from wardrobe import *
 
 P = dict(
     waist_front=1.022, waist_back=1.044, split_z=0.858, jeans_ease=0.0095,
-    hem_front=0.102, hem_back=0.052, jeans_px=2048,
+    hem_front=0.118, hem_back=0.101, jeans_px=2048,
 )
 LICENCE = "LicenseRef-Avatar-Project"     # licence not chosen yet
 
@@ -46,19 +46,32 @@ def leg_rows():
 
 # Folds as separate arcs, never rings: (height, centre angle, angular half width, depth, thickness, tilt).
 # Angles in degrees round the leg: 0 front, 90 outer side, 180 back, 270 inseam. Tilt is metres per 90 degrees.
+# Below the shin, three per leg: a deep break over the instep, a softer one above it, a small one at the heel.
 STACKS = {
-    1: ((0.128, 5, 62, 0.0130, 0.0150, 0.014), (0.100, 180, 70, 0.0125, 0.0135, -0.008),
-        (0.172, 75, 55, 0.0085, 0.0160, -0.020), (0.262, -40, 65, 0.0090, 0.0200, 0.026),
-        (0.215, 200, 50, 0.0060, 0.0150, 0.016)),
-    -1: ((0.144, -12, 68, 0.0125, 0.0165, -0.017), (0.108, 170, 60, 0.0135, 0.0140, 0.010),
-         (0.232, 60, 60, 0.0095, 0.0190, 0.022), (0.182, 215, 55, 0.0070, 0.0145, -0.014)),
+    1: ((0.146, 8, 72, 0.0135, 0.0175, 0.016), (0.224, -28, 62, 0.0068, 0.0200, -0.022),
+        (0.134, 182, 55, 0.0036, 0.0150, 0.008)),
+    -1: ((0.156, -14, 68, 0.0125, 0.0185, -0.018), (0.248, 34, 60, 0.0062, 0.0210, 0.020),
+         (0.142, 174, 52, 0.0034, 0.0150, -0.006)),
 }
 KNEE = {
-    1: ((0.540, 172, 58, 0.0098, 0.0162, 0.027), (0.502, 192, 55, 0.0081, 0.0155, -0.029),
-        (0.458, 160, 45, 0.0051, 0.0169, 0.014), (0.522, 15, 60, 0.0064, 0.0270, 0.032)),
-    -1: ((0.528, 188, 60, 0.0093, 0.0169, -0.026), (0.484, 168, 52, 0.0085, 0.0155, 0.030),
-         (0.566, 196, 40, 0.0047, 0.0162, -0.013), (0.492, 30, 55, 0.0055, 0.0284, -0.027)),
+    1: ((0.512, 178, 62, 0.0105, 0.0170, 0.030), (0.505, 22, 62, 0.0085, 0.0210, 0.042)),
+    -1: ((0.498, 184, 58, 0.0100, 0.0170, -0.028), (0.538, 6, 58, 0.0078, 0.0210, -0.038)),
 }
+# The straight leg below the knee: (height, x of the axis, front line y, back line y, girth)
+LOWER = ((0.09, 0.1910, -0.0420, 0.1275, 0.535), (0.14, 0.1880, -0.0410, 0.1245, 0.528),
+         (0.20, 0.1815, -0.0380, 0.1228, 0.520), (0.28, 0.1730, -0.0390, 0.1212, 0.518),
+         (0.34, 0.1665, -0.0430, 0.1192, 0.520), (0.42, 0.1565, -0.0520, 0.1110, 0.522),
+         (0.50, 0.1480, -0.0650, 0.0980, 0.522))
+# girths are in the design frame; on the body of contract 1.0.0 they come out about 6 cm smaller
+
+
+def tube(z):
+    """Axis (x, y) and half width and depth of the leg at height z."""
+    zs = [r[0] for r in LOWER]
+    x, front, back, girth = (float(np.interp(z, zs, [r[i] for r in LOWER])) for i in (1, 2, 3, 4))
+    b = (back - front) / 2
+    a = girth / math.pi - b                                   # an ellipse of that girth, near enough
+    return np.array((x, (front + back) / 2)), a, b
 
 
 def folds_leg(side, phi, z):
@@ -170,7 +183,13 @@ def build_jeans(body, shoes):
         d = np.array((math.sin(phi), -math.cos(phi)))
         r_body = ray_radius(hulls[key], c, d) + ease
         rf = float(interp(z, LEG_R))
-        r = max(rf, r_body) if z > 0.2 else rf + max(0.0, min(r_body - rf, 0.012))
+        r = max(rf, r_body)
+        low = float(sm(0.57, 0.48, z))                        # below the knee the cloth hangs, it does not follow
+        if low > 0:
+            ct, ha, hb = tube(z)
+            rt = 1 / math.hypot(d[0] / ha, d[1] / hb)
+            c = c * (1 - low) + ct * low
+            r = r * (1 - low) + rt * low
         r += folds_leg(side, phi, z)
         x, y = c[0] + d[0] * r, c[1] + d[1] * r
         return np.array((side * max(x, 0.0035 + 0.004 * float(sm(0.80, 0.55, z))), y, z))
@@ -463,18 +482,20 @@ def paint_jeans(jm, ji, trees):
             + 0.55 * g(z - 0.885, 0.065) * g(np.abs(phi) - 180, 70) + 0.30 * g(z - 0.33, 0.12) * front)
     fade *= 0.82 + 0.18 * noise(U, V, 0.012, 0.09, 6) + 0.12 * warp
     fade += np.clip(fold / 0.006, 0, 1) * 0.34
+    knee = np.exp(-((z - 0.51) / 0.075) ** 2)                 # the knee folds are geometry only
+    fade -= np.clip(fold / 0.006, 0, 1) * 0.34 * knee
     A.C += (rgb("57698A") - A.C) * (np.clip(fade, 0, 1) * 0.55 * cloth)[..., None]
-    A.C *= (1 - 0.14 * np.clip(-fold / 0.004, 0, 1))[..., None]
+    A.C *= (1 - 0.14 * np.clip(-fold / 0.004, 0, 1) * (1 - knee))[..., None]
 
     # small creases, only where jeans crease
-    zone = (g(z - 0.165, 0.075) + 0.8 * g(z - 0.51, 0.055) * g(np.abs(phi) - 180, 80) + 0.5 * g(z - 0.49, 0.06)
+    zone = (0.4 * g(z - 0.165, 0.06)
             + 0.7 * g(z - 0.83, 0.045) * g(phi, 75) + 0.5 * g(z - 0.82, 0.03))
     cr = noise(U + 0.25 * V, V + 0.012 * noise(U, V, 0.03, 0.03, 8), 0.045, 0.0085, 7)
     cr = np.sign(cr) * np.abs(cr) ** 1.6
     A.H += (0.0018 * np.clip(zone, 0, 1) * cr * cloth).astype(np.float32)
     A.C *= (1 + 0.10 * np.clip(zone, 0, 1) * cr)[..., None]
 
-    thread, wear = rgb("76654F"), rgb("647A9C")          # thread near the value of faded denim
+    thread, wear = rgb("625D59"), rgb("647A9C")          # thread near the value of faded denim
     drop_band = 0.040
 
     def tack(name, p, q):                                     # bartack: a short dense bar, 8 to 12 mm

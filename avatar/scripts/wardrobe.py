@@ -843,6 +843,22 @@ SMOOTH = 6                              # neighbour-averaging passes on the inte
 WAIST_HOLD = (0.7, 0.90, 1.02)          # thigh weight moved to the spine: amount, from z, to z (design frame)
 
 
+def body_weights(human, full):
+    """Replace MPFB's default skin weights with the ones the body ships (body_index: hips, armpits and hands
+    smoothed). Garments take theirs from these through the .mhclo; helper vertices keep MPFB's."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import body_index
+    shipped = body_index.skin_weights(full)
+    groups = {g.name: g for g in human.vertex_groups}
+    for g in groups.values():
+        if g.name in shipped or g.name.startswith(("pelvis", "metacarpal", "upperleg", "lowerleg", "root")):
+            g.remove(list(range(N_BODY)))
+    for bone, w in shipped.items():
+        g = groups.get(bone) or human.vertex_groups.new(name=bone)
+        for i in np.nonzero(w > 0)[0]:
+            g.add([int(i)], float(w[i]), "REPLACE")
+
+
 class Rig:
     """MPFB base mesh in the body's shape with the default rig; used for weights and test poses, then removed."""
 
@@ -856,6 +872,7 @@ class Rig:
         self.bones = [b.name for b in bones]
         self.parent = [self.bones.index(b.parent.name) if b.parent else -1 for b in bones]
         self.head = [np.array(self.rig.matrix_world @ b.head_local) for b in bones]
+        body_weights(self.human, full)                            # the skin moves as the frozen body does
         col = {g.index: self.bones.index(g.name) for g in self.human.vertex_groups if g.name in self.bones}
         self.W = np.zeros((N_BODY, len(self.bones)))
         for v in self.human.data.vertices:
@@ -951,7 +968,7 @@ def mpfb_weights(o, rig, mhclo_path):
     return W / np.maximum(W.sum(1), 1e-9)[:, None]
 
 
-def correct_weights(W, design_co, rig, base, mesh):
+def correct_weights(W, design_co, rig, base, mesh, forearm=False, hold=WAIST_HOLD):
     """The named corrections, each a function of where a vertex is on the body, never of another garment:
     a leg ignores the other leg, the trunk ignores forearms, the waistline follows the spine; then 4 influences."""
     W = W.copy()
@@ -972,9 +989,9 @@ def correct_weights(W, design_co, rig, base, mesh):
             W[i] = (k / k.sum()) @ W[[j for _, j, _ in near]]
     for side, sfx in ((1, ".R"), (-1, ".L")):
         W[np.ix_(x * side > 0.012, rig.like(LEG_BONES, sfx))] = 0
-    W[:, rig.like(ARM[1:])] = 0
+    W[:, rig.like(ARM[2:] if forearm else ARM[1:])] = 0      # long sleeves keep the forearm, never the hand
     legs, spine = rig.like(("upperleg",)), rig.bones.index("spine05")
-    k = WAIST_HOLD[0] * sm(WAIST_HOLD[1], WAIST_HOLD[2], z)
+    k = hold[0] * sm(hold[1], hold[2], z)
     moved = W[:, legs] * k[:, None]
     W[:, legs] -= moved
     W[:, spine] += moved.sum(1)
@@ -1116,9 +1133,10 @@ def _flat(name, rgb_):
     return m
 
 
-def pixel_count(views, centre, size, is_poke):
+def pixel_count(views, centre, size, is_poke, is_through=None):
     """Render flat ID colours without anti-aliasing from `views` cameras. Returns [skin poking through the cloth,
-    lower layer through upper, skin seen through an opening] in pixels; `is_poke(origin, direction)` tells them apart."""
+    lower layer through upper, skin seen through an opening, lower layer seen past an edge] in pixels;
+    `is_poke(origin, direction)` and `is_through(origin, direction)` tell the pairs apart."""
     sc = bpy.context.scene
     keep = (sc.render.engine, sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure)
     sc.render.engine = "BLENDER_WORKBENCH"
@@ -1132,7 +1150,7 @@ def pixel_count(views, centre, size, is_poke):
     cam = camera(sc)
     cam.data.type, cam.data.ortho_scale = "ORTHO", size
     sc.render.resolution_x = sc.render.resolution_y = 700
-    total = np.zeros(3, int)
+    total = np.zeros(4, int)
     import tempfile
     tmp = Path(tempfile.gettempdir()) / ("cl_px_%d.png" % os.getpid())
     for k in range(views):
@@ -1156,11 +1174,420 @@ def pixel_count(views, centre, size, is_poke):
             y, x = divmod(int(i), 700)
             at = Vector(centre) + right * (((x + 0.5) / 700 - 0.5) * size) + up * (((y + 0.5) / 700 - 0.5) * size)
             poke += bool(is_poke(at + d * 4, -d))
-        total += (poke, mag.sum(), red.sum() - poke)
+        through = 0
+        for i in np.where(mag)[0]:
+            y, x = divmod(int(i), 700)
+            at = Vector(centre) + right * (((x + 0.5) / 700 - 0.5) * size) + up * (((y + 0.5) / 700 - 0.5) * size)
+            through += bool(is_through is None or is_through(at + d * 4, -d))
+        total += (poke, through, red.sum() - poke, mag.sum() - through)
     tmp.unlink(missing_ok=True)
     sc.render.engine, sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = keep
     sc.render.film_transparent = False
     return total.tolist()
+
+
+# ---------------------------------------------------------------- tailoring library garments
+# MHCLO copies a garment's offset from the skin: position and weights, not cut. This stage gives the cut.
+# Ease and cuff are girths in metres over the body; hem runs from the waist (0) to the crotch (1); sleeve runs from
+# the shoulder (0) through the elbow (1) to the wrist (2); neck is the opening's width.
+TYPES = {
+    "fitted_tank": dict(chest=0.03, waist=0.05, cuff=None, hem=0.30, sleeve=None, neck=0.170),
+    "tshirt": dict(chest=0.11, waist=0.16, cuff=0.05, hem=0.90, sleeve=0.55, neck=0.186),
+    "shirt": dict(chest=0.12, waist=0.16, cuff=0.06, hem=0.95, sleeve=1.90, neck=0.170),
+    "sweater": dict(chest=0.14, waist=0.18, cuff=0.05, hem=0.75, sleeve=1.88, neck=0.175),
+    "hoodie": dict(chest=0.18, waist=0.22, cuff=0.08, hem=0.90, sleeve=1.90, neck=0.190),
+}
+WAISTBAND = 1.022                        # design frame: where a lower layer's waistband sits
+
+
+def lower_reserve(z, front):
+    """Room an upper garment leaves over whatever is in the lower slot, by design height; `front` 0..1."""
+    z, front = np.asarray(z, float), np.asarray(front, float)
+    fly = 0.010 * front * np.exp(-((z - 0.925) / 0.05) ** 2)
+    pockets = 0.004 * (1 - front) * np.exp(-((z - 0.90) / 0.07) ** 2)
+    return np.where(z < 1.07, 0.0095 + fly + pockets, 0.0)
+
+
+def refine(o):
+    """One level of Blender's own subdivision for a coarse mesh, so that shoulders and folds are smooth. UVs follow."""
+    if sum(len(p.vertices) - 2 for p in o.data.polygons) >= 3000:
+        return
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True, smooth=0.5)
+    bm.to_mesh(o.data); bm.free()
+    o.data.update()
+
+
+def outline_radius(th, a, front, back):
+    """Radius at angle th (0 front) of a soft rectangle with half width a and depths front and back."""
+    b = np.where(np.cos(th) >= 0, front, back)
+    return (np.abs(np.sin(th) / a) ** 2.4 + np.abs(np.cos(th) / b) ** 2.4) ** (-1 / 2.4)
+
+
+def girth_of(a, front, back):
+    th = np.linspace(0, 2 * math.pi, 181)
+    r = outline_radius(th, a, front, back)
+    x, y = r * np.sin(th), r * np.cos(th)
+    return float(np.hypot(np.diff(x), np.diff(y)).sum())
+
+
+def perimeter(hull):
+    h = np.array(hull)
+    return float(np.linalg.norm(np.roll(h, -1, 0) - h, axis=1).sum())
+
+
+def hem_by_angle(pts, val, ang, pick):
+    """The value of the boundary `val` at each angle (periodic), from the points `pts` of one edge loop."""
+    o = np.argsort(ang[pts])
+    a, v = ang[pts][o], val[pts][o]
+    return np.interp(ang, np.concatenate([a - 2 * math.pi, a, a + 2 * math.pi]), np.tile(v, 3))
+
+
+def surface_distance(co, nb, start):
+    """Shortest path along the edges from the vertices `start` to every vertex."""
+    import heapq
+    out = np.full(len(co), np.inf)
+    out[start] = 0
+    queue = [(0.0, i) for i in start]
+    while queue:
+        d, i = heapq.heappop(queue)
+        if d > out[i]:
+            continue
+        for j in nb[i]:
+            step = d + float(np.linalg.norm(co[j] - co[i]))
+            if step < out[j]:
+                out[j] = step
+                heapq.heappush(queue, (step, j))
+    return out
+
+
+def tailor(m, cut, body, rig, fit):
+    from types import SimpleNamespace
+    """Cut a fitted library shirt to a type table. `m` and `body` are on the actual body; returns `m` there.
+    Steps: sleeves as tubes on the arm bones, torso by girth, lengths, neckline, real edges, folds, clearance."""
+    co = np.array(m.co)
+    n_verts = len(co)
+    loops, nb = loops_of(m)
+    design_z = lambda z: np.interp(z, fit.zc, fit.zr)
+    body_z = lambda z: float(np.interp(z, fit.zr, fit.zc))
+    lm = {k: body.co[v[0]] for k, v in LANDMARKS.items()}
+    crotch, waist, chest = lm["crotch"][2], lm["waist"][2], lm["chest"][2]
+    band_z = body_z(WAISTBAND)
+    hem_z = band_z - cut["hem"] * (band_z - crotch)
+
+    # which vertices are sleeve: near an upper-arm or forearm axis, past the shoulder
+    arm_w, arms = np.zeros(n_verts), {}
+    for side, sfx in ((1, ".L"), (-1, ".R")):
+        pts = [np.array(rig.head[rig.bones.index(b + sfx)]) for b in ("upperarm01", "lowerarm01", "wrist")]
+        lens = [np.linalg.norm(pts[1] - pts[0]), np.linalg.norm(pts[2] - pts[1])]
+        u = [(pts[1] - pts[0]) / lens[0], (pts[2] - pts[1]) / lens[1]]
+        t, rad, rel = np.zeros((2, len(co))), np.zeros((2, len(co))), np.zeros((2, len(co), 3))
+        for k in range(2):
+            d = co - pts[k]
+            t[k] = d @ u[k]
+            rel[k] = d - np.outer(t[k], u[k])
+            rad[k] = np.linalg.norm(rel[k], axis=1)
+        fore = (t[1] > 0) & (rad[1] < rad[0])
+        along = np.where(fore, t[1] + lens[0], t[0])
+        r = np.where(fore, rad[1], rad[0])
+        # a sleeve is what lies near the bone past the shoulder, or within reach of its cuff along the cloth:
+        # the second holds however loose the sleeve is; the slack allows for creases lengthening the path
+        w = sm(0.0, 0.07, along) * sm(0.11, 0.085, r) * (co[:, 0] * side > abs(pts[0][0]) - 0.03)
+        cuffs = [l for l in loops if co[l][:, 0].mean() * side > abs(pts[0][0]) + 0.03]
+        if cuffs:
+            cuff = max(cuffs, key=lambda l: co[l][:, 0].mean() * side)
+            reach = surface_distance(co, nb, cuff) / 1.2
+            w = np.maximum(w, sm(0.0, 0.07, float(np.median(along[cuff])) - reach) * (co[:, 0] * side > 0.14))
+        arm_w = np.maximum(arm_w, w)
+        arms[side] = dict(pts=pts, u=u, lens=lens, along=along, fore=fore, rel=np.where(fore[:, None], rel[1], rel[0]), w=w)
+
+    # sleeves: a tube round the bone, close at the cap, opening to the cuff ease; then set to length
+    sleeve_u = np.zeros(len(co))
+    if cut["sleeve"] is not None:
+        # arm sections are measured on skin the arm bones drive: never the chest or the armpit
+        skin_pts = body.co[rig.W[:, rig.like(("upperarm", "lowerarm"))].sum(1) > 0.5]
+        for side, A in arms.items():
+            L0, L1 = A["lens"]
+            total = lambda s_: min(s_, 1) * L0 + max(s_ - 1, 0) * L1
+            end = total(cut["sleeve"])
+            ref = np.cross(A["u"][0], (0.0, 1.0, 0.0)); ref /= np.linalg.norm(ref)
+            angle = lambda rel, u: np.arctan2(rel @ np.cross(u, ref), rel @ ref)
+
+            def arm_radius(at):
+                """Mean and per-direction radius of the arm skin `at` metres along the two bones."""
+                k = int(at > L0)
+                p0, u = A["pts"][k], A["u"][k]
+                d = skin_pts - p0
+                tt = d @ u
+                rel = d - np.outer(tt, u)
+                rr = np.linalg.norm(rel, axis=1)
+                keep = (np.abs(tt - (at - k * L0)) < 0.018) & (rr < 0.085) & (skin_pts[:, 0] * side > 0.14)
+                if not keep.any():
+                    return np.zeros(0), np.zeros(0), np.zeros(3)
+                off = (rel[keep].max(0) + rel[keep].min(0)) / 2       # the arm's flesh sits off the bone
+                off -= u * (off @ u)
+                return angle(rel[keep] - off, u), np.linalg.norm(rel[keep] - off, axis=1), off
+            stations = np.linspace(0.0, max(end, 0.06), 14)
+            bins = np.linspace(-math.pi, math.pi, 17)
+            table, plain = np.zeros((len(stations), 16)), np.zeros(len(stations))
+            offs = np.zeros((len(stations), 3))
+            for i, at in enumerate(stations):
+                ang, rr, offs[i] = arm_radius(max(at, 0.05))
+                for j in range(16):
+                    near = np.abs((ang - (bins[j] + bins[j + 1]) / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.35
+                    table[i, j] = np.percentile(rr[near], 70) if near.any() else (rr.mean() if len(rr) else 0.05)
+                table[i] = (np.roll(table[i], 1) + 2 * table[i] + np.roll(table[i], -1)) / 4
+                plain[i] = rr.mean() if len(rr) else 0.05      # a tape measure round the arm
+            for _ in range(3):                                 # no steps along the arm
+                table[1:-1] = (table[:-2] + 2 * table[1:-1] + table[2:]) / 4
+                offs[1:-1] = (offs[:-2] + 2 * offs[1:-1] + offs[2:]) / 4
+            idx = np.where(A["w"] > 0)[0]
+            ang = np.array([angle(A["rel"][i][None], A["u"][int(A["fore"][i])])[0] for i in idx])
+            # the present cuff: the end loop of this sleeve, by direction
+            cuffs = [l for l in loops if np.mean([A["w"][i] for i in l]) > 0.8]
+            old_end = np.full(len(idx), end)
+            if cuffs:
+                l = max(cuffs, key=len)
+                la = np.array([angle(A["rel"][i][None], A["u"][int(A["fore"][i])])[0] for i in l])
+                lv = A["along"][l]
+                o = np.argsort(la)
+                old_end = np.interp(ang, np.concatenate([la[o] - 2 * math.pi, la[o], la[o] + 2 * math.pi]), np.tile(lv[o], 3))
+            for n, i in enumerate(idx):
+                at = A["along"][i]
+                if at > 0.03 and old_end[n] > 0.035:
+                    at = 0.03 + (at - 0.03) * (end - 0.03) / (old_end[n] - 0.03)
+                f = float(np.clip(at / max(end, 1e-6), 0, 1))
+                k = int(A["fore"][i])                          # stay on the bone the vertex was measured from
+                off = np.array([np.interp(max(at, 0), stations, offs[:, q]) for q in range(3)])
+                rel = A["rel"][i] - off * A["w"][i]
+                # the section table is read by direction from the arm's own centre, not from the bone
+                sector = (angle(rel[None], A["u"][k])[0] + math.pi) / (2 * math.pi) * 16 - 0.5
+                j0 = int(math.floor(sector)) % 16
+                fr = sector - math.floor(sector)
+                per_i = table[:, j0] * (1 - fr) + table[:, (j0 + 1) % 16] * fr
+                skin_r = float(np.interp(max(at, 0), stations, per_i))
+                cuff_r = float(np.interp(max(at, 0), stations, plain)) + cut["cuff"] / (2 * math.pi)
+                gap = 0.008 - 0.005 * float(sm(0.3, 1.0, f))
+                r = max(skin_r + gap, (skin_r + gap) * (1 - sm(0.3, 1.0, f)) + cuff_r * sm(0.3, 1.0, f))
+                base = A["pts"][k] + A["u"][k] * (at - k * L0)
+                new = base + off + rel / max(np.linalg.norm(rel), 1e-9) * r
+                co[i] = co[i] * (1 - A["w"][i]) + new * A["w"][i]
+                sleeve_u[i] = f * A["w"][i]
+
+    # torso: front and back hang from the chest and shoulder blades, the sides take up the girth
+    torso_w = 1 - arm_w
+    def section(z):
+        sec = body.section(round(float(z), 3))
+        return sec[np.abs(sec[:, 0]) < body.lim(z) - 0.012]
+    sec = section(chest)
+    chest_girth = perimeter(hull2d(sec))
+    cy = float((sec[:, 1].min() + sec[:, 1].max()) / 2)
+    hang_front = cy - sec[:, 1].min() + 0.006
+    hang_back = sec[:, 1].max() - cy + 0.006
+    waist_girth = perimeter(hull2d(section(waist)))
+    top_z = lm["armpit"][2] + 0.03
+    ang = np.arctan2(co[:, 0], -(co[:, 1] - cy))
+
+    # length: stretch or shorten each column so that the hem is level at its height
+    hems = [l for l in loops if np.mean([arm_w[i] for i in l]) < 0.2 and np.mean([co[i][2] for i in l]) < chest]
+    hem_loop = max(hems, key=len)
+    old = hem_by_angle(hem_loop, co[:, 2], ang, "min")
+    below = (co[:, 2] < chest) & (torso_w > 0)
+    zz = chest - (chest - co[:, 2]) * (chest - hem_z) / np.maximum(chest - old, 0.05)
+    co[:, 2] = np.where(below, co[:, 2] * (1 - torso_w) + zz * torso_w, co[:, 2])
+
+    levels = np.linspace(hem_z - 0.02, top_z, 40)
+    shapes = []
+    for z in levels:
+        h = hull2d(section(min(z, top_z)))
+        hp = np.array(h)
+        g_body = perimeter(h)
+        target = np.interp(z, [waist, chest], [waist_girth + cut["waist"], chest_girth + cut["chest"]])
+        target = max(target, g_body + 0.04)
+        front = max(cy - hp[:, 1].min() + 0.008, hang_front * float(sm(chest + 0.14, chest + 0.04, z)))
+        back = max(hp[:, 1].max() - cy + 0.008, hang_back * float(sm(chest + 0.10, chest, z)))
+        lo, hi = float(np.abs(hp[:, 0]).max()) + 0.006, 0.30
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if girth_of(mid, front, back) > target else (mid, hi)
+        shapes.append((lo, front, back))
+    shapes = np.array(shapes)
+    for _ in range(4):                                         # no steps from one height to the next
+        shapes[1:-1] = (shapes[:-2] + 2 * shapes[1:-1] + shapes[2:]) / 4
+    hull_at = {}
+
+    def least(x, y, z):
+        """Smallest radius about the body axis: clear of the hull, with room for what the lower slot wears."""
+        key = round(float(z), 3)
+        if key not in hull_at:
+            hull_at[key] = hull2d(section(min(key, top_z)))
+        th = math.atan2(x, -(y - cy))
+        d = np.array((math.sin(th), -math.cos(th)))
+        dz = design_z(z)
+        room = max(0.007, float(lower_reserve(dz, max(math.cos(th), 0))) + 0.004)
+        return ray_radius(hull_at[key], np.array((0.0, cy)), d) + room, d
+    for i in np.where((torso_w > 0) & (co[:, 2] < top_z))[0]:
+        x, y, z = co[i]
+        th = math.atan2(x, -(y - cy))
+        a, front, back = (float(np.interp(z, levels, shapes[:, k])) for k in range(3))
+        r = float(outline_radius(th, a, front, back))
+        need, d = least(x, y, z)
+        r = max(r, need)
+        w = torso_w[i] * float(sm(top_z, top_z - 0.08, z))
+        new = np.array((d[0] * r, cy + d[1] * r))
+        co[i][:2] = co[i][:2] * (1 - w) + new * w
+
+    # neckline: to its width, laid back on the skin, the change fading over the next rings
+    necks = [l for l in loops if np.mean([arm_w[i] for i in l]) < 0.2 and np.mean([co[i][2] for i in l]) > chest]
+    neck = max(necks, key=len)
+    c = co[neck].mean(0)
+    half = np.abs(co[neck][:, 0]).max()
+    k = cut["neck"] / 2 / half
+    move = {}
+    for i in neck:
+        p = c + (co[i] - c) * (k, 1 + (k - 1) * 0.6, 1)
+        hit = body.bvh_all.ray_cast(Vector((p[0], p[1], co[i][2] + 0.12)), Vector((0, 0, -1)), 0.24)[0]
+        if hit is not None:
+            p[2] = hit.z + 0.007
+        move[i] = p - co[i]
+    ring = dict(move)
+    for share in (0.75, 0.52, 0.33, 0.18, 0.08):
+        nxt = {j for i in ring for j in nb[i]} - set(move)
+        ring = {j: np.mean([move[i] for i in nb[j] if i in move], axis=0) for j in nxt}
+        for j, d in ring.items():
+            move[j] = d                                        # carried at full size, scaled when applied
+        for j in ring:
+            move[j] = ring[j]
+        ring = {j: ring[j] for j in ring}
+        for j in ring:
+            co[j] = co[j] + ring[j] * share
+    for i in neck:
+        co[i] = co[i] + move[i]
+    for l in loops:                                            # even edges: no notches at the neck, cuffs or hem
+        for _ in range(8):
+            prev = co[np.roll(l, 1)] + co[np.roll(l, -1)]
+            co[l] = 0.5 * co[l] + 0.25 * prev
+    m.co = list(co)
+
+    # smooth the chest and shoulders over the muscles, keep the openings, never go inside
+    pinned = [i for l in loops for i in l]
+    # not the sleeves: this body has no arms, so smoothing would shrink them into the arm
+    w = (0.55 * sm(chest - 0.12, chest - 0.04, co[:, 2]) + 0.12) * (1 - arm_w)
+    relax(m, body, 0.007, 25, pinned=pinned, weight=w, outer=(body.bvh, np.where(design_z(co[:, 2]) < 1.07, 0.0095, -1.0)))
+
+    # iron the shoulders, where the sleeve meets the body: against the whole body, arms included
+    co = np.array(m.co)
+    near = np.full(len(co), 1.0)
+    for A in arms.values():
+        near = np.minimum(near, np.linalg.norm(co - A["pts"][0], axis=1))
+    w = 0.6 * sm(0.14, 0.08, near)
+    relax(m, SimpleNamespace(bvh=body.bvh_all), 0.006, 30, pinned=pinned, weight=w)
+
+    # folds by type, along the normal
+    co, normals = np.array(m.co), m.normals()
+    armpit = lm["armpit"]
+
+    def ridge(dz, amp, s):
+        return amp * (math.exp(-(dz / s) ** 2) - 0.55 * math.exp(-((dz - 1.7 * s) / s) ** 2))
+    for i, p in enumerate(co):
+        th = math.degrees(math.atan2(p[0], -(p[1] - cy)))
+        side = 1 if p[0] > 0 else -1
+        d = 0.0
+        for z0, c_, width, amp, tilt in ((waist + 0.045, 82, 38, 0.0095, 0.022), (waist - 0.005, -95, 34, 0.0078, -0.020),
+                                         (waist + 0.015, 165, 45, 0.0062, 0.012)):
+            off = (th - c_ + 180) % 360 - 180
+            d += ridge(p[2] - (z0 + tilt * off / 60), amp, 0.013) * math.exp(-(off / width) ** 2) * torso_w[i]
+        t = (abs(armpit[0]) - abs(p[0])) / 0.10                 # pull from the armpit towards the chest
+        if 0 < t < 1.3 and p[1] < cy:
+            d += ridge(p[2] - (armpit[2] - 0.035 - 0.075 * t - 0.006 * side), 0.0052, 0.012) * math.sin(math.pi * t / 1.3)
+        if sleeve_u[i] > 0:
+            under = max(0.0, -normals[i][2])
+            d += ridge(sleeve_u[i] - 0.45, 0.0035, 0.10) * under
+        co[i] = p + normals[i] * max(d, -0.003)
+    for i in np.where((torso_w > 0.5) & (co[:, 2] < waist + 0.10))[0]:     # smoothing and folds never eat the room
+        need, d = least(*co[i])
+        if math.hypot(co[i][0], co[i][1] - cy) < need:
+            co[i][:2] = (d[0] * need, cy + d[1] * need)
+    m.co = list(co)
+
+    # real edges: turned hem and cuffs, a neck binding
+    loops, nb = loops_of(m)
+    normals = m.normals()
+    turned = [(0.0010, 0.0002), (0.0016, -0.0012), (-0.007, -0.0022)]
+    binding = [(0.0022, 0.0036), (0.0080, 0.0030), (0.0046, 0.0002)]
+    v = 0.0
+    for l in loops:
+        is_neck = np.mean([m.co[i][2] for i in l]) > chest and np.mean([arm_w[min(i, n_verts - 1)] for i in l]) < 0.2
+        band(m, l, "band", (0.0, v), binding if is_neck else turned, normals, nb)
+        v += 0.02
+    cover(m, body)
+    return m
+
+
+def cover(m, body, clear=0.003):
+    """Push out the faces that the skin still comes through (coarse cloth over a fine body)."""
+    normals = vnormals(body.co, body.faces)
+    for _ in range(5):
+        tree = BVHTree.FromPolygons([Vector(q) for q in m.co], m.faces)
+        add = np.zeros((len(m.co), 3))
+        for q, n in zip(body.co, normals):
+            if tree.find_nearest(Vector(q), 0.02)[0] is None:
+                continue
+            p_, n_ = Vector(q), Vector(n)
+            hit, _, f, dist = tree.ray_cast(p_ - n_ * 0.0005, n_, 0.03)
+            need = clear - (dist - 0.0005) if hit else 0.0
+            if hit is None:
+                hit, hn, f, dist = tree.ray_cast(p_, -n_, 0.02)
+                need = clear + dist if hit and hn.dot(n_) > 0.3 else 0.0
+            if need > 0:
+                for v in m.faces[f]:
+                    if need > np.linalg.norm(add[v]):
+                        add[v] = n * need
+        if not add.any():
+            break
+        m.co = [q + a for q, a in zip(m.co, add)]
+
+
+def to_metric_uv(m):
+    """Library uvs scaled so that a unit is a metre of cloth; added bands already are."""
+    lib = [k for k, name in enumerate(m.isl) if name != "band"]
+    cross = lambda a, b: a[0] * b[1] - a[1] * b[0]
+    a3 = sum(np.linalg.norm(np.cross(m.co[f[i]] - m.co[f[0]], m.co[f[i + 1]] - m.co[f[0]])) / 2
+             for f in (m.faces[k] for k in lib) for i in range(1, len(f) - 1))
+    a2 = sum(abs(cross(np.subtract(u[i], u[0]), np.subtract(u[i + 1], u[0]))) / 2
+             for u in (m.uv[k] for k in lib) for i in range(1, len(u) - 1))
+    s = float(np.sqrt(a3 / a2))
+    for k in lib:
+        m.uv[k] = [(a * s, b * s) for a, b in m.uv[k]]
+
+
+def knit_paint(m, info, trees, size=1024, colour="7C7F84", thread="73767B", heather=0.11, rough=0.72, hem=0.020):
+    """Generic jersey or knit: mottled colour, fine grain and a stitch row inside every opening."""
+    A = Atlas(m, size, [vertex_ao(m, trees)], rgb(colour))
+    U, V = A.U, A.V
+    knit = noise(U, V, 1.7 * A.mpx, 2.6 * A.mpx, 21)
+    mottle = noise(U, V, 2.0 * A.mpx, 3.0 * A.mpx, 22)
+    A.H += (0.00004 * knit).astype(np.float32)
+    A.C *= (1 + 0.04 * knit + heather * mottle)[..., None]
+    edges = {}
+    for f, u, name in zip(m.faces, m.uv, m.isl):
+        if name == "band":
+            continue
+        for i in range(len(f)):
+            a, b = f[i], f[(i + 1) % len(f)]
+            edges.setdefault(frozenset((a, b)), []).append((u[i], u[(i + 1) % len(f)], (a, b), name))
+    band_faces = {frozenset((f[i], f[(i + 1) % len(f)])) for f, name in zip(m.faces, m.isl) if name == "band"
+                  for i in range(len(f))}
+    for key, hits in edges.items():
+        if len(hits) != 1 or key not in band_faces:          # an opening, not a uv seam
+            continue
+        a, b, (i, j), name = hits[0]
+        inset = hem - 0.004 if (m.co[i][2] + m.co[j][2]) / 2 < info["low"] else 0.010
+        e = np.subtract(b, a)
+        n = np.array((-e[1], e[0])) / max(np.linalg.norm(e), 1e-9)
+        A.stitch(name, [tuple(np.add(a, n * inset)), tuple(np.add(b, n * inset))], (0.0, -0.005), rgb(thread))
+    A.R[:] = np.clip(rough + 0.04 * knit, 0, 1)
+    return A
 
 
 # ---------------------------------------------------------------- manifests and licences

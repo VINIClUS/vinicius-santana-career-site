@@ -222,6 +222,7 @@ def run_tests(A, C, G_list, subset, render=False):
             if any(h[0] is not None and h[3] > 0.001 for h in hits):
                 deep += bool(hidden[i]); near += not hidden[i]
         r["rays_masked_skin"], r["rays_near_openings"] = deep, near
+        lower = [(t_, i) for i, (t_, (_, _, under)) in enumerate(zip(trees, cloth)) if under.any()]
         # pixels: what a camera really sees
         for o in bpy.context.scene.objects:
             o.hide_render = o.type == "MESH" and o not in temp
@@ -241,10 +242,26 @@ def run_tests(A, C, G_list, subset, render=False):
                     return False                                # cloth outside it: seen through an opening
                 hits = [t.ray_cast(p, -out, 0.03) for t in trees]
                 return any(h[0] is not None for h in hits)
-            poke_px, mag_px, open_px = pixel_count(8, centre, hi * 1.35, is_poke)
+            def is_through(origin, direction):
+                """A lower-layer pixel is a fault when the upper cloth lies just beneath it, not when it is only
+                showing past the upper garment's edge."""
+                for tree, i in lower:
+                    p, n, _, _ = tree.ray_cast(origin, direction, 8)
+                    if p is None:
+                        continue
+                    if n.dot(direction) > 0:
+                        n = -n
+                    above = trees[i + 1:]
+                    if any(t.ray_cast(p - n * 0.0005, n, 0.08)[0] is not None for t in above):
+                        continue
+                    if any(t.ray_cast(p, -n, 0.03)[0] is not None for t in above):
+                        return True
+                return False
+            poke_px, mag_px, open_px, shown_px = pixel_count(8, centre, hi * 1.35, is_poke, is_through)
             r["skin_px_poke_" + key] = poke_px
             if key == "visible":
                 r["lower_through_upper_px"], r["skin_px_opening"] = mag_px, open_px
+                r["lower_past_edge_px"] = shown_px
         results[pname] = r
         if render:
             folder = A.out / "renders" / (A.tag or "last")
@@ -278,6 +295,14 @@ def run_tests(A, C, G_list, subset, render=False):
                     o.matrix_world = Matrix(G[rig.bones.index(bone)].tolist()) @ o.matrix_world
             studio.setup(bpy.context.scene, samples=24)
             shoot(folder / ("pose_%s_a.png" % pname), (0, centre[1], hi * 0.55), (0.62, -0.78, 0.12), hi * 1.28, (640, 800))
+            if pname == "reference":                           # arms down: how clothes will be seen
+                for o in dressed + [view]:
+                    o.name = "PV_" + o.name[3:] if o.name.startswith("CL_") else o.name   # set_mode skips CL_ helpers
+                for mode in ("color", "clay"):
+                    set_mode(mode)
+                    for view_, to in (("front", (0, -1, 0.03)), ("34", (0.62, -0.78, 0.08))):
+                        shoot(folder / ("down_%s_%s.png" % (mode, view_)), (0, 0, hi * 0.57), to, hi * 1.02, (640, 900))
+                set_mode("color")
             for o, m_ in moved:
                 o.matrix_world = m_
             for o in dressed + [view]:
@@ -342,13 +367,18 @@ def clear_shoes(m, shoes):
         if not hem:
             continue
         axis = np.mean(hem, axis=0)
+        nb, _ = m.neighbours()
         for _ in range(12):
             pairs = BVHTree.FromPolygons([Vector(p) for p in m.co], m.faces).overlap(tree)
             if not pairs:
                 break
-            for i in {v for f, _ in pairs for v in m.faces[f]}:
+            push = {i: 0.0015 for f, _ in pairs for i in m.faces[f]}
+            for share in (0.0009, 0.0004):                     # spread to the rows around, so no point sticks out
+                for i in {j for i in push for j in nb[i]} - set(push):
+                    push[i] = share
+            for i, step in push.items():
                 d = np.array((m.co[i][0] - axis[0], m.co[i][1] - axis[1], 0.0))
-                m.co[i] = m.co[i] + d / max(np.linalg.norm(d), 1e-9) * 0.0015
+                m.co[i] = m.co[i] + d / max(np.linalg.norm(d), 1e-9) * step
 
 
 def dress(A, C, gid):
@@ -371,8 +401,10 @@ def dress(A, C, gid):
         clear_shoes(m, C["shoes"])
         set_co(o, m.co)
     else:
-        extra = (library_mesh(C, home / spec.LIBRARY),) if getattr(spec, "LIBRARY", None) else ()
-        m, info = spec.build(design, C["design_shoes"], *extra)
+        if getattr(spec, "LIBRARY", None):                     # a third-party mesh, cut to its type table
+            m, info = library_mesh(C, spec, home / spec.LIBRARY)
+        else:
+            m, info = spec.build(design, C["design_shoes"])
         base = info.get("base")
         o = m.object(spec.OBJECT, material(spec.MATERIAL, spec.COLOUR, spec.ROUGH))
         if A.stage == "full":
@@ -386,7 +418,8 @@ def dress(A, C, gid):
         cached_bind(o, C["full"], gid, mhclo, source_of(spec))
     assert m.tris() <= spec.BUDGET, "triangle budget: " + gid
     co = np.array(m.co)
-    W = correct_weights(mpfb_weights(o, rig, mhclo), fit.to_design(co), rig, base, m)
+    W = correct_weights(mpfb_weights(o, rig, mhclo), fit.to_design(co), rig, base, m,
+                        forearm=getattr(spec, "FOREARM", False), hold=getattr(spec, "WAIST_HOLD", WAIST_HOLD))
     normals = vnormals(body.co, body.faces)
     skin_ids = range(len(body.co)) if getattr(spec, "SLEEVES", False) else C["candidates"]   # arms under sleeves
     hidden = covered_mask(body.co, normals, m, base, skin_ids, HIDE_INSIDE)
@@ -420,6 +453,37 @@ def correctives(C, g):
         bco = skin(body.co, vertex_matrices(rig.W, G))
         bn = vnormals(bco, body.faces)
         g["delta"][pname] = corrective(co, skin(co, M), M, anchor, bco, bn, m.faces, nb, lo, up, skin_ids)
+        if getattr(spec, "OVER_LOWER", None):
+            trunk = rig.W[:, rig.like(ARM)].sum(1) < 0.3       # hands hang at hem height: not hips
+            g["delta"][pname] = over_lower(co, g["delta"][pname], M, bco, bn, m.faces, C["design"].co, spec.OVER_LOWER, trunk)
+
+
+def over_lower(rest, delta, M, bco, bn, faces, design_co, room, trunk):
+    """A long hem moves over hips and thighs that are below it at rest: keep the posed cloth `room` outside them, so
+    that whatever the lower slot wears fits underneath. Uses the body only, never another garment."""
+    p = skin(rest + delta, M)
+    ids = np.where((design_co[:, 2] > 0.70) & (design_co[:, 2] < 1.06) & trunk)[0]
+    pts, out = bco[ids] + bn[ids] * room, bn[ids]
+    for _ in range(8):
+        tree = BVHTree.FromPolygons([Vector(v) for v in p], faces)
+        add = np.zeros_like(p)
+        for q, n in zip(pts, out):
+            q, n = Vector(q), Vector(n)
+            if tree.ray_cast(q - n * 0.0005, n, 0.08)[0] is not None:
+                continue
+            hit, hn, f, dist = tree.ray_cast(q, -n, 0.05)
+            if hit is None or hn.dot(n) < 0.2:                 # only the near wall of the garment
+                continue
+            for v in faces[f]:
+                if dist + 0.0015 > np.linalg.norm(add[v]):
+                    add[v] = np.array(n) * (dist + 0.0015)
+        if not add.any():
+            break
+        p = p + add
+    back = np.linalg.solve(M[:, :, :3], (p - M[:, :, 3])[..., None])[..., 0]
+    d = back - rest
+    d[np.linalg.norm(d, axis=1) > 0.08] = 0
+    return d
 
 
 def add_shape_keys(g):
@@ -429,6 +493,7 @@ def add_shape_keys(g):
     for name, delta in g["delta"].items():
         key = o.shape_key_add(name=name, from_mix=False)
         key.data.foreach_set("co", (co + delta).astype(np.float32).ravel())
+        key.value = 0.0                                        # correctives are driven by the pose, never on at rest
 
 
 def manifest(C, g, checks):
@@ -482,9 +547,13 @@ def main():
     bpy.context.view_layer.update()
     phones = load_objects(ROOT / "work" / "props" / "headphones.blend", ["AV_Headphones"])[0]
     seat = Vector(PROPS["head_seat"]) + (Vector(co[NECK]) - Vector(LANDMARKS["neck_front"][1]))
-    phones.location = seat
-
     outfit = json.loads((WARDROBE / "outfits" / (A.outfit + ".json")).read_text())
+    worn = next((i.get("fit") for i in outfit["items"] if i["id"] == "headphones"), None)
+    if worn:                                                   # seated on this outfit's neck and collar
+        seat = Vector(co[NECK]) + Vector(worn["offset_from_neck_m"])
+        phones.rotation_euler.x = math.radians(worn["rotation_x_deg"])
+    phones.location = seat
+    bpy.context.view_layer.update()
     ids = [i["id"] for i in outfit["items"] if (WARDROBE / i["id"] / "garment.py").exists()]
     if A.only:
         ids = [i for i in ids if i in A.only.split(",")]
@@ -588,16 +657,21 @@ def library_fit(C, mhclo):
     return o, co
 
 
-def library_mesh(C, mhclo):
-    """The fitted library garment as a Mesh in the design frame, with its own uvs as one island."""
-    o, co = library_fit(C, mhclo)
+def library_mesh(C, spec, mhclo):
+    """The fitted library garment, refined and tailored on the actual body, then taken to the design frame."""
+    o, _ = library_fit(C, mhclo)
+    refine(o)
     m = Mesh()
-    m.co = list(C["fit"].to_design(co))
     uv = o.data.uv_layers.active.data
+    co = [np.array(v.co, float) for v in o.data.vertices]
+    m.co = co
     for p in o.data.polygons:
         m.face(list(p.vertices), [tuple(uv[i].uv) for i in p.loop_indices], "body")
     bpy.data.objects.remove(o)
-    return m
+    tailor(m, spec.CUT, C["body"], C["rig"], C["fit"])
+    to_metric_uv(m)
+    m.co = list(C["fit"].to_design(np.array(m.co)))
+    return m, {"low": 1.10}
 
 
 def library_lower(C, mhclo):
