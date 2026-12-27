@@ -133,7 +133,7 @@ Tudo é escrito em coordenadas relativas à cabeça:
 | `BLUNT` | quanto a ponta de cada mecha afina (padrão 0.88; menor = ponta menos fina) | 0.55–0.9 |
 | `SHEEN_MIX` | quanto as normais das mechas puxam para a direção radial (brilho uniforme) | 0.3–0.6 |
 | `ALPHA_CUTOFF` | corte do alfa dos cards | 0.3–0.5 |
-| `ANISOTROPY` | anisotropia exportada | 0–0.6 |
+| `ANISOTROPY` | anisotropia exportada; manter 0 (ver *Grafo de materiais*) | 0 |
 
 ### Como mudar
 
@@ -188,7 +188,7 @@ hair_orm ─── Separate Color ─ G ─────────────�
                              └ R ─────────────────► glTF Material Output.Occlusion
 hair_normal ─ Normal Map (UVMap) ─────────────────► Principled.Normal
 Tangent (UV Map) ─────────────────────────────────► Principled.Tangent
-Anisotropic 0.45 · Specular IOR Level 0.30 · Specular Tint levemente quente
+Anisotropic 0 · Specular IOR Level 0.30 · Specular Tint levemente quente
 AVM_Hair (mechas): backface culling ligado · AVM_HairCards (cards e casca base): duas faces, DITHERED
 ```
 
@@ -199,7 +199,7 @@ glTF exportado (conferido no JSON do GLB, registrado em `stats.json`):
 | `alphaMode` / `alphaCutoff` | OPAQUE | MASK / 0.35 |
 | `doubleSided` | não | sim |
 | Texturas | base, metallicRoughness, normal, occlusion | idem |
-| Extensões | `KHR_materials_anisotropy` (0.45), `KHR_materials_specular` | idem |
+| Extensões | `KHR_materials_specular` | idem |
 
 Atributos por primitiva: `POSITION`, `NORMAL`, `TANGENT`, `TEXCOORD_0`. Cards e casca base usam normais
 personalizadas (superfície + direção radial, sem apontar para baixo), para sombrear como uma massa só; as mechas
@@ -209,8 +209,9 @@ As imagens do atlas são lidas como `CHANNEL_PACKED` (alfa reto); pré-multiplic
 pretas. Em câmera ortográfica, use `clip_start`/`clip_end` justos (ex.: 0,8 e 2,0): com 0,1–1000 o EEVEE perde
 precisão e desenha traços pretos entre cards sobrepostos.
 
-A anisotropia é um complemento: o visual foi ajustado para funcionar sem ela. Não foi verificado se o EEVEE a
-mostra, nem em um visualizador web.
+Sem anisotropia: no GLB montado (sem tangentes) o three.js pintava traços pretos no verso dos cards e um brilho
+branco no redemoinho. No EEVEE o render é idêntico, pixel a pixel, com 0.45 ou 0. Medido com three 0.183 em
+Chromium sem GPU.
 
 ## Refit em outra cabeça
 

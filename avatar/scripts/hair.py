@@ -875,7 +875,9 @@ def make_cards(H, guides):
 # related is already in the textures: glTF keeps image -> socket links, not colour-mixing nodes.
 
 ALPHA_CUTOFF = 0.35
-ANISOTROPY = 0.45
+# 0: the assembled GLB has no tangents, and three.js then shades anisotropic double-sided cards as black dashes
+# (back faces) and a white glint at the crown. EEVEE renders the same with or without it.
+ANISOTROPY = 0.0
 
 
 def hair_material(name, textures, cards=False, tint=None, textured=True):
