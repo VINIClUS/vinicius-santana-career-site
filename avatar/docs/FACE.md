@@ -114,6 +114,10 @@ liga `body_normal.png` no `AVM_Skin` e a oclusão no grupo `glTF Material Output
 `build.py` chama `skin_maps()` porque o material do `body.blend` publicado é anterior aos mapas. Se o `master.py`
 rodar de novo, repinte as texturas do rosto.
 
+Na linha entre os lábios, `paint_skin()` levanta a oclusão do R até 0,87 numa faixa suave (`LIP_AO_FLOOR`,
+`LIP_AO_SOFT`): no three.js ela escurecia a linha de L 42 para 23; agora fica em 37 (com só o ambiente, de 51 para 46).
+GLB exportado antes disso precisa ser exportado de novo.
+
 ## Licenças e origem
 
 | Origem | Uso | Licença |

@@ -880,6 +880,10 @@ def poly_dist(x, z, poly):
     return np.where(inside, d, -d)
 
 
+LIP_AO_FLOOR = 0.87                           # least occlusion value kept on the lip line
+LIP_AO_SOFT = 0.0028                          # half height of the lifted band, m (Gaussian)
+
+
 def paint_skin(F, body, surf, size=2048):
     S, V = F.S, F.V
     me = body.data
@@ -1049,6 +1053,9 @@ def paint_skin(F, body, surf, size=2048):
     ro = ro + np.where(patch > 0, 0.16, 0.10) * patch * above * (1 - lipw) * (1 - deep)
     col = rgb(SKIN_BASE) + (col - rgb(SKIN_BASE)) * above[:, None]
     color[head], rough[head] = col, ro
+    # the line between the lips: viewers that apply the baked occlusion turn it hard, so lift it there (to the corners)
+    lift = np.zeros((size, size))
+    lift[head] = np.exp(-((z - cz) / LIP_AO_SOFT) ** 2) * smooth(0.031, 0.026, ax) * lipfront * np.clip(1 - deep, 0, 1)
 
     # pad the islands
     mask = done.copy()
@@ -1057,6 +1064,7 @@ def paint_skin(F, body, surf, size=2048):
             m = ~mask & np.roll(mask, s, ax_)
             color[m] = np.roll(color, s, ax_)[m]
             rough[m] = np.roll(rough, s, ax_)[m]
+            lift[m] = np.roll(lift, s, ax_)[m]
             mask |= m
     assert np.isfinite(color).all() and np.isfinite(rough).all()
     tint = read_png(os.path.join(MAPS, "body_tint.png"))               # elbows and knuckles; clear on the head
@@ -1066,6 +1074,7 @@ def paint_skin(F, body, surf, size=2048):
     cimg = save_png("face_color.png", color)
     half_ = rough.reshape(size // 2, 2, size // 2, 2).mean((1, 3))
     ao = read_png(os.path.join(MAPS, "body_ao.png"))[..., 0]           # occlusion: glTF reads it from red
+    ao = ao + np.maximum(LIP_AO_FLOOR - ao, 0) * lift.reshape(size // 2, 2, size // 2, 2).mean((1, 3))
     orm = np.dstack([ao, half_, np.zeros_like(half_)])
     mat = material("AVM_Skin", cimg, SKIN_ROUGH, orm=save_png("face_orm.png", orm, data=True), spec=0.42)
     b = mat.node_tree.nodes["Principled BSDF"]
