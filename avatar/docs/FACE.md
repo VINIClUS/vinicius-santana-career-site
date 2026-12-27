@@ -46,12 +46,20 @@ Texturas: cerca de 2 MB no total. Nenhuma usa pixels de foto.
 | Cílios | `LID_LASH`, `make_lashes()` |
 | Pele, zonas, barba feita, lábios, pinta | `paint_skin()`, `SKIN_BASE`, `SKIN_ROUGH` |
 | Sombra de cabelo curto | `avatar/work/hair/scalp_mask.npz` (chave `density`, 0 a 1 por vértice base), `SCALP_STRENGTH` |
-| Dentes | `TOOTH_W`, `ARCH_*`, `CROWN`, `teeth_arches()`, `teeth_texture()` |
+| Dentes | `TEETH_EDGE` (bordo dos de cima, uma linha nivelada), `TOOTH_W`, `ARCH_*`, `CROWN`, `teeth_arches()`, `teeth_texture()` |
+| Desenho da boca aberta | `shape_deltas()`: curvas `edge_curve()` de `mouthUpperUp`/`mouthLowerDown` e oval de `viseme_O` |
+| Risco na asa do nariz | `soften_wing()` (só normais de sombreamento) |
 | Forma (olhos, pálpebras, lábios, narinas, bochechas, queixo, orelhas) | `refine()` em `head_shape.py` |
-| Luz e brilho no olho | `studio.py`: `SPECULAR` e `CATCH` |
+| Luz e brilho no olho | `studio.py`: `SPECULAR`, `EYE_KEY` e `CATCH` |
 
-A luz de preenchimento não gera especular e a principal gera 12%. O brilho do olho vem de `ST_catch`, uma lâmpada só de
-especular. Fora deste estúdio (web, outra cena), o brilho depende das luzes da cena.
+A luz principal `ST_key` mantém especular 1,0 para pele, cabelo, roupa e fones. Só os olhos mudam, por *light
+linking* (verificado no EEVEE 5.3 por render): os objetos `AV_Eye*` ficam fora da `ST_key` e recebem a cópia
+`ST_key_eye` (especular 0, energia e cor seguem a principal por *driver*) mais `ST_catch`, o único brilho do olho.
+`aim()` funciona em cenas sem olhos. `ST_fill` continua sem especular. Com a principal a 1,0 a pele não ficou
+brilhante, então a rugosidade não mudou. Fora deste estúdio (web, outra cena), o brilho depende das luzes da cena.
+
+A linha dos dentes de cima é reta e simétrica. Em `grin` e `wink` o lábio de cima faz um arco acima dela e o de baixo
+passa por baixo; em `neutral`, `smile` e `surprise` os lábios cobrem os dentes.
 
 ## Expressões
 
@@ -67,11 +75,16 @@ que o movem). `face.pose(pesos)` ajusta todas de uma vez.
   `Smile`, `Frown`, `Dimple`, `LowerDown`, `UpperUp`, `Press`, `Stretch`; `tongueOut` (só na língua).
 - Visemas: `viseme_aa, CH, DD, E, FF, I, O, PP, RR, SS, TH, U, kk, nn`.
 - `eyeBlinkLeft_mid`, `eyeBlinkRight_mid`: corretivas de meio caminho, comandadas por *driver* (`4·v·(1−v)`).
+- `eyeBlinkLeft_smile`, `eyeBlinkRight_smile` (corpo e cílios): fecham a pálpebra numa linha só quando piscar e sorrir
+  se somam. *Driver*: `eyeBlink · min(cheekSquint / w, 1)`, com `w` = 0,75 (esquerda) e 0,65 (direita), do mesmo lado.
 
 Misturas prontas em `face.EXPRESSIONS`: `neutral`, `smile`, `grin`, `wink`, `surprise`, `blink`, `jaw`, `viseme`.
 
 Corretivas já dentro das chaves: lábio inferior em U na boca aberta, `viseme_O` arredondado, maçã do rosto e covinha no
 sorriso, arco do lábio que se abre no `mouthUpperUp`, pálpebras que contornam o globo.
+
+`face_color.png` e `face_orm.png` saem do build do corpo e mudam um pouco (ruído do couro cabeludo e bordas das ilhas
+de UV) quando o corpo muda. Gere-os de novo no último build antes de commitar.
 
 ## Licenças e origem
 
@@ -91,9 +104,10 @@ estiver lá.
 
 - Com a boca toda aberta, os dentes de baixo não aparecem, e o lábio inferior ainda faz uma leve ponta no centro.
 - Na contraluz a orelha não acende (o brilho vermelho pedido na auditoria não apareceu).
-- Piscar junto com sorriso faz os cílios inferiores aparecerem por cima da pálpebra fechada.
-- Há um traço fino no alto da asa do nariz em alguns ângulos.
+- A asa do nariz tem uma dobra mínima na malha em repouso (congelada); o risco é escondido só pelas normais. A dobra
+  em si fica para a escultura de 1M.
+- Piscando, a ponta externa dos cílios sobe um pouco.
 - Sem mapa normal: poros e linhas finas ficam para o *bake* do modelo de 1M.
-- *Drivers* não saem no GLB: a web precisa calcular as duas chaves `_mid`.
+- *Drivers* não saem no GLB: a web precisa calcular as chaves `_mid` e `_smile` com as fórmulas acima.
 - O ajuste completo (`head_shape.py` sem `--refine`) não foi rodado depois da mudança.
 - O pescoço é do módulo do corpo; o refinamento da cabeça não mexe abaixo dele.

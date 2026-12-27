@@ -26,7 +26,7 @@ SCALP = os.path.join(ROOT, "avatar/work/hair/scalp_mask.npz")   # optional, from
 SCALP_STRENGTH = 0.55                  # dark brown at density 1
 N_BODY, N_ALL = 13380, 19158
 K = 0.9185533878136669                 # MPFB units -> metres (head_seed.K)
-LID_LASH = 0.0070                      # longest upper lash, metres
+LID_LASH = 0.0056                      # longest upper lash, metres
 
 
 def smooth(e0, e1, x):
@@ -235,9 +235,10 @@ def new_obj(name, verts, faces, mats, fm=None, uv=None):
 def save_png(name, arr, data=False):
     """arr (h, w, 3|4) in 0..1, row 0 = bottom (UV v = 0)."""
     h, w, c = arr.shape
-    img = bpy.data.images.get(name) or bpy.data.images.new(name, w, h, alpha=c == 4)
-    if tuple(img.size) != (w, h):
-        img.scale(w, h)
+    old = bpy.data.images.get(name)          # a new buffer each time: a reopened file's one may not load
+    if old:
+        bpy.data.images.remove(old)
+    img = bpy.data.images.new(name, w, h, alpha=c == 4)
     if data:
         img.colorspace_settings.name = "Non-Color"
     a = np.ones((h, w, 4), np.float32)
@@ -305,9 +306,9 @@ def eye_texture():
     def mix(c, col, w):
         return c + (col - c) * np.clip(w, 0, 1)[..., None]
 
-    col = np.ones((n, n, 3)) * rgb("E6DAD0")           # warm off-white
-    col = mix(col, rgb("C9A49A"), smooth(IRIS_R + 0.0012, IRIS_R + 0.0075, r))        # pinker to the corners
-    col = mix(col, rgb("B9837A"), smooth(0.0100, 0.0135, np.abs(x)) * 0.8)
+    col = np.ones((n, n, 3)) * rgb("CDBDB0")           # warm, not white
+    col = mix(col, rgb("AD877E"), smooth(IRIS_R + 0.0012, IRIS_R + 0.0075, r))        # pinker to the corners
+    col = mix(col, rgb("9C6A62"), smooth(0.0100, 0.0135, np.abs(x)) * 0.8)
     for _ in range(46):                                # faint veins from the sides
         side, z0 = rng.choice((-1, 1)), rng.uniform(-0.006, 0.006)
         s = np.clip((side * x - 0.0078) / 0.006, 0, 1)
@@ -324,6 +325,9 @@ def eye_texture():
     iris = mix(iris, rgb("1B110D"), smooth(0.74, 0.98, f))                                # limbal ring
     col = mix(col, iris, smooth(1.035, 0.965, f))
     col = mix(col, rgb("0B0605"), smooth(PUPIL_R + 0.00016, PUPIL_R - 0.00016, r))
+    # the shade the upper lid and both corners cast on the ball
+    shade = 0.42 * smooth(0.0008, 0.0050, y) + 0.30 * smooth(0.0062, 0.0125, np.abs(x))
+    col = mix(col, rgb("3A211C"), np.minimum(shade, 0.55))
     return save_png("face_eye.png", col)
 
 
@@ -549,10 +553,15 @@ def make_lashes(F):
             P[i] += shift[near].mean(0)
         reach = np.array([np.linalg.norm(line - P[i], axis=1).min() for i in m])
         want = LID_LASH if is_up else LID_LASH * 0.50
-        k = min(1.6, want / max(reach.max(), 1e-4))
+        tip = max(reach.max(), 1e-4)
+        ends = np.abs(line[:, 0])
         for a, i in enumerate(m):
             q = line[np.linalg.norm(line - P[i], axis=1).argmin()]
-            P[i] = q + (P[i] - q) * k
+            f_ = reach[a] / tip                                  # 0 at the root, 1 at the longest tip
+            length = want * f_ * (1 - 0.45 * smooth(ends.max() - 0.006, ends.max(), abs(q[0])))
+            th = math.radians(6 + 48 * f_) if is_up else -math.radians(8 + 32 * f_)
+            spread = np.clip(P[i][0] - q[0], -0.0008, 0.0008)     # along the margin: the clumps keep some splay
+            P[i] = q + (spread, -length * math.cos(th), length * math.sin(th))
     for i in range(n):                                 # never inside the eyeball
         c = F.eye * (1 if P[i, 0] > 0 else -1, 1, 1)
         v = P[i] - c
@@ -582,7 +591,7 @@ def make_lashes(F):
 
 
 # ---------------------------------------------------------------- brows
-BROW_IN, BROW_OUT = 0.0128, 0.0600          # |x| of the inner and outer ends
+BROW_IN, BROW_OUT = 0.0128, 0.0550          # |x| of the ends; the tail stops on the nose wing -> outer eye corner line
 
 
 def brow_shape(S):
@@ -609,6 +618,8 @@ def brow_texture():
         v = rng.triangular(-1.0, -0.05, 1.0)
         if t < 0.28 and rng.random() < 0.40 * (1 - t / 0.28):
             continue                                                       # inner end at half density
+        if t > 0.60 and rng.random() < 0.75 * (t - 0.60) / 0.40:
+            continue                                                       # and the tail thins out
         th = np.interp(t, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
         x, y = t * W, H / 2 + v * th * H / (2 * 1.6)
         ang = math.radians(np.interp(t, [0, 0.12, 0.3, 0.65, 1.0], [70, 48, 23, 5, -18]) - 20 * v * min(1, t * 2.5)
@@ -616,7 +627,7 @@ def brow_texture():
         length = rng.uniform(3.0, 5.6) * (0.7 if t < 0.14 else 1.0)          # mm
         width = rng.uniform(0.11, 0.20)
         shade = rgb("2A1C16") + (rgb("503B30") - rgb("2A1C16")) * rng.random() ** 2
-        strength = rng.uniform(0.62, 0.98) * (0.72 if t < 0.12 else 1.0)
+        strength = rng.uniform(0.62, 0.98) * (0.72 if t < 0.12 else 1.0) * min(1.0, 1.45 - 0.62 * t / 0.75)
         bend = rng.uniform(-0.5, 0.15)
         pts = []
         px, py = x - 0.35 * length * math.cos(ang) * mm[0], y - 0.35 * length * math.sin(ang) * mm[1]
@@ -644,7 +655,7 @@ def brow_texture():
             alpha[y0:y1, x0:x1] = new
     u, v = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H * 2 - 1)
     th = np.interp(u, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
-    bed = 0.44 * smooth(1.05, 0.25, np.abs(v) * 1.6 / th) * smooth(0.02, 0.30, u) * smooth(1.0, 0.72, u)
+    bed = 0.44 * smooth(1.05, 0.25, np.abs(v) * 1.6 / th) * smooth(0.02, 0.30, u) * smooth(0.95, 0.55, u)
     alpha = bed + alpha * (1 - bed)
     alpha *= smooth(0.0, 0.015, u) * smooth(1.0, 0.985, u) * smooth(1.0, 0.92, np.abs(v))
     return save_png("face_brow.png", np.dstack([col, alpha]))
@@ -682,6 +693,7 @@ def make_brows(F, tree):
 TOOTH_W = (0.0086, 0.0066, 0.0072, 0.0064, 0.0062, 0.0070)
 ARCH_HALF, ARCH_DEPTH = 0.0245, 0.0240          # half width and depth of the upper arch
 CROWN, GUM = 0.0128, 0.0150                     # height of the enamel and of the whole band
+TEETH_EDGE = -0.0005                            # biting edge of the upper arch from the lip parting line: one level line
 
 
 def teeth_texture():
@@ -723,7 +735,7 @@ def teeth_arches(F):
     verts, faces, uv, lower = [], [], [], []
     for low in (False, True):
         y0 = st[1] + 0.0070 + (0.0031 if low else 0.0)
-        edge = st[2] + (-0.0026 if low else -0.0052)
+        edge = st[2] + (-0.0026 if low else TEETH_EDGE)
         scale = 0.93 if low else 1.0
         base = len(verts)
         for s_ in s_all:
@@ -734,10 +746,8 @@ def teeth_arches(F):
             dy = np.interp(a + 4e-4, length, curve[:, 1]) - np.interp(a - 4e-4, length, curve[:, 1])
             n = np.array((-dy * np.sign(s_) if s_ else 0.0, dx))           # inwards
             n /= np.linalg.norm(n)
-            notch = 0.0007 * g1(np.min(np.abs(a - bounds[:-1])[1:]) / 0.0006)
             for depth, h in prof:
-                h_ = h + notch * max(0.0, 1 - h / 0.002)
-                verts.append((x + n[0] * depth, y0 + y + n[1] * depth, edge - h_ if low else edge + h_))
+                verts.append((x + n[0] * depth, y0 + y + n[1] * depth, edge - h if low else edge + h))
                 lower.append(1.0 if low else 0.0)
         m = len(prof)
         coord = lambda i, j: (0.5 + s_all[i] / total / 2, prof[j % m][1] / GUM)
@@ -898,7 +908,7 @@ def paint_skin(F, body, surf, size=2048):
     for i, k in enumerate(np.nonzero(ears)[0]):
         ek.insert(V[k], i)
     ek.balance()
-    side_pts = np.nonzero((np.abs(x) > 0.05) & (z > 1.60) & (z < 1.75))[0]
+    side_pts = np.nonzero((np.abs(x) > 0.035) & (z > 1.60) & (z < 1.75))[0]
     d_ear = np.full(n, 1.0)
     for i in side_pts:
         d_ear[i] = ek.find(P[i])[2]
@@ -939,9 +949,11 @@ def paint_skin(F, body, surf, size=2048):
         * smooth(-0.11, -0.13, y)
     blend("7A503E", 0.22 * brow)
     # nostrils and wing shade
-    nostril = gauss(A, (0.0102, sub[1] - 0.012, sub[2] + 0.012), (0.0042, 0.0062, 0.0058))
-    blend("5E2A24", 0.8 * smooth(0.30, 0.90, nostril))
-    blend("6A2F27", smooth(0.45, 0.9, gauss(A, (0.0103, sub[1] - 0.012, sub[2] + 0.0125), (0.0036, 0.0055, 0.0050))))
+    hole = gauss(A, (0.0102, sub[1] - 0.012, sub[2] + 0.0122), (0.0052, 0.0076, 0.0068))
+    hole = hole * smooth(0.30, -0.20, F.N_tex[head][:, 2]) * smooth(sub[2] + 0.0142, sub[2] + 0.0110, z) \
+        * smooth(0.0165, 0.0138, A[:, 0])                              # not up the outside of the wing
+    blend("6E332A", 0.75 * smooth(0.12, 0.85, hole))
+    blend("4E1F1B", 0.85 * smooth(0.45, 0.95, hole))
     # lips: a painted M-shaped border, 1.2 mm blend, darker upper, warmer fuller lower, fine vertical lines
     top, bot = list(S["lip_top"]), list(S["lip_bottom"])
 
@@ -956,13 +968,13 @@ def paint_skin(F, body, surf, size=2048):
     d = poly_dist(x, z, outline)
     lipw = smooth(-0.0007, 0.0007, d) * lipfront * (ax < 0.03)
     upper = smooth(-0.0003, 0.0003, z - cz)
-    lc = rgb("C48070") + (rgb("B56B5C") - rgb("C48070")) * upper[:, None]
-    lc = lc + (rgb("CD8C7E") - lc) * (0.55 * gauss(A, (0.0, st[1], st[2] - 0.0062), (0.010, 0.02, 0.0030)))[:, None]
+    lc = rgb("B16157") + (rgb("BA7062") - rgb("B16157")) * upper[:, None]
+    lc = lc + (rgb("B6695D") - lc) * (0.35 * gauss(A, (0.0, st[1], st[2] - 0.0062), (0.010, 0.02, 0.0030)))[:, None]
     lines = vnoise(P * (1.0, 0.12, 0.10), 0.00062, 6)
     lc = lc * (1 + (lines - 0.5) * 0.12)[:, None]
     col = col + (lc - col) * (0.90 * lipw)[:, None]
     blend("A96456", 0.28 * g1((d + 0.0001) / 0.0006) * lipfront * (1 - upper) * (ax < 0.022))      # soft edge
-    blend("E7B295", 0.16 * g1((z - (np.interp(ax, [a for a, _ in half(top)], [b for _, b in half(top)]) + 0.0010)) / 0.0007)
+    blend("E7B295", 0.07 * g1((z - (np.interp(ax, [a for a, _ in half(top)], [b for _, b in half(top)]) + 0.0010)) / 0.0007)
           * smooth(0.011, 0.007, ax) * lipfront)                      # the light ridge of the cupid's bow
     slit = g1((z - cz) / 0.00075) * smooth(0.0240, 0.0196, ax) * smooth(st[1] + 0.016, st[1] + 0.010, y)
     blend("824039", 0.75 * slit)
@@ -971,7 +983,11 @@ def paint_skin(F, body, surf, size=2048):
     blend("551C1D", deep)
     # short-hair shade on the scalp: density 0..1 per base vertex, so the cut has no hard edge
     if F.scalp_tex is not None:
-        dens = np.clip(F.scalp_tex[head], 0, 1) * (0.82 + 0.36 * vnoise(P, 0.0009, 12))
+        dens = np.clip(F.scalp_tex[head], 0, 1)
+        ear_c = V[ears & (V[:, 0] > 0)].mean(0)
+        behind = smooth(ear_c[1] + 0.004, ear_c[1] + 0.014, y) * smooth(ear_c[2] - 0.012, ear_c[2] + 0.004, z) \
+            * smooth(ear_c[2] + 0.050, ear_c[2] + 0.030, z) * smooth(0.040, 0.022, d_ear) * (1 - smooth(0.75, 1.0, F.ear_tex[head]))
+        dens = (dens + (0.92 - dens) * behind * (dens < 0.92)) * (0.82 + 0.36 * vnoise(P, 0.0009, 12))
         blend("3B2A20", SCALP_STRENGTH * dens ** 1.25)
         ro = ro + (0.60 - ro) * np.clip(dens, 0, 1)
     # mole on his left, and a few faint freckles
@@ -1020,6 +1036,43 @@ def paint_skin(F, body, surf, size=2048):
     me.materials.clear()
     me.materials.append(mat)
     me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))
+
+
+# ---------------------------------------------------------------- shading
+def soften_wing(body, sub):
+    """The head fit leaves a tiny fold in each nose wing crease that reads as a drawn hairline. Vertices stay where
+    they are (the rest shape is frozen): only the shading normals around the fold are evened out."""
+    me = body.data
+    co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3).astype(float)
+    region = (np.abs(co[:, 0]) > 0.0095) & (np.abs(co[:, 0]) < 0.026) & (co[:, 1] < sub[1] + 0.012) \
+        & (co[:, 2] > sub[2] + 0.003) & (co[:, 2] < sub[2] + 0.026)
+    faces_at = {}
+    for p in me.polygons:
+        for a, b in zip(p.vertices, list(p.vertices[1:]) + [p.vertices[0]]):
+            faces_at.setdefault((min(a, b), max(a, b)), []).append(p.normal.copy())
+    bad = np.zeros(len(co), bool)
+    for (a, b), n in faces_at.items():
+        if region[a] and region[b] and len(n) == 2 and n[0].dot(n[1]) < 0.35:
+            bad[a] = bad[b] = True
+    edges = np.array(list(faces_at))
+    near = bad.copy()
+    for _ in range(2):
+        grow = near.copy()
+        for a, b in (edges.T, edges.T[::-1]):
+            grow[a] |= near[b]
+        near = grow
+    auto = np.array([v.normal for v in me.vertices])
+    n = auto.copy()
+    n[bad] = 0
+    for _ in range(12):
+        acc = n.copy()
+        for a, b in (edges.T, edges.T[::-1]):
+            np.add.at(acc, a, n[b])
+        length = np.linalg.norm(acc, axis=1)[:, None]
+        n = np.where(near[:, None], acc / np.maximum(length, 1e-9), auto)
+    me.normals_split_custom_set_from_vertices([tuple(v) if m else (0.0, 0.0, 0.0) for v, m in zip(n, near)])
+    return int(bad.sum()), int(near.sum())
 
 
 # ---------------------------------------------------------------- face units
@@ -1146,6 +1199,16 @@ def shape_deltas(F):
     low_lip = gauss(A, (0.0, st[1] + 0.006, st[2] - 0.008), (0.030, 0.018, 0.009)) * smooth(0.029, 0.022, ax) * body
     low_mid = gauss(A, (0.0, st[1] + 0.010, st[2] - 0.004), (0.014, 0.012, 0.007)) * body
     up_lip = gauss(A, (0.0, st[1] + 0.006, st[2] + 0.006), (0.028, 0.016, 0.007)) * body
+    # which lip a vertex belongs to: the lower one is what the jaw takes with it
+    jz = np.einsum("nij,nj->ni", J, target("jawOpen"))[:, 2]
+    drop = -jz / -np.percentile(jz[low_mid > 0.6], 5)       # 1 = goes with the jaw
+    lips = smooth(st[1] + 0.022, st[1] + 0.014, V[:, 1]) * smooth(0.032, 0.026, ax) * body
+    upper_lip = (1 - smooth(0.08, 0.30, drop)) * lips * smooth(st[2] + 0.016, st[2] + 0.004, V[:, 2]) \
+        * smooth(st[2] - 0.006, st[2] - 0.002, V[:, 2])
+    lower_lip = smooth(0.15, 0.55, drop) * lips * smooth(st[2] - 0.026, st[2] - 0.011, V[:, 2])
+
+    def edge_curve(mm, weight):
+        return np.interp(ax, np.arange(7) * 0.004, mm) * 0.001 / weight
     out = {}
     for name in unit_names():
         raw = target(name)
@@ -1177,10 +1240,43 @@ def shape_deltas(F):
         if name.startswith(("cheekSquint", "eyeSquint")):
             lidz = gauss(A, (lid["c"][0], -0.150, lid["low"].mean() - 0.006), (0.020, 0.025, 0.008)) * body
             full = relax(full, 0.8 * lidz, 14)
+        # the two edges of an open mouth are drawn as curves against |x| (mm added at the presets' weights), so
+        # that the upper teeth show under one smooth arc and the lower lip stays clear of their level edge
+        if name.startswith(("mouthUpperUp", "mouthLowerDown")):
+            share = smooth(-0.004, 0.004, side * V[:, 0])
+            if name.startswith("mouthUpperUp"):
+                full[:, 2] += edge_curve((4.0, 3.2, 1.7, 1.0, 0.4, 0.0, 0.0), 0.85) * upper_lip * share
+            else:
+                full[:, 2] += edge_curve((-4.8, -4.4, -3.1, -1.4, 0.0, 0.0, 0.0), 0.80) * lower_lip * share
+        if name.startswith("cheekSquint"):           # smiling eyes: the lower lid and the cheek come up
+            front_ = smooth(lid["c"][1] + 0.004, lid["c"][1], V[:, 1]) * body * sm
+            low_z = np.interp(ax, lid["x"], lid["low"])
+            under = smooth(low_z - 0.0090, low_z - 0.0008, V[:, 2]) * smooth(low_z + 0.0012, low_z + 0.0002, V[:, 2])
+            under *= smooth(lid["x"][0] - 0.002, lid["x"][0] + 0.006, ax) * smooth(lid["x"][-1] + 0.003, lid["x"][-1] - 0.006, ax)
+            full[:, 2] += 0.0016 * under * front_
+            cheek = gauss(A, (0.040, -0.133, lid["c"][2] - 0.027), (0.017, 0.035, 0.012)) * sm * body
+            full += np.array((0.0, -0.0012, 0.0040)) * cheek[:, None]
+        if name == "viseme_O":                       # narrower, lips forward, a tall oval
+            pull = gauss(A, (0.026, st[1] + 0.010, st[2] - 0.002), (0.012, 0.022, 0.014)) * body
+            full[:, 0] -= np.sign(V[:, 0]) * 0.0048 * pull
+            full[:, 1] -= 0.0025 * gauss(A, (0.0, st[1] + 0.004, st[2] - 0.002), (0.022, 0.018, 0.014)) * body
+            oval = np.sqrt(np.clip(1 - (ax / 0.0140) ** 4, 0, 1))          # a flat, round bottom, not a point
+            full[:, 2] += oval * (-0.0007 * upper_lip - 0.0076 * lower_lip)
+        if name == "browInnerUp":
+            zb = float(S["brow_inner"][2])
+            full[:, 2] += 0.0033 * gauss(A, (0.017, -0.155, zb), (0.013, 0.030, 0.012)) * body
         out[name] = full if name.startswith("eyeBlink") else off_eyes(F, full)
     for s, sfx in ((1, "Left"), (-1, "Right")):      # in-between: the lid follows the ball instead of cutting it
         sm = (np.sign(V[:, 0]) == s).astype(float)[:, None]
         out["eyeBlink%s_mid" % sfx] = (blink_delta(V, lid, 0.5) - 0.5 * blink_delta(V, lid, 1.0)) * sm
+    # blink + smile: undo what the smile does to the lids, so that one closed line stays (driven by both)
+    zu, zl = np.interp(ax, lid["x"], lid["up"]), np.interp(ax, lid["x"], lid["low"])
+    band = smooth(zl - 0.0140, zl - 0.0070, V[:, 2]) * smooth(zu + 0.0080, zu + 0.0030, V[:, 2])
+    band *= smooth(lid["x"][0] - 0.0070, lid["x"][0] - 0.0010, ax) * smooth(lid["x"][-1] + 0.0080, lid["x"][-1] + 0.0020, ax)
+    band *= smooth(lid["c"][1] + 0.0060, lid["c"][1], V[:, 1]) * body
+    for sfx in ("Left", "Right"):
+        stack = sum(w * out[n] for n, w in EXPRESSIONS["smile"].items() if n.endswith(sfx))
+        out["eyeBlink%s_smile" % sfx] = -stack * band[:, None]
     return out
 
 
@@ -1206,6 +1302,18 @@ def add_keys(obj, deltas):
             v.targets[0].id = keys
             v.targets[0].data_path = 'key_blocks["%s"].value' % parent
             drv.expression = "4*v*(1-v)"
+        elif k.name.endswith("_smile") and k.name.startswith("eyeBlink"):     # blink x smile corrective
+            parent = k.name[:-6]
+            squint = "cheekSquint" + parent[8:]
+            if parent not in keys.key_blocks or squint not in keys.key_blocks:
+                continue
+            drv = k.driver_add("value").driver
+            for var, key in (("b", parent), ("s", squint)):
+                v = drv.variables.new(); v.name = var
+                v.targets[0].id_type = "KEY"
+                v.targets[0].id = keys
+                v.targets[0].data_path = 'key_blocks["%s"].value' % key
+            drv.expression = "b*min(s/%g,1)" % EXPRESSIONS["smile"][squint]
 
 
 def shape_keys(F, body, surf, follow):
@@ -1233,7 +1341,8 @@ def shape_keys(F, body, surf, follow):
     # lashes: each vertex rides the nearest point of its lid margin
     lp = np.array([v.co for v in lashes.data.vertices])
     mids = {}
-    anchor = np.zeros(len(lp), int)
+    anchor = np.zeros((len(lp), 3), int)          # the three margin vertices it lies between: a smooth line
+    share = np.zeros((len(lp), 3))
     margin_ids = {}
     for key in ("lid_up", "lid_lo"):
         ids = F.S[key]
@@ -1241,7 +1350,12 @@ def shape_keys(F, body, surf, follow):
     for i, p in enumerate(lp):
         ids = margin_ids["lid_up" if upper[i] else "lid_lo"]
         d = np.linalg.norm(F.V[ids] - p, axis=1)
-        anchor[i] = ids[d.argmin()]
+        o = np.argsort(d)[:6]
+        o = o[np.unique(ids[o], return_index=True)[1]]
+        o = o[np.argsort(d[o])][:3]
+        anchor[i] = ids[o]
+        share[i] = 1 / (d[o] + 4e-4) ** 2
+    share /= share.sum(1)[:, None]
     body_d, brow_d, lash_d, teeth_d, tongue_d = {}, {}, {}, {}, {}
     (teeth, (t0, lower)), (tongue, gp) = follow["teeth"], follow["tongue"]
     g0 = F.in_mouth(gp)
@@ -1259,10 +1373,11 @@ def shape_keys(F, body, surf, follow):
             brow_d[name] = lift
         else:
             brow_d[name] = (body_d[name][idx] * w[..., None]).sum(1)
-        lash_d[name] = d[anchor].copy()
+        moved = (d[anchor] * share[..., None]).sum(1)
+        lash_d[name] = moved.copy()
         if name.startswith("eyeBlink"):
-            drop = np.clip(-d[anchor][:, 2] / 0.0025, 0, 1) * upper
-            rel = lp - F.V[anchor]
+            drop = np.clip(-moved[:, 2] / 0.0025, 0, 1) * upper
+            rel = lp - (F.V[anchor] * share[..., None]).sum(1)
             lash_d[name][:, 2] -= 1.45 * np.maximum(rel[:, 2], 0) * drop
         for i in np.nonzero(np.linalg.norm(lash_d[name], axis=1) > 0.001)[0]:      # keep clear of the eyeball
             c = F.eye * (1 if lp[i, 0] > 0 else -1, 1, 1)
@@ -1274,6 +1389,8 @@ def shape_keys(F, body, surf, follow):
             raw = target(name)[LOWER_TEETH] * K                              # the upper teeth never move
             low = rigid(F.V[LOWER_TEETH], F.V[LOWER_TEETH] + raw)
             teeth_d[name] = (low(t0) - t0) * jaw_of
+            if name == "viseme_O":                                           # out of sight in the round opening
+                teeth_d[name] = teeth_d[name] + np.array((0.0, 0.0, -0.0050)) * jaw_of
             tongue_d[name] = (gp.fit(F.base * K + target(name) * K, neutral=F.base * K) - gp.fit(F.base * K)
                               if name.startswith("tongue") else low(g0) - g0)
     add_keys(body, body_d)
@@ -1288,14 +1405,14 @@ EXPRESSIONS = {
     "neutral": {},
     "smile": {"mouthSmileLeft": 0.62, "mouthSmileRight": 0.52, "cheekSquintLeft": 0.75, "cheekSquintRight": 0.65,
               "eyeSquintLeft": 0.40, "eyeSquintRight": 0.36, "mouthDimpleLeft": 0.25, "mouthDimpleRight": 0.2},
-    "grin": {"mouthSmileLeft": 0.90, "mouthSmileRight": 0.82, "mouthUpperUpLeft": 0.85, "mouthUpperUpRight": 0.80,
-             "mouthLowerDownLeft": 0.45, "mouthLowerDownRight": 0.45, "jawOpen": 0.20, "cheekSquintLeft": 0.85,
+    "grin": {"mouthSmileLeft": 0.85, "mouthSmileRight": 0.85, "mouthUpperUpLeft": 0.85, "mouthUpperUpRight": 0.85,
+             "mouthLowerDownLeft": 0.80, "mouthLowerDownRight": 0.80, "jawOpen": 0.28, "cheekSquintLeft": 0.85,
              "cheekSquintRight": 0.8, "eyeSquintLeft": 0.55, "eyeSquintRight": 0.5},
-    "wink": {"eyeBlinkLeft": 1.0, "mouthSmileLeft": 0.95, "mouthSmileRight": 0.80, "mouthUpperUpLeft": 0.80,
-             "mouthUpperUpRight": 0.70, "mouthLowerDownLeft": 0.40, "mouthLowerDownRight": 0.35, "jawOpen": 0.17, "cheekSquintLeft": 0.55, "cheekSquintRight": 0.45,
-             "eyeSquintRight": 0.3, "browOuterUpRight": 0.35},
-    "surprise": {"browInnerUp": 0.95, "browOuterUpLeft": 0.55, "browOuterUpRight": 0.55, "eyeWideLeft": 0.75,
-                 "eyeWideRight": 0.75, "jawOpen": 0.38, "viseme_O": 0.30},
+    "wink": {"eyeBlinkLeft": 1.0, "mouthSmileLeft": 0.88, "mouthSmileRight": 0.85, "mouthUpperUpLeft": 0.80,
+             "mouthUpperUpRight": 0.80, "mouthLowerDownLeft": 0.75, "mouthLowerDownRight": 0.75, "jawOpen": 0.26,
+             "cheekSquintLeft": 0.60, "cheekSquintRight": 0.55, "eyeSquintRight": 0.3, "browOuterUpRight": 0.35},
+    "surprise": {"browInnerUp": 1.0, "browOuterUpLeft": 0.90, "browOuterUpRight": 0.90, "eyeWideLeft": 0.75,
+                 "eyeWideRight": 0.75, "jawOpen": 0.52, "viseme_O": 0.30},
     "blink": {"eyeBlinkLeft": 1.0, "eyeBlinkRight": 1.0},
     "jaw": {"jawOpen": 1.0},
     "viseme": {"viseme_O": 1.0},
@@ -1310,7 +1427,7 @@ def pose(weights):
         if not k:
             continue
         for b in k.key_blocks:
-            if not b.name.endswith("_mid") and b.name != "Basis":
+            if not b.name.endswith(("_mid", "_smile")) and b.name != "Basis":
                 b.value = weights.get(b.name, 0.0)
     bpy.context.view_layer.update()
 
@@ -1351,6 +1468,17 @@ def build_face(body_obj, maps, keys=True):
     nrm = np.array([v.normal for v in me.vertices])
     F.tris = triangles(me)
     fields = [("deep_tex", np.c_[deep, deep, deep]), ("N_tex", nrm)]
+    # the pinna alone: the ear group also takes in a strip of skull behind it, peeled off ring by ring
+    ear_v = np.zeros(N_ALL, bool); ear_v[F.S["ears"]] = True
+    back = ear_v & (F.V[:, 1] > F.V[ear_v, 1].mean())
+    for _ in range(2):
+        edge = np.zeros(N_ALL, bool)
+        for f in F.faces:
+            if not ear_v[f].all():
+                edge[f] = True
+        ear_v &= ~(edge & back)
+    ear_v = ear_v.astype(float)
+    fields.append(("ear_tex", surf.carry(ear_v[:, None] * np.ones(3))))
     F.scalp_tex = None
     if os.path.exists(SCALP):
         z = np.load(SCALP)
@@ -1369,6 +1497,7 @@ def build_face(body_obj, maps, keys=True):
             bpy.data.materials.remove(m)
     if keys:
         shape_keys(F, body_obj, surf, dict(lashes=(lashes, upper), brows=brows, teeth=teeth, tongue=tongue))
+    print("FACE wing fold verts", soften_wing(body_obj, F.S["subnasale"]))
     names = ["AV_Eye_L", "AV_Eye_R", "AV_Lashes", "AV_Brows", "AV_Teeth", "AV_Tongue"]
     tris = {n: sum(len(p.vertices) - 2 for p in bpy.data.objects[n].data.polygons) for n in names}
     return dict(tris=tris, total=sum(tris.values()), lid=F.lid, eye=F.eye)
