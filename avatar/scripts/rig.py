@@ -13,7 +13,7 @@ provisional.
 import argparse, hashlib, json, math, os, sys
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 VERSION = "AV_Rig@1"
@@ -213,16 +213,30 @@ def nearest_weights(points, surface, C):
     return limit4(out / np.maximum(out.sum(1, keepdims=True), 1e-9))
 
 
-def body_weights(o, M, styled, C):
-    """AV_Body: exact through the stored subdivision operator; nearest surface when the maps do not match it."""
-    co = coords(o)
-    if "op_rows" in M and len(M["sub_keep"]) == len(co) and np.abs(M["sub_a"][M["sub_keep"]] - co).max() < 1e-4:
-        count = int(M["op_count"])
-        sub = np.zeros((count, C.shape[1]), np.float32)
-        for j in range(C.shape[1]):
-            sub[:, j] = np.bincount(M["op_rows"], M["op_vals"] * C[M["op_cols"], j], count)
-        return limit4(sub)[M["sub_keep"]], "exact (subdivision operator)"
-    return nearest_weights(co, styled[:N_BODY], C[:N_BODY]), "NEAREST SURFACE (body_maps do not match AV_Body)"
+def collapse(weights, B, order, n):
+    """{MPFB bone: per-vertex weight} folded onto the 63 bones through the layout table."""
+    C = np.zeros((n, len(order)), np.float32)
+    used = set()
+    for j, bone in enumerate(order):
+        for source in B[bone][3]:
+            if source in weights:
+                C[:, j] += weights[source]
+                used.add(source)
+    lost = sorted(k for k, w in weights.items() if k not in used and w.max() > 0.005)
+    assert not lost, "weights on bones the layout table does not take: %s" % lost
+    return C
+
+
+def body_weights(o, B, order):
+    """AV_Body: the weights the body module shipped in its vertex groups (corrected for the deep poses), collapsed."""
+    names = {g.index: g.name for g in o.vertex_groups if not g.name.startswith("region_")}
+    assert names, "AV_Body has no bone vertex groups"
+    W = {n: np.zeros(len(o.data.vertices), np.float32) for n in names.values()}
+    for v in o.data.vertices:
+        for g in v.groups:
+            if g.group in names:
+                W[names[g.group]][v.index] = g.weight
+    return limit4(collapse(W, B, order, len(o.data.vertices)))
 
 
 def rigid(o, bone, order):
@@ -271,20 +285,75 @@ def sha256(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+# ---------------------------------------------------------------- correctives (hooks; the shape keys come from the body)
+CORRECTIVES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../data/correctives.json")
+RELEASE = "1.0"
+
+
+def corrective_table():
+    """{"cor_name": {"bone": AV bone, "axis": "X"|"Y"|"Z", "start": degrees, "full": degrees}}: weight 0 at start, 1 at
+    full, linear between, from the bone's own rotation (swing-twist about its length). start > full for the other way."""
+    if not os.path.exists(CORRECTIVES):
+        return {}
+    with open(CORRECTIVES) as f:
+        return json.load(f)
+
+
+def corrective_drivers(rig):
+    """Drive every cor_* shape key on the meshes from the rig. Returns the keys driven; an unlisted one is an error."""
+    table, done = corrective_table(), []
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o.data.shape_keys]:
+        for key in o.data.shape_keys.key_blocks:
+            if not key.name.startswith("cor_"):
+                continue
+            assert key.name in table, "%s has no entry in %s" % (key.name, CORRECTIVES)
+            c = table[key.name]
+            key.driver_remove("value")
+            d = key.driver_add("value").driver
+            v = d.variables.new()
+            v.name, v.type = "a", "TRANSFORMS"
+            t = v.targets[0]
+            t.id, t.bone_target, t.transform_space = rig, c["bone"], "LOCAL_SPACE"
+            t.transform_type, t.rotation_mode = "ROT_" + c["axis"], "SWING_TWIST_Y"
+            d.expression = "min(max((a * 57.29578 - %g) / %g, 0), 1)" % (c["start"], c["full"] - c["start"])
+            done.append(key.name)
+    return sorted(set(done))
+
+
+def corrective_weights(rig, frames):
+    """{key: [[frame, weight]]} of the current action, by the same rule as the drivers, for export. Empty without a
+    table. Keys that stay at zero are left out."""
+    table, out = corrective_table(), {}
+    for f in range(frames + 1):
+        bpy.context.scene.frame_set(f)
+        for name, c in table.items():
+            q = rig.pose.bones[c["bone"]].matrix_basis.to_quaternion()
+            twist = 2 * math.atan2(q.y, q.w)
+            if c["axis"] == "Y":
+                a = twist
+            else:
+                swing = q @ Quaternion((math.cos(twist / 2), 0, -math.sin(twist / 2), 0))
+                a = swing.to_exponential_map()["XYZ".index(c["axis"])]
+            w = min(max((math.degrees(a) - c["start"]) / (c["full"] - c["start"]), 0.0), 1.0)
+            out.setdefault(name, []).append([f, round(w, 3)])
+    return {k: v for k, v in out.items() if any(w for _, w in v)}
+
+
 def build(body, maps, out, skeleton, freeze=False):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import body_index                                        # the body's weights (mpfb_np, the body module's)
     bpy.ops.wm.open_mainfile(filepath=body)
     M = dict(np.load(maps))
     styled = M["styled_full"]
     # MPFB needs the open file: its objects are added beside ours and removed again
-    joints, parents, gi, W = mpfb_fit(styled)
+    joints, parents, _, _ = mpfb_fit(styled)
     eye = M["lid_c"]
     B = layout(joints, parents, eye)
     order = list(B)
-    C = np.zeros((len(styled), len(order)), np.float32)
-    for j, n in enumerate(order):
-        for s in B[n][3]:
-            if s in gi:
-                C[:, j] += W[:, gi[s]]
+    # the same weights on the whole cage, for what is skinned from the body surface (garments; AV_Body has no skin
+    # under them)
+    cage = body_index.top4(body_index.skin_weights(styled))
+    C = collapse(cage, B, order, len(next(iter(cage.values()))))
     unweighted = int((C[:N_BODY].sum(1) < 0.5).sum())
     C = limit4(C)
     for o in list(bpy.data.objects):
@@ -301,7 +370,7 @@ def build(body, maps, out, skeleton, freeze=False):
         o.hide_render = o.hide_viewport = False
         n = o.name.split(".")[0]                             # Blender's .001 suffix is not part of the name
         if n == "AV_Body":
-            Cw, report["body_weights"] = body_weights(o, M, styled, C)
+            Cw, report["body_weights"] = body_weights(o, B, order), "AV_Body vertex groups"
         elif n.startswith("AV_Eye_"):
             Cw = rigid(o, "eye_" + n[-1].lower(), order)
         elif n.startswith(("AV_Hair", "AV_Brows", "AV_Lashes", "AV_Mole", "AV_Teeth", "AV_Tongue")):
@@ -313,9 +382,11 @@ def build(body, maps, out, skeleton, freeze=False):
         else:
             Cw = nearest_weights(coords(o), styled[:N_BODY], C[:N_BODY])
         skin(o, Cw, order, rig)
+    driven = corrective_drivers(rig)
     bones, digest = skeleton_record(rig)
     rig["av_skeleton_hash"] = digest
-    record = {"version": VERSION, "status": "frozen" if freeze else "provisional", "hash": digest,
+    record = {"version": VERSION, "release": RELEASE if freeze else "0", "status": "frozen" if freeze else "provisional",
+              "hash": digest,
               "axes": "metres, Z up, faces -Y; bone Y to child, +X turn flexes",
               "body": {"file": os.path.basename(body), "sha256": sha256(body), "maps_sha256": sha256(maps)},
               "joint_order": joint_order(bones), "bones": bones}
@@ -326,7 +397,7 @@ def build(body, maps, out, skeleton, freeze=False):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     infl = max(max((len(v.groups) for v in o.data.vertices), default=0) for o in bpy.data.objects if o.type == "MESH")
-    report.update(bones=len(bones), max_influences=infl, hash=digest)
+    report.update(bones=len(bones), max_influences=infl, hash=digest, correctives=driven)
     print("RIG", json.dumps(report))
     assert unweighted == 0 and infl <= 4
     return report

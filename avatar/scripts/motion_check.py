@@ -168,6 +168,64 @@ def auto_contacts(body, N, speed):
     return out
 
 
+def typing_checks(manifest, body, add):
+    """Fingertips meet the keys, the wrists stay off the desk, the thighs rest on the seat (from the mesh)."""
+    sc, scene = bpy.context.scene, manifest["scene"]
+    av = next(o for o in body.meshes if o.name.startswith("AV_Body"))
+    jeans = next(o for o in body.meshes if o.name.startswith("AV_Jeans"))
+    groups = {g.index: g.name for g in av.vertex_groups}
+    dominant = np.array([groups[max((g for g in v.groups if not groups[g.group].startswith("region_")),
+                                    key=lambda g: g.weight).group] for v in av.data.vertices])
+    # the props as exported: the pads are measured against the keyboard mesh, the legs against desk and chair
+    before = set(bpy.data.objects)
+    for path in manifest["props"]:
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, path))
+    props = {o.name.split(".")[0]: o for o in bpy.data.objects if o not in before and o.type == "MESH"}
+
+    def tree(o):
+        M = o.matrix_world
+        return BVHTree.FromPolygons([M @ v.co for v in o.data.vertices], [list(p.vertices) for p in o.data.polygons])
+
+    board = tree(props["PROP_computerKeyboard"])
+    worst, at = 0.0, None
+    for f, bone in manifest["keys"]:
+        sc.frame_set(f)
+        co = body.eval(av)[0][dominant == bone]
+        p = co[co[:, 2].argmin()]
+        hit = board.ray_cast(Vector((p[0], p[1], p[2] + 0.1)), Vector((0, 0, -1)))[0]
+        err = 999.0 if hit is None else abs(p[2] - hit.z) * 1000        # 999: the pad is beside the keyboard
+        if err > worst:
+            worst, at = err, "%s f%d" % (bone, f)
+    add("keys", worst <= 2, worst_mm=round(float(worst), 2), at=at, presses=len(manifest["keys"]))
+    arm = np.isin(dominant, [n + s for s in "lr" for n in ("hand_", "lowerarm_", "lowerarm_twist_01_")])
+    clear, seat = 9.0, []
+    for f in range(0, manifest["frames"], 4):
+        sc.frame_set(f)
+        co = body.eval(av)[0][arm]
+        over = co[co[:, 1] < scene["keyboard_centre"][1] + 0.12]        # the desk's near edge
+        if len(over):
+            clear = min(clear, float(over[:, 2].min()) - scene["desk_top"])
+        j = body.eval(jeans)[0]
+        seat.append(float(j[(j[:, 1] > scene["pelvis_y"] - 0.22) & (j[:, 1] < scene["pelvis_y"] + 0.12), 2].min()))
+    add("wrists", clear > 0, above_desk_mm=round(clear * 1000, 1))
+    gap = [(v - scene["seat_top"]) * 1000 for v in seat]
+    add("seat", min(gap) >= -5 and max(gap) <= 5, gap_mm=[round(min(gap), 2), round(max(gap), 2)])
+    sc.frame_set(0)
+    hits = {}
+    for name in ("PROP_desk", "PROP_chairDesk"):
+        solid = tree(props[name])
+        for o in body.meshes:
+            if not o.name.startswith(("AV_Jeans", "AV_Shoe", "AV_Body", "AV_Tank")):
+                continue
+            co, polys = body.eval(o)
+            over = BVHTree.FromPolygons([Vector(v) for v in co], polys).overlap(solid)
+            if name == "PROP_chairDesk":                       # resting on the seat is contact, not penetration
+                over = [(i, j) for i, j in over if co[polys[i]][:, 2].mean() > scene["seat_top"] + 0.006]
+            if over:
+                hits["%s/%s" % (name[5:], o.name.split(".")[0])] = len(over)
+    add("props", not hits, intersections=hits)
+
+
 def check(manifest, rig):
     N, fps = manifest["frames"], manifest["fps"]
     speed = manifest["speed_mps"]
@@ -278,7 +336,10 @@ def check(manifest, rig):
         idx = [f + k for k in range(-4, 5) if k]
         return [acc[i % K] for i in idx] if looped else [acc[i] for i in idx if 0 < i < K - 1]
 
+    typing = "typing" in manifest.get("tags", [])
     for n in names:
+        if typing and n.split("_")[0] in ("thumb", "index", "middle", "ring", "pinky"):
+            continue                                   # a key strike is a one-frame event; checked by "keys" instead
         pos = np.array([np.array(M[f][n].translation) for f in range(K)])
         q = [M[f][n].to_quaternion() for f in range(K)]
         vel = []
@@ -302,7 +363,7 @@ def check(manifest, rig):
     add("self_collision", deepest[1] <= 3, depth_mm=round(float(deepest[1]), 2), frame=deepest[0])
 
     # ---- balance, standing clips only (segment masses after de Leva)
-    if not speed:
+    if not speed and "seated" not in manifest.get("tags", []):
         seg = [("head", "head", 6.9), ("pelvis", "spine_01", 11.2), ("spine_01", "spine_03", 16.3),
                ("spine_03", "neck_01", 16.0)]
         for s, _ in SIDES:
@@ -318,6 +379,8 @@ def check(manifest, rig):
             mid, half = (lo + hi) / 2, (hi - lo) / 2 * 0.6
             margin = min(margin, float((half - np.abs(np.array(com[:2]) - mid)).min()) * 1000)
         add("balance", margin >= 0, margin_mm=round(margin, 1))
+    if typing:
+        typing_checks(manifest, body, add)
     results["garment"] = {"pass_": None, "note": "not applicable yet: placeholder garments, hidden skin culled"}
     results["springs"] = {"pass_": None, "note": "not applicable yet: no spring bones"}
     return results

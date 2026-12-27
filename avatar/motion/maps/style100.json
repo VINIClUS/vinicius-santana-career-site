@@ -1,0 +1,24 @@
+{
+ "id": "style100",
+ "name": "100STYLE, neutral forward walk",
+ "url": "https://zenodo.org/records/8127870",
+ "licence": "CC-BY-4.0",
+ "attribution": "The 100STYLE Dataset - Ian Mason",
+ "licence_text": "avatar/motion/licences/CC-BY-4.0.txt",
+ "verified": "2026-12-26",
+ "files": {
+  "Neutral_FW.bvh": {
+   "url": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+   "member": "100STYLE/Neutral/Neutral_FW.bvh",
+   "sha256": "2f28800baa299547c42c257d1c926172542a1e69b46a3d3e6aa0aded0e9b40f6"
+  }
+ },
+ "frames": [327, 7445],
+ "bones": {
+  "pelvis": "Hips", "spine_01": "Chest", "spine_02": "Chest3", "spine_03": "Chest4", "neck_01": "Neck", "head": "Head",
+  "clavicle_l": "LeftCollar", "upperarm_l": "LeftShoulder", "lowerarm_l": "LeftElbow", "hand_l": "LeftWrist",
+  "thigh_l": "LeftHip", "calf_l": "LeftKnee", "foot_l": "LeftAnkle", "ball_l": "LeftToe",
+  "clavicle_r": "RightCollar", "upperarm_r": "RightShoulder", "lowerarm_r": "RightElbow", "hand_r": "RightWrist",
+  "thigh_r": "RightHip", "calf_r": "RightKnee", "foot_r": "RightAnkle", "ball_r": "RightToe"
+ }
+}

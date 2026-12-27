@@ -6,7 +6,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 body="${1:?usage: rebuild.sh BODY.blend [--freeze]}"; shift
 blender() { avatar/scripts/blender.sh --python "$@"; }
 build=avatar/work/motion/build
-clips=(walk_relaxed_inplace idle_relaxed)
+looped=(walk_relaxed_inplace idle_relaxed typing_seated)
+clips=("${looped[@]}" wave_right)
 
 blender avatar/scripts/rig.py -- --body "$body" "$@"
 for clip in "${clips[@]}"; do blender avatar/scripts/retarget.py -- --clip "$clip" --preview; done
@@ -17,7 +18,7 @@ if blender avatar/scripts/motion_check.py -- --clip "$build/walk_relaxed_inplace
 fi
 blender avatar/scripts/motion_check.py -- --self-test --write --clip "${clips[@]/#/avatar/motion/}"
 node avatar/scripts/validate_glb.mjs "$build/avatar.glb" avatar/motion/*/clip.glb \
-  --clips "$(IFS=,; echo "${clips[*]}")"
+  --clips "$(IFS=,; echo "${clips[*]}")" --loop "$(IFS=,; echo "${looped[*]}")"
 blender avatar/scripts/rig.py -- --control
 rm -f avatar/motion/*/*.blend1
 echo "REBUILD OK"

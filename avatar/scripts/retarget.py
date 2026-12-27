@@ -9,7 +9,7 @@ rotation, arm swing and elbow, and the height arc of the swing foot (all rescale
 advanced). What the recipe defines itself: foot pitch (PITCH), toe bend, knee curve (KNEE), pelvis sway and height,
 finger curl. The idle takes small torso, head and arm deviations from the source; pose, breathing, weight shift,
 legs and fingers are the recipe's."""
-import argparse, hashlib, json, math, os, sys, urllib.request
+import argparse, hashlib, io, json, math, os, sys, urllib.request, zipfile
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
@@ -26,6 +26,13 @@ FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 CURL = {"thumb": (6, 12, 10), "index": (12, 22, 13), "middle": (15, 27, 16), "ring": (18, 31, 18), "pinky": (21, 33, 19)}
 
 CLIPS = {
+    "typing_seated": dict(kind="typing", source="quaternius_ual1", action="Sitting_Idle_Loop", frames=240, speed=0.0,
+                          cycles=2, tags=["typing", "seated"], phase0="hands on the home row"),
+    "wave_right": dict(kind="wave", source="quaternius_ual1", action="Idle_Loop", frames=75, speed=0.0, loop=False,
+                       tags=["gesture", "greeting", "standing"], phase0="idle frame 0"),
+    "walk_mocap_trial": dict(kind="mocap_walk", source="style100", action="Neutral_FW", frames=34, speed=1.2,
+                             trial=True, tags=["locomotion"], phase0="left_heel_strike", half_width=0.052,
+                             arm_mean=1.0, arm_pp=32.0, sway_pp=0.038, bob=0.040, min_knee=7.0, stance=21.0, foot_back=0.012, bob_advance=2.5, heel_lead=2.0, retract=0.6, swing_drop=0.25),
     "walk_relaxed_inplace": dict(kind="walk", source="quaternius_ual1", action="Walk_Loop", frames=34, speed=1.2,
                                  tags=["locomotion", "relaxed"], phase0="left heel strike"),
     "idle_relaxed": dict(kind="idle", source="quaternius_ual1", action="Idle_Loop", frames=240, speed=0.0,
@@ -78,15 +85,55 @@ def sha256(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+class RemoteFile(io.RawIOBase):
+    """Seekable view of a URL through HTTP range requests."""
+
+    def __init__(self, url):
+        self.url, self.pos = url, 0
+        self.size = int(self._get(0, 0).headers["Content-Range"].rsplit("/", 1)[1])
+
+    def _get(self, a, b):
+        h = {"User-Agent": "generic-client", "Range": "bytes=%d-%d" % (a, b)}
+        return urllib.request.urlopen(urllib.request.Request(self.url, headers=h), timeout=300)
+
+    def seekable(self):
+        return True
+
+    def readable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, offset, whence=0):
+        self.pos = offset + (0, self.pos, self.size)[whence]
+        return self.pos
+
+    def readinto(self, buf):
+        n = min(len(buf), self.size - self.pos)
+        if n <= 0:
+            return 0
+        data = self._get(self.pos, self.pos + n - 1).read()
+        buf[:len(data)] = data
+        self.pos += len(data)
+        return len(data)
+
+
 def fetch(src):
     d = os.path.join(WORK, "src", src["id"])
     os.makedirs(d, exist_ok=True)
     for name, f in src["files"].items():
         p = os.path.join(d, name)
         if not os.path.exists(p):
-            req = urllib.request.Request(f["url"], headers={"User-Agent": "generic-client"})
-            with urllib.request.urlopen(req, timeout=120) as r, open(p, "wb") as out:
-                out.write(r.read())
+            if "member" in f:                                  # one file out of a large remote zip
+                z = zipfile.ZipFile(io.BufferedReader(RemoteFile(f["url"]), 1 << 18))
+                data = z.read(f["member"])
+            else:
+                req = urllib.request.Request(f["url"], headers={"User-Agent": "generic-client"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    data = r.read()
+            with open(p, "wb") as out:
+                out.write(data)
         if sha256(p) != f["sha256"]:
             raise SystemExit("retarget: %s does not match its sha256" % p)
     return d
@@ -148,6 +195,175 @@ class Source:
             bpy.data.objects.remove(o)
         for a in self.actions:
             bpy.data.actions.remove(a)
+
+
+class Bvh:
+    """A BVH file as global joint rotations and positions, metres, Z up, facing -Y at zero heading."""
+
+    AXES = np.array(((1.0, 0, 0), (0, 0, -1), (0, 1, 0)))       # BVH is Y up, facing +Z
+
+    def __init__(self, path):
+        text = open(path).read()
+        head, motion = text.split("MOTION", 1)
+        self.names, parent, offset, channels, stack = [], [], [], [], []
+        words = head.split()
+        i, end_site = 0, False
+        while i < len(words):
+            w = words[i]
+            if w in ("ROOT", "JOINT"):
+                self.names.append(words[i + 1])
+                parent.append(stack[-1] if stack else -1)
+                offset.append(None)
+                channels.append([])
+                i += 1
+            elif w == "End":
+                end_site = True
+            elif w == "{":
+                stack.append(-2 if end_site else len(self.names) - 1)
+                end_site = False
+            elif w == "}":
+                stack.pop()
+            elif w == "OFFSET":
+                if stack[-1] >= 0:
+                    offset[stack[-1]] = [float(v) for v in words[i + 1:i + 4]]
+                i += 3
+            elif w == "CHANNELS":
+                k = int(words[i + 1])
+                channels[stack[-1]] = words[i + 2:i + 2 + k]
+                i += 1 + k
+            i += 1
+        lines = motion.strip().split("\n")
+        self.dt = float(lines[1].split()[-1])
+        data = np.array([ln.split() for ln in lines[2:]], float)
+        N, J = len(data), len(self.names)
+        G = np.zeros((N, J, 3, 3))
+        P = np.zeros((N, J, 3))
+        rest = np.zeros((J, 3))
+        col = 0
+        for j in range(J):
+            R = np.tile(np.eye(3), (N, 1, 1))
+            pos = np.zeros((N, 3))
+            for ch in channels[j]:
+                v = data[:, col]
+                col += 1
+                axis = "XYZ".index(ch[0])
+                if ch.endswith("position"):
+                    pos[:, axis] = v
+                    continue
+                c, s_ = np.cos(np.radians(v)), np.sin(np.radians(v))
+                M = np.tile(np.eye(3), (N, 1, 1))
+                a, b = (axis + 1) % 3, (axis + 2) % 3
+                M[:, a, a], M[:, b, b], M[:, b, a], M[:, a, b] = c, c, s_, -s_
+                R = R @ M
+            p = parent[j]
+            if p < 0:
+                G[:, j], P[:, j] = R, pos + offset[j]
+            else:
+                G[:, j] = G[:, p] @ R
+                P[:, j] = P[:, p] + G[:, p] @ offset[j]
+                rest[j] = rest[p] + offset[j]
+        A = self.AXES
+        self.G = A @ G @ A.T
+        self.P = P @ A.T * 0.01
+        self.rest = rest @ A.T * 0.01
+        self.index = {n: j for j, n in enumerate(self.names)}
+
+
+def yaw_matrix(a):
+    return np.array(((math.cos(a), -math.sin(a), 0), (math.sin(a), math.cos(a), 0), (0, 0, 1)))
+
+
+def gait_cycles(bvh, frames):
+    """Every left-heel-strike to left-heel-strike cycle in the range, best first."""
+    ix = bvh.index
+    P = bvh.P
+    across = P[:, ix["LeftHip"]] - P[:, ix["RightHip"]]
+    heading = np.unwrap(np.arctan2(across[:, 1], across[:, 0]))
+    box = np.ones(61) / 61
+    slow = np.convolve(np.pad(heading, 30, "edge"), box, "valid")
+    fwd = np.stack([np.sin(slow), -np.cos(slow)], 1)
+    ahead = ((P[:, ix["LeftAnkle"], :2] - P[:, ix["Hips"], :2]) * fwd).sum(1)
+    lo, hi = frames
+    strikes = [f for f in range(lo + 20, hi - 20) if ahead[f] == ahead[f - 20:f + 21].max() and ahead[f] > 0.15]
+    out = []
+    for a, b in zip(strikes, strikes[1:]):
+        if not 50 <= b - a <= 90:
+            continue
+        travel = P[b, ix["Hips"], :2] - P[a, ix["Hips"], :2]
+        speed = float(np.linalg.norm(travel)) / ((b - a) * bvh.dt)
+        turn = math.degrees(abs(heading[b] - heading[a]))
+        rel = np.swapaxes(bvh.G[a], 1, 2) @ bvh.G[b]
+        closure = math.degrees(float(np.arccos(np.clip((np.trace(rel, axis1=1, axis2=2) - 1) / 2, -1, 1)).mean()))
+        swerve = math.degrees(math.acos(max(-1, min(1, float(travel @ fwd[a:b].mean(0)) / (np.linalg.norm(travel) + 1e-9)))))
+        score = closure + 0.5 * turn + 0.2 * swerve + 25 * max(0.0, 1.1 - speed)
+        out.append(dict(start=a, end=b, speed=round(speed, 3), turn=round(turn, 1), closure=round(closure, 2),
+                        swerve=round(swerve, 1), score=round(float(score), 2)))
+    return sorted(out, key=lambda c: c["score"])
+
+
+class CycleSource:
+    """One gait cycle of a BVH capture as a loop: heading and travel removed, the seam error spread over it.
+    Same reading interface as Source."""
+
+    def __init__(self, src):
+        d = fetch(src)
+        bvh = Bvh(os.path.join(d, next(n for n in src["files"] if n.endswith(".bvh"))))
+        self.cycles = gait_cycles(bvh, src["frames"])
+        best = self.cycles[0]
+        a, b = best["start"], best["end"]
+        self.n, self.fps, self.picked = b - a, 1 / bvh.dt, best
+        ix = bvh.index
+        self.map = src["bones"]
+        travel = bvh.P[b, ix["Hips"], :2] - bvh.P[a, ix["Hips"], :2]
+        base = math.atan2(travel[0], -travel[1])                        # travel direction becomes -Y
+        across = bvh.P[a:b + 1, ix["LeftHip"]] - bvh.P[a:b + 1, ix["RightHip"]]
+        yaw = np.unwrap(np.arctan2(across[:, 1], across[:, 0]))
+        drift = (yaw[-1] - yaw[0]) * (np.linspace(0, 1, self.n + 1) - 0.5)
+        root = bvh.P[a:b + 1, ix["Hips"]]
+        line = root[0, :2] + np.linspace(0, 1, self.n + 1)[:, None] * travel
+        self.rest = {n: Matrix.Identity(3) for n in self.map}
+        self.rest_pos = {n: Vector(bvh.rest[ix[s]]) for n, s in self.map.items()}
+        self.rot, self.loc = {}, {}
+        for n, s in self.map.items():
+            turned = np.stack([yaw_matrix(-(base + drift[k])) @ bvh.G[a + k, ix[s]] for k in range(self.n + 1)])
+            qs = [Matrix(m).to_quaternion() for m in turned]
+            err = qs[0] @ qs[-1].inverted()
+            if err.w < 0:
+                err.negate()
+            self.rot[n] = [Quaternion().slerp(err, k / self.n) @ q for k, q in enumerate(qs)]
+            p = bvh.P[a:b + 1, ix[s]].copy()
+            p[:, :2] -= line
+            p = np.stack([yaw_matrix(-(base + drift[k])) @ p[k] for k in range(self.n + 1)])
+            self.loc[n] = p + np.linspace(0, 1, self.n + 1)[:, None] * (p[0] - p[-1])
+            self.world_xy = None
+        # feet in the capture's own world, for finding when they stand on the ground
+        self.ground = {s: {part: bvh.P[a - 3:b + 4, ix[side + part]] for part in ("Ankle", "Toe")}
+                       for s, side in (("l", "Left"), ("r", "Right"))}
+
+    def _k(self, t):
+        t %= self.n
+        k = int(math.floor(t))
+        return k, t - k
+
+    def delta(self, t, n):
+        k, u = self._k(t)
+        return self.rot[n][k].slerp(self.rot[n][k + 1], u).to_matrix()
+
+    def pos(self, t, n):
+        k, u = self._k(t)
+        return Vector(self.loc[n][k] * (1 - u) + self.loc[n][k + 1] * u)
+
+    def on_ground(self, t, s):
+        """The foot stands: its ankle or its toe is all but still in the capture."""
+        k = int(round(t % self.n)) + 3
+        for part in ("Ankle", "Toe"):
+            p = self.ground[s][part]
+            if np.linalg.norm(p[k + 2, :2] - p[k - 2, :2]) * self.fps / 4 < 0.22 and p[k, 2] < p[:, 2].min() + 0.05:
+                return True
+        return False
+
+    def remove(self):
+        pass
 
 
 class Rig:
@@ -232,15 +448,24 @@ def arm_globals(rig, G, D_chest, s, side, flex, abduct, elbow, wrist, curl_open)
     G["hand_" + s] = G[low] @ rig.rel["hand_" + s] @ rot("X", wrist)
 
 
-def finger_basis(rig, s, curl_open):
+def finger_basis(rig, s, curl_open, close=0.6):
+    """Finger rotations: the CURL table (less curl_open), and the rest pose's splay closed towards the middle finger."""
     out = {}
+    hand = rig.H["hand_" + s]
+    flat = (rig.H["index_01_" + s] - hand).cross(rig.H["pinky_01_" + s] - hand).normalized()   # across the palm
+    middle = rig.axis("middle_01_" + s, 1)
     for name in FINGERS:
         chain = ["hand_" + s] + ["%s_%02d_%s" % (name, k, s) for k in (1, 2, 3)]
         for k in (1, 2, 3):
             n, p = chain[k], chain[k - 1]
             d, dp, ax = rig.axis(n, 1), rig.axis(p, 1), rig.axis(n, 0)
             rest_bend = 0.0 if name == "thumb" or k == 1 else math.degrees(math.atan2(ax.dot(dp.cross(d)), dp.dot(d)))
-            out[n] = rot("X", CURL[name][k - 1] - rest_bend - curl_open)
+            out[n] = rot("X", CURL[name][k - 1] - rest_bend - (0 if name == "thumb" else curl_open))
+            if k == 1 and name not in ("thumb", "middle"):
+                a, m = d - flat * d.dot(flat), middle - flat * middle.dot(flat)
+                splay = math.atan2(flat.dot(m.cross(a)), m.dot(a))
+                T = rig.T[n].to_3x3()
+                out[n] = T.inverted() @ Matrix.Rotation(-close * splay, 3, flat) @ T @ out[n]
     return out
 
 
@@ -313,9 +538,11 @@ def leg_globals(rig, G, s, side, hip, ankle, foot, pitch, toe):
     G["ball_" + s] = Db @ rig.T["ball_" + s]
 
 
+WALK_WRIST, WALK_CURL = 8.0, 12.0      # wrist flexion and extra finger curl of the swinging hands, degrees
+WALK = dict(bend=3, lift=0.4, knee_w=0.9, back=0.006, bob=40, low=1, bob_w=0.1, reach=6.5, dorsi=5)
+
 # ankle pitch of the foot over one cycle (toe up positive): one periodic curve, so nothing kinks at the events
-PITCH = [(0, 19), (2, 10), (4, 2), (5.5, 0), (9, 0), (10.7, -5), (12.3, -14), (14, -25), (17, -42), (19.5, -53),
-         (21.7, -62), (23.3, -60), (27, -35), (30, -7), (32.5, 16)]
+PITCH = [(0, 19), (2, 10), (4, 2), (5.5, 0), (9, 0), (10.7, -8), (12.3, -19), (14, -25), (17, -34), (19.5, -60), (21.7, -62), (23.3, -60), (27, -35), (30, -7), (32.5, 16)]
 
 
 def pitch_at(t, period=34):
@@ -326,10 +553,11 @@ def pitch_at(t, period=34):
 
 
 # knee flexion of the leading leg over one step: loading wave, soft extension through mid stance
-KNEE = [(0, 8), (4, 17), (10, 9), (13, 9), (17, 12)]
+KNEE = [(0, 2), (4, 5), (10, -3), (13, 0), (17, 8)]
 
 
 def smooth_pelvis(rig, N, legs, start):
+    bend_w, lift_w = WALK["bend"], WALK["lift"]
     """Pelvis height per frame (one period per step), least squares: the leading knee follows KNEE, no knee has
     a corner, no leg is asked to reach past 8 degrees of flexion. legs[side][frame] = (hip offset, ankle, sway, foot pitch).
     Ankle dorsiflexion (shin lean plus foot pitch) is held under 11 degrees."""
@@ -341,7 +569,7 @@ def smooth_pelvis(rig, N, legs, start):
     ank = np.array([[tuple(k[1]) for k in leg] for leg in legs])
     sway = np.array([[k[2] for k in leg] for leg in legs])
     pitch = np.array([[k[3] for k in leg] for leg in legs])
-    reach = math.sqrt(a * a + b * b + 2 * a * b * math.cos(rad(8)))
+    reach = math.sqrt(a * a + b * b + 2 * a * b * math.cos(rad(WALK["reach"])))
     target = np.array([curve(KNEE, f % half) for f in range(N)])
     lead = np.array([(f % N < half, f % N >= half) for f in range(N)]).T
 
@@ -355,9 +583,12 @@ def smooth_pelvis(rig, N, legs, start):
         dorsi = pitch + np.degrees(behind + inner)
         bend = np.roll(flex, -1, 1) - 2 * flex + np.roll(flex, 1, 1)
         lift = (np.roll(z, -1) - 2 * z + np.roll(z, 1)) * 1000
-        return np.concatenate([((flex - target) * lead).ravel() * 0.9, bend.ravel() * 3.5, lift * 0.4,
+        return np.concatenate([((flex - target) * lead).ravel() * WALK["knee_w"], bend.ravel() * bend_w, lift * lift_w,
                                np.maximum(L - reach, 0).ravel() * 20000,
-                               np.maximum(dorsi - 11, 0).ravel() * 4])
+                               np.maximum(dorsi - WALK["dorsi"], 0).ravel() * 4,
+                               # the rise and fall of the trunk: lowest just after each strike, highest at mid stance
+                               ((z - z.mean()) * 1000 + WALK["bob"] / 2 * np.cos(2 * math.pi * (np.arange(half) - WALK["low"])
+                                                                                / half)) * WALK["bob_w"]])
 
     # the height is a mean plus three harmonics of the step, so the trunk cannot shake whatever the body is
     t = np.arange(half) * 2 * math.pi / half
@@ -479,7 +710,7 @@ def build_walk(rig, source, c):
         fl, ab, el = arm_angles(source, times, s, side)
         k = 1.0 if s == "l" else 0.9
         arms[s] = (shaped(fl, 1.0, 32.0 * k), shaped(ab, 11.0 if s == "l" else 12.0, 3.0),
-                   shaped(el, 22.0 if s == "l" else 21.0, 15.0 * k))
+                   shaped(el, 20.0 if s == "l" else 19.5, 10.0 * k))
 
     sway = [0.0175 * math.sin(2 * math.pi * (f - 2) / N) for f in range(N)]
     hip0 = {s: rig.H["thigh_" + s] - rig.H["pelvis"] for s, _ in SIDES}
@@ -508,12 +739,187 @@ def build_walk(rig, source, c):
                 best = min(best, A.z + math.sqrt(max(L * L - dx * dx - dy * dy, 0.01)) - off.z)
         return best
 
-    shift = max(np.arange(shift0 - 0.12, shift0 + 0.12, 0.006), key=allowed) - 0.018
+    shift = max(np.arange(shift0 - 0.12, shift0 + 0.12, 0.006), key=allowed) - WALK["back"]
     heights = smooth_pelvis(rig, N, [[(euler(pel[f]) @ hip0[s], ankle(s, side, f, shift)[0], sway[f],
                                        ankle(s, side, f, shift)[1])
                                       for f in range(N)] for s, side in SIDES], allowed(shift))
 
-    frames = []
+    frames, knees = [], {"l": [], "r": []}
+    for f in range(N):
+        G, basis = {}, {}
+        D = euler(pel[f])
+        G["pelvis"] = D @ rig.T["pelvis"]
+        for n, w in (("spine_01", 1 / 3), ("spine_02", 2 / 3), ("spine_03", 1.0)):
+            G[n] = euler(pel[f] * (1 - w) + chest[f] * w) @ rig.T[n]
+        for n, w in (("neck_01", 0.4), ("neck_02", 0.7), ("head", 1.0)):
+            G[n] = euler(chest[f] * (1 - w) + head[f] * w) @ rig.T[n]
+        Dc = euler(chest[f])
+        for s, side in SIDES:
+            G["clavicle_" + s] = Dc @ rig.T["clavicle_" + s]
+            fl, ab, el = arms[s]
+            arm_globals(rig, G, Dc, s, side, fl[f], ab[f], el[f], WALK_WRIST, 0)
+            basis.update(finger_basis(rig, s, -WALK_CURL))
+        P = Vector((sway[f], rig.H["pelvis"].y, heights[f]))
+        for s, side in SIDES:
+            A, pitch, toe = ankle(s, side, f, shift)
+            leg_globals(rig, G, s, side, P + D @ hip0[s], A, feet[s], pitch, toe)
+        basis.update(twist_bones(rig, G, basis))
+        frames.append((solve_frame(rig, G, basis)[1], P))
+    contacts = [{"part": "foot_l", "from": 0, "to": 21}, {"part": "foot_r", "from": 17, "to": 4}]
+    notes = {"source_phase_frame": s0, "pelvis_height_mm": round(float(np.mean(heights)) * 1000, 1),
+             "bob_mm": round(float(np.ptp(heights)) * 1000, 1)}
+    return frames, contacts, notes
+
+
+# ---------------------------------------------------------------- walk from motion capture
+def build_mocap_walk(rig, source, c):
+    """A captured cycle as it is: foot pitch, toe bend, ankle path, pelvis height, sway and rotation, torso and
+    arm swing, both sides separately. IK only keeps the soles on the belt; the stride and a few ranges are scaled."""
+    N = c["frames"]
+    times = [f * source.n / N for f in range(N)]
+    feet = {s: Foot(rig, s, side, 7) for s, side in SIDES}
+    v = c["speed"] / FPS
+
+    def leg(pos, s):
+        return (pos["thigh_" + s] - pos["calf_" + s]).length + (pos["calf_" + s] - pos["foot_" + s]).length
+
+    leg_scale = leg(rig.H, "l") / leg(source.rest_pos, "l")
+    captured_speed = source.picked["speed"]
+    # fore-aft scale that turns the captured stride into speed x duration of the clip
+    stride_scale = (c["speed"] * N / FPS) / (captured_speed * source.n / source.fps)
+
+    def pitch_of(t, bone):
+        d = source.delta(t, bone) @ Vector((0, -1, 0))
+        return math.degrees(math.atan2(d.z, math.hypot(d.x, d.y)))
+
+    def foot_angles(f, s):
+        t = f * source.n / N
+        if s in events:                                  # layered: the heel leaves the ground earlier than captured
+            phase = (f - events[s][0]) % N
+            t += c.get("heel_lead", 0.0) * smooth((phase - 9) / 5) * (1 - smooth((phase - 16) / 5)) * source.n / N
+        pitch = pitch_of(t, "foot_" + s)
+        toe = max(0.0, pitch_of(t, "ball_" + s) - pitch)
+        if pitch > 0:
+            pitch *= c.get("strike_scale", 1.0)
+        return pitch, toe
+
+    def captured(f, s):
+        t = f * source.n / N
+        a, p = source.pos(t, "foot_" + s), source.pos(t, "pelvis")
+        return np.array((a.x, (a.y - p.y) * stride_scale, a.z * leg_scale))
+
+    # events, in output frames: a strike is the ankle furthest ahead, toe-off the last frame the foot still stands
+    events = {}
+    for s, _ in SIDES:
+        fine = np.arange(0, N, 0.25)
+        strike = float(fine[np.argmin([captured(f, s)[1] for f in fine])]) + c.get("strike_delay", 0.0)
+        off = strike + 0.45 * N
+        while off < strike + 0.75 * N and source.on_ground((off + 0.25) * source.n / N, s):
+            off += 0.25
+        events[s] = (strike, strike + c["stance"] if c.get("stance") else off)
+
+    def euler(e):
+        return (Matrix.Rotation(rad(e[2]), 3, "Z") @ Matrix.Rotation(rad(e[1]), 3, "Y")
+                @ Matrix.Rotation(rad(e[0]), 3, "X"))
+
+    hip0 = {s: rig.H["thigh_" + s] - rig.H["pelvis"] for s, _ in SIDES}
+    pel = euler_series(source, times, "pelvis")
+    pel[:, 1:] -= pel[:, 1:].mean(0)
+
+    paths = {}
+    for s, side in SIDES:
+        foot, (strike, off) = feet[s], events[s]
+        # the captured ankle keeps its distance from the hip joint, which the two skeletons place differently
+        hip_y = float(np.mean([(euler(pel[f]) @ hip0[s]).y - (source.pos(t, "thigh_" + s).y - source.pos(t, "pelvis").y)
+                               * leg_scale for f, t in enumerate(times)]))
+
+        def world(f, foot=foot, s=s):
+            pitch, toe = foot_angles(f, s)
+            pts = foot.points(pitch, toe)
+            pts[:, 2] += foot.ground(pitch, toe)
+            return pts
+
+        ts = np.linspace(strike, off, int(math.ceil(off - strike)) + 1)
+        path = [np.zeros(2)]
+        for a, b in zip(ts[:-1], ts[1:]):                   # no slip: what touches the floor moves with the belt
+            pa, pb = world(a), world(b)
+            h = (pa[:, 2] + pb[:, 2]) / 2
+            near = h <= h.min() + 0.002
+            path.append(path[-1] + np.array((0.0, v * (b - a))) - np.median((pb - pa)[near][:, :2], axis=0))
+        path = np.array(path)
+        cap = np.array([captured(f, s) for f in ts])
+        x_shift = side * c["half_width"] - float(path[:, 0].mean())
+        y_shift = float((cap[:, 1] - path[:, 1]).mean()) + hip_y + c.get("foot_back", 0.0)
+        path += (x_shift, y_shift)
+        x_capture_mean = float(cap[:, 0].mean())
+
+        def ground_at(f, foot=foot, s=s):
+            return foot.ground(*foot_angles(f, s))
+
+        def joins(f, off_cap=captured(off, s), on_cap=captured(strike + N, s), path=path, strike=strike,
+                  off=off, hip_y=hip_y, side=side, mean=x_capture_mean, ground_at=ground_at):
+            """Offsets that make the captured swing start and end exactly on the stance path."""
+            start = np.array((path[-1, 0] - (off_cap[0] - mean + side * c["half_width"]),
+                              path[-1, 1] - off_cap[1] - hip_y, ground_at(off) - off_cap[2]))
+            end = np.array((path[0, 0] - (on_cap[0] - mean + side * c["half_width"]),
+                            path[0, 1] - on_cap[1] - hip_y, ground_at(strike) - on_cap[2]))
+            u = (f - off) / (strike + N - off)
+            return start + (end - start) * smooth(u)
+
+        def joined(f, s=s, side=side, mean=x_capture_mean, joins=joins, hip_y=hip_y):
+            cap = captured(f, s)
+            return np.array((cap[0] - mean + side * c["half_width"], cap[1] + hip_y, cap[2])) + joins(f)
+
+        def at(f, s=s, joined=joined, side=side, strike=strike, off=off, ts=ts, path=path, mean=x_capture_mean,
+               joins=joins, ground_at=ground_at, hip_y=hip_y):
+            f = (f - strike) % N + strike
+            pitch, toe = foot_angles(f, s)
+            if f <= off:
+                return (float(np.interp(f, ts, path[:, 0])), float(np.interp(f, ts, path[:, 1])),
+                        ground_at(f), pitch, toe)
+            cap = captured(f, s)
+            x, y, z = np.array((cap[0] - mean + side * c["half_width"], cap[1] + hip_y, cap[2])) + joins(f)
+            T = strike + N - off
+            u = (f - off) / T
+            # arrive at and leave the floor moving with the belt (swing-leg retraction), in the first and last frames
+            out, back = v - (joined(off + 0.5) - joined(off))[1] * 2, v - (joined(strike + N) - joined(strike + N - 0.5))[1] * 2
+            y += c["retract"] * T * (out * u * (1 - u) ** 7 + back * (u ** 8 - u ** 7))
+            low = ground_at(f) + 0.012 * math.sin(math.pi * u)
+            k = 0.012 * math.sin(math.pi * u)                # soft maximum with the floor clearance
+            z = low + (z - low) * (1 - c["swing_drop"] * math.sin(math.pi * u) ** 2)
+            return x, y, (z + low + math.sqrt((z - low) ** 2 + k * k)) / 2, pitch, toe
+        paths[s] = at
+
+    E = {n: euler_series(source, times, n) for n in ("pelvis", "spine_03", "head")}
+    for n in E:
+        E[n][:, 1:] -= E[n][:, 1:].mean(0)                   # no net lean to a side or turn away from travel
+    chest, head = E["spine_03"], E["head"]
+    arms = {}
+    for s, side in SIDES:
+        fl, ab, el = arm_angles(source, times, s, side)
+        k = 1.0 if s == "l" else 0.9
+        arms[s] = (shaped(fl, c["arm_mean"], c["arm_pp"] * k), shaped(ab, 11.0 if s == "l" else 12.0, 3.0),
+                   shaped(el, 22.0 if s == "l" else 21.0, 15.0 * k))
+
+    cap_x = np.array([source.pos(t, "pelvis").x for t in times])
+    sway = shaped(cap_x, 0.0, c["sway_pp"])
+    cap_z = np.array([source.pos(t, "pelvis").z for t in times]) * leg_scale
+    cap_z = (cap_z + np.interp((np.arange(N) + N / 2) % N, np.arange(N), cap_z, period=N)) / 2    # same both steps
+    cap_z = np.interp((np.arange(N) + c["bob_advance"]) % N, np.arange(N), cap_z, period=N)
+    bob = shaped(cap_z, 0.0, c["bob"] if c.get("bob") else float(np.ptp(cap_z)))
+    # the pelvis keeps the captured shape, as high as the legs allow
+    height = 9.0
+    for f in range(N):
+        for s, side in SIDES:
+            a, b = rig.length("thigh_" + s, "calf_" + s), rig.length("calf_" + s, "foot_" + s)
+            L = math.sqrt(a * a + b * b + 2 * a * b * math.cos(rad(c["min_knee"])))
+            x, y, z, _, _ = paths[s](f)
+            off = euler(pel[f]) @ hip0[s]
+            dx, dy = sway[f] + off.x - x, off.y - y
+            height = min(height, z + math.sqrt(max(L * L - dx * dx - dy * dy, 0.01)) - off.z - bob[f])
+    heights = height + bob
+
+    frames, knees = [], {"l": [], "r": []}
     for f in range(N):
         G, basis = {}, {}
         D = euler(pel[f])
@@ -530,18 +936,26 @@ def build_walk(rig, source, c):
             basis.update(finger_basis(rig, s, 0))
         P = Vector((sway[f], rig.H["pelvis"].y, heights[f]))
         for s, side in SIDES:
-            A, pitch, toe = ankle(s, side, f, shift)
-            leg_globals(rig, G, s, side, P + D @ hip0[s], A, feet[s], pitch, toe)
+            x, y, z, pitch, toe = paths[s](f)
+            thigh, shin = rig.length("thigh_" + s, "calf_" + s), rig.length("calf_" + s, "foot_" + s)
+            d = (Vector((x, rig.H["pelvis"].y + y, z)) - P - D @ hip0[s]).length
+            knees[s].append(math.degrees(math.acos(max(-1, min(1, (d * d - thigh ** 2 - shin ** 2) / (2 * thigh * shin))))))
+            leg_globals(rig, G, s, side, P + D @ hip0[s], Vector((x, rig.H["pelvis"].y + y, z)), feet[s], pitch, toe)
         basis.update(twist_bones(rig, G, basis))
         frames.append((solve_frame(rig, G, basis)[1], P))
-    contacts = [{"part": "foot_l", "from": 0, "to": 21}, {"part": "foot_r", "from": 17, "to": 4}]
-    notes = {"source_phase_frame": s0, "pelvis_height_mm": round(float(np.mean(heights)) * 1000, 1),
+    contacts = [{"part": "foot_" + s, "from": int(math.ceil(events[s][0])) % N, "to": int(events[s][1]) % N}
+                for s, _ in SIDES]
+    notes = {"capture_cycle": source.picked, "stride_scale": round(stride_scale, 3),
+             "events": {s: [round(e % N, 2) for e in events[s]] for s in events},
+             "knee": {s: [round(k, 1) for k in v] for s, v in knees.items()},
+             "pelvis_height_mm": round(float(np.mean(heights)) * 1000, 1),
              "bob_mm": round(float(np.ptp(heights)) * 1000, 1)}
     return frames, contacts, notes
 
 
 # ---------------------------------------------------------------- idle
-def build_idle(rig, source, c):
+def build_idle(rig, source, c, overlay=None, out_frames=0):
+    """overlay(f, G, basis, chest) turns the loop into a one-shot: the body holds idle frame 0 and it changes what it needs."""
     N = c["frames"]
     times = [f * source.n * c["cycles"] / N for f in range(N)]
     feet = {s: Foot(rig, s, side, 8 if s == "l" else 10) for s, side in SIDES}
@@ -578,12 +992,13 @@ def build_idle(rig, source, c):
         return Matrix.Rotation(rad(z), 3, "Z") @ Matrix.Rotation(rad(y), 3, "Y") @ Matrix.Rotation(rad(x), 3, "X")
 
     hip0 = {s: rig.H["thigh_" + s] - rig.H["pelvis"] for s, _ in SIDES}
-    A = {s: Vector((side * 0.15, rig.H["foot_" + s].y, feet[s].ground(0, 0))) for s, side in SIDES}
+    FREE_AHEAD = 0.075          # the free (right) foot sits a little forward, so its knee stays soft, not bent
+    A = {s: Vector((side * (0.15 if s == "l" else 0.185), rig.H["foot_" + s].y - (FREE_AHEAD if s == "r" else 0), feet[s].ground(0, 0))) for s, side in SIDES}
 
     def pelvis_xy_rot(f):
         w = shift(f)
         rx, ry, rz = tor["pelvis"][f]
-        return 0.030 * w, euler(rx, ry - 3.5 * w, rz)
+        return 0.030 * w, euler(rx, ry - 2.7 * w, rz)
 
     def reach(f, s):
         x, D = pelvis_xy_rot(f)
@@ -596,10 +1011,13 @@ def build_idle(rig, source, c):
     base = min(reach(0, s) for s in "lr")
     loaded = min(reach(110, "l"), base)                   # weight on the left leg, which stays nearly straight
     frames = []
-    for f in range(N):
+    for step in range(out_frames or N):
+        f = 0 if overlay else step
         G, basis = {}, {}
         b, w = breath(f), shift(f)
         x, D = pelvis_xy_rot(f)
+        if overlay:
+            x += overlay.shift(step)
         P = Vector((x, rig.H["pelvis"].y, base + (loaded - base) * w - 0.001 * (1 - b)))
         G["pelvis"] = D @ rig.T["pelvis"]
         cx, cy, cz = tor["spine_03"][f]
@@ -621,10 +1039,104 @@ def build_idle(rig, source, c):
             arm_globals(rig, G, Dc, s, side, flex + dfl[f], ab + dab[f] + 0.6 * late, el + del_[f] + 1.0 * late, 5, 0)
             basis.update(finger_basis(rig, s, 2.5 * breath(f - 9)))
             leg_globals(rig, G, s, side, P + D @ hip0[s], A[s], feet[s], 0, 0)
+        if overlay:
+            overlay(step, G, basis, Dc)
         basis.update(twist_bones(rig, G, basis))
         frames.append((solve_frame(rig, G, basis)[1], P))
     contacts = [{"part": "foot_" + s, "from": 0, "to": N} for s, _ in SIDES]
     return frames, contacts, {"pelvis_height_mm": round(base * 1000, 1)}
+
+
+# ---------------------------------------------------------------- wave, over the idle's first frame
+class Wave:
+    """Right hand greeting (sheet order 11): small dip, arm up and out, three swings from the elbow, back down."""
+
+    PERIOD = 13                                              # 2.3 Hz
+    START, SWINGS_END, END = 22, 61, 75
+
+    def __init__(self, rig):
+        self.rig = rig
+
+    def up(self, f):
+        return smooth((f - 8) / 14) - smooth((f - 57) / 18)
+
+    def shift(self, f):
+        return 0.012 * (smooth((f - 4) / 18) - smooth((f - 55) / 20))       # weight to the left foot
+
+    def swing(self, f):
+        """Lateral angle of the forearm's swing, -1..1, each swing 15% smaller than the one before."""
+        u = (f - self.START) / self.PERIOD
+        if not 0 <= u <= 3:
+            return 0.0
+        return 0.85 ** int(min(u, 2.999)) * math.sin(2 * math.pi * u)
+
+    def __call__(self, f, G, basis, chest):
+        rig, w = self.rig, self.up(f)
+        dip = math.sin(math.pi * min(max((f - 3) / 10, 0), 1)) ** 2
+        look = smooth((f - 3) / 6) - smooth((f - 60) / 15)
+        G["head"] = Matrix.Rotation(rad(-4 * look), 3, "Y") @ Matrix.Rotation(rad(-2 * look), 3, "X") @ G["head"]
+        G["clavicle_r"] = Matrix.Rotation(rad(-7 * dip), 3, "Y") @ G["clavicle_r"]      # the hand dips before it rises
+        _, rest = solve_frame(rig, G, basis)                 # the idle pose, as local rotations
+
+        arm = ("clavicle_r", "upperarm_r", "lowerarm_r", "hand_r")
+        side = -1
+        tilt = 6 + 14 * self.swing(f)                        # forearm from the vertical, outwards positive
+        u = Vector((side * 0.85, -0.30, -0.40)).normalized()
+        fore = Vector((side * math.sin(rad(tilt)), -0.16, math.cos(rad(tilt)))).normalized()
+        hinge = u.cross(fore).normalized()
+        hand_tilt = tilt + 12 * self.swing(f - 2)            # the wrist trails two frames
+        y = Vector((side * math.sin(rad(hand_tilt)), -0.10, math.cos(rad(hand_tilt)))).normalized()
+        H = rig.H["hand_r"]
+        flat = (rig.H["index_01_r"] - H).cross(rig.H["pinky_01_r"] - H).normalized()       # out of the right palm
+        y0 = rig.axis("hand_r", 1)
+
+        def frame(a, palm):
+            z = (palm - a * palm.dot(a)).normalized()
+            return Matrix((a, z, a.cross(z))).transposed()
+
+        turn = frame(y, Vector((0, -1, 0))) @ frame(y0, flat).transposed()                 # palm to the viewer
+        high = dict(G)
+        high["clavicle_r"] = chest @ Matrix.Rotation(rad(10), 3, "Y") @ rig.T["clavicle_r"]
+        high["upperarm_r"] = chest @ frame_of(u, hinge)
+        high["lowerarm_r"] = chest @ frame_of(fore, hinge)
+        high["hand_r"] = chest @ turn @ rig.T["hand_r"]
+        _, raised = solve_frame(rig, high, basis)
+        fingers = finger_basis(rig, "r", 9)
+
+        def mix(a, b, t):
+            return a.to_quaternion().slerp(b.to_quaternion(), t).to_matrix()
+
+        for n in arm:
+            basis[n] = mix(rest[n], raised[n], w)
+            G.pop(n, None)
+        for n, m in fingers.items():
+            basis[n] = mix(basis[n], m, w)
+
+
+def build_wave(rig, source, c):
+    wave = Wave(rig)
+    frames, contacts, notes = build_idle(rig, source, CLIPS["idle_relaxed"], wave, Wave.END + 1)
+    contacts = [dict(part, to=Wave.END) for part in contacts]
+    notes.update(authored="arm, head and weight keys over idle frame 0: no capture or library wave fits the sheet",
+                 morphs={"smile": [[0, 0.0], [8, 0.0], [16, 0.35], [62, 0.35], [75, 0.0]]})
+    return frames, contacts, notes
+
+
+def build_typing(rig, source, c):
+    import importlib.util
+    sys.dont_write_bytecode = True                                     # no __pycache__ in the library
+    spec = importlib.util.spec_from_file_location("typing_clip", os.path.join(AV, "motion/typing_clip.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    frames, contacts, notes, keys, scene = mod.build(sys.modules[__name__], rig, source, c)
+    c["manifest_extra"] = {"keys": keys, "scene": scene,
+                           "props": ["avatar/motion/typing_seated/props.glb"],
+                           "props_source": {"name": "Kenney Furniture Pack: chairDesk, desk, computerKeyboard",
+                                            "url": "https://opengameart.org/content/furniture-kit", "licence": "CC0-1.0",
+                                            "licence_text": "avatar/motion/props/Kenney-License.txt",
+                                            "archive_sha256": "68afa4e6dc8a53942379fb47f1e84ec735d46b77bb1c1ceb968e245693dde067"}}
+    c["load_props"] = lambda: mod.load_props(scene)
+    return frames, contacts, notes
 
 
 # ---------------------------------------------------------------- raw retarget, no corrections
@@ -657,7 +1169,32 @@ def build_raw(rig, source):
 
 
 # ---------------------------------------------------------------- write
-def write_action(rig, name, frames, loop=True):
+def reduce_keys(values, tol):
+    """Indices of the frames that keep linear interpolation of every column within tol (Ramer-Douglas-Peucker).
+    A channel that never moves keeps its two ends."""
+    n = len(values) - 1
+    if np.ptp(values, axis=0).max() <= tol:
+        return np.array((0, n))
+    ends = 5                                       # every frame next to the seam, or the loop's velocity jumps
+    keep = set(range(ends)) | set(range(n - ends + 1, n + 1))
+    stack = [(ends - 1, n - ends + 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        u = np.linspace(0, 1, b - a + 1)[:, None]
+        err = np.abs(values[a:b + 1] - (values[a] * (1 - u) + values[b] * u)).max(1)
+        k = int(err.argmax())
+        if err[k] > tol:
+            keep.add(a + k)
+            stack += [(a, a + k), (a + k, b)]
+    return np.array(sorted(keep))
+
+
+LEG_BONES = ("pelvis", "thigh", "calf", "foot", "ball")       # tighter: their errors show as a sliding sole
+
+
+def write_action(rig, name, frames, loop=True, reduce=False):
     """Keys on a slotted Action. A loop gets keys 0..N with key N equal to key 0; a one-shot keeps its frames."""
     obj = rig.obj
     obj.animation_data_create()
@@ -667,10 +1204,15 @@ def write_action(rig, name, frames, loop=True):
     N = len(frames) if loop else len(frames) - 1
     times = np.arange(N + 1, dtype=np.float32)
 
-    def fcurve(path, index, group, values):
+    def fcurves(path, group, values, tol):
+        at = reduce_keys(values, tol) if reduce else np.arange(N + 1)
+        for index in range(values.shape[1]):
+            fcurve(path, index, group, times[at], values[at, index])
+
+    def fcurve(path, index, group, at, values):
         fc = act.fcurve_ensure_for_datablock(obj, path, index=index, group_name=group)
-        fc.keyframe_points.add(N + 1)
-        fc.keyframe_points.foreach_set("co", np.stack([times, values.astype(np.float32)], 1).ravel())
+        fc.keyframe_points.add(len(at))
+        fc.keyframe_points.foreach_set("co", np.stack([at, values.astype(np.float32)], 1).ravel())
         for k in fc.keyframe_points:
             k.interpolation = "LINEAR"
         fc.update()
@@ -692,14 +1234,13 @@ def write_action(rig, name, frames, loop=True):
                 last.negate()
             qs.append(last)
         q = np.array(qs)
-        for i in range(4):
-            fcurve('pose.bones["%s"].rotation_quaternion' % n, i, n, q[:, i])
+        fcurves('pose.bones["%s"].rotation_quaternion' % n, n, q,
+                8e-5 if n.split("_")[0] in LEG_BONES else 4e-4)
     inv = rig.T["pelvis"].inverted()
     loc = np.array([inv @ (P - rig.H["pelvis"]) for _, P in frames])
     if loop:
         loc = np.vstack([loc, loc[0]])
-    for i in range(3):
-        fcurve('pose.bones["pelvis"].location', i, "pelvis", loc[:, i])
+    fcurves('pose.bones["pelvis"].location', "pelvis", loc, 5e-5)
     act.use_frame_range = True
     act.frame_start, act.frame_end = 0, N
     act.use_cyclic = loop
@@ -708,17 +1249,29 @@ def write_action(rig, name, frames, loop=True):
     return act
 
 
-def export_glb(path, objects):
+def export_glb(path, objects, sparse=False):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objects:
         o.hide_set(False)
         o.select_set(True)
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
-                              export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True,
+                              export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=not sparse,
                               export_anim_slide_to_zero=True, export_optimize_animation_size=True,
                               export_optimize_animation_keep_anim_armature=False, export_def_bones=False,
                               export_morph=True, export_morph_normal=False, export_morph_tangent=False)
+
+
+MODIFIED = {
+    "walk": "retargeted and retimed; legs, feet, pelvis height and sway, fingers and the added layers are defined by "
+            "the recipe in retarget.py, not taken from the source",
+    "idle": "retargeted; the source's small torso and arm motion, smoothed and scaled, under authored breath and "
+            "weight shift",
+    "mocap_walk": "retargeted and retimed to 1.2 m/s; feet placed by IK for contact, heel lift and swing adjusted",
+    "wave": "only the idle's first pose comes from the source; arm, head and weight keys are authored in retarget.py",
+    "typing": "only the small torso and head motion comes from the source; sitting pose, arms and fingers are built by "
+              "typing_clip.py",
+}
 
 
 def main():
@@ -734,37 +1287,45 @@ def main():
     sc.render.fps = FPS
     rig = Rig(bpy.data.objects["AV_Rig"])
     src = json.load(open(os.path.join(AV, "motion/maps/%s.json" % c["source"])))
-    source = Source(src, c["action"])
+    source = CycleSource(src) if "frames" in src else Source(src, c["action"])
     if a.raw:
         frames, contacts, notes = build_raw(rig, source)
     else:
-        frames, contacts, notes = {"walk": build_walk, "idle": build_idle}[c["kind"]](rig, source, c)
+        frames, contacts, notes = {"walk": build_walk, "mocap_walk": build_mocap_walk, "idle": build_idle, "wave": build_wave, "typing": build_typing}[c["kind"]](rig, source, c)
     source.remove()
 
     clip_id = a.clip + ("_raw" if a.raw else "")
-    out = os.path.join(WORK, "build", clip_id) if a.raw else os.path.join(AV, "motion", clip_id)
-    write_action(rig, clip_id, frames)
+    scratch = a.raw or c.get("trial", False)
+    out = os.path.join(WORK, "build", clip_id) if scratch else os.path.join(AV, "motion", clip_id)
+    reduce = not c["speed"] and not a.raw               # still clips are long and smooth: drop redundant keys
+    loop = c.get("loop", True)
+    write_action(rig, clip_id, frames, loop=loop, reduce=reduce)
     skel = rig.obj["av_skeleton_hash"]
     manifest = {
         "id": clip_id, "version": 1, "skeleton": "AV_Rig@1", "skeleton_hash": skel, "fps": FPS,
-        "frames": len(frames), "loop": True, "root_motion": False, "speed_mps": c["speed"], "tags": c["tags"],
+        "frames": len(frames) - (0 if loop else 1), "loop": loop, "root_motion": False, "speed_mps": c["speed"], "tags": c["tags"],
         "source": {"name": "%s: %s" % (src["name"], c["action"]), "url": src["url"],
                    "files": src["files"], "licence": src["licence"], "licence_text": src["licence_text"],
-                   "attribution": src["attribution"], "modified": "retargeted and retimed; legs, feet, pelvis height and sway, fingers and "
-                              "the added layers are defined by the recipe in retarget.py, not taken from the source"},
+                   "attribution": src["attribution"], "modified": MODIFIED[c["kind"]]},
         "contacts": contacts, "phase0": c["phase0"], "secondary": "none", "props": [], "notes": notes, "checks": {},
     }
+    manifest.update(c.get("manifest_extra", {}))
+    props = c["load_props"]() if c.get("load_props") else []
+    if props:
+        os.makedirs(out, exist_ok=True)
+        export_glb(os.path.join(out, "props.glb"), props)
     if a.preview:
-        preview(clip_id, c, None if a.raw else os.path.join(AV, "motion", clip_id))
+        preview(clip_id, c, None if scratch else out)
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and o.name.startswith("AV_")]
     if c["kind"] == "idle" and not a.raw:
-        export_glb(os.path.join(WORK, "build/avatar.glb"), [rig.obj] + meshes)
-    save_clip(rig.obj, manifest, out)
+        export_glb(os.path.join(WORK, "build/avatar.glb"), [rig.obj] + meshes, reduce)
+    save_clip(rig.obj, manifest, out, sparse=reduce)
     print("CLIP", json.dumps({"id": clip_id, "frames": len(frames), "notes": notes,
                               "glb_kb": round(os.path.getsize(os.path.join(out, "clip.glb")) / 1024, 1)}))
 
 
-def save_clip(rig_obj, manifest, out):
+def save_clip(rig_obj, manifest, out, sparse=False):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     """Library entry: manifest.json, clip.blend and clip.glb holding only the skeleton and this action.
     Strips everything else from the open file."""
     os.makedirs(out, exist_ok=True)
@@ -777,7 +1338,14 @@ def save_clip(rig_obj, manifest, out):
     for act in list(bpy.data.actions):
         if act.name != manifest["id"]:
             bpy.data.actions.remove(act)
-    export_glb(os.path.join(out, "clip.glb"), [rig_obj])
+    import rig as av_rig                                  # corrective weights of this clip, baked for export
+    weights = av_rig.corrective_weights(rig_obj, manifest["frames"])
+    if weights:
+        manifest["morphs"] = weights
+        with open(os.path.join(out, "manifest.json"), "w") as f:
+            json.dump(manifest, f, indent=1)
+            f.write("\n")
+    export_glb(os.path.join(out, "clip.glb"), [rig_obj], sparse)
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "clip.blend"), compress=True, copy=True)
 
@@ -826,16 +1394,19 @@ def preview(clip_id, c, library):
 
     tmp = os.path.join(WORK, "preview/_" + clip_id)
     os.makedirs(tmp, exist_ok=True)
-    picks = [0, 4, 10, 14, 17, 21, 27, 33] if c["kind"] == "walk" else [0, 30, 60, 85, 110, 150, 185, 215]
+    picks = [0, 4, 10, 14, 17, 21, 27, 33] if c["kind"].endswith("walk") else [0, 30, 60, 85, 110, 150, 185, 215]
+    if c["kind"] == "wave":
+        picks = [0, 9, 15, 22, 25, 32, 51, 75]
+    W, H = 680 if c["kind"] == "wave" else 480, 960
     for name, az in (("side", 90), ("front", 0), ("three", 35)):
         tiles = []
         for f in picks:
             p = os.path.join(tmp, "%s_%03d.png" % (name, f))
-            shot(p, f, az, 4, (240, 480), 1.95)
+            shot(p, f, az, 4, (W, H), 1.95)
             img = bpy.data.images.load(p)
-            px = np.empty(240 * 480 * 4, np.float32)
+            px = np.empty(W * H * 4, np.float32)
             img.pixels.foreach_get(px)
-            tiles.append(px.reshape(480, 240, 4))
+            tiles.append(px.reshape(H, W, 4))
             bpy.data.images.remove(img)
         strip = np.concatenate(tiles, 1)
         out = bpy.data.images.new("strip", strip.shape[1], strip.shape[0], alpha=True)
@@ -845,7 +1416,7 @@ def preview(clip_id, c, library):
         out.save()
         if name == "side" and library:
             os.makedirs(library, exist_ok=True)
-            out.scale(strip.shape[1] // 2, strip.shape[0] // 2)
+            out.scale(strip.shape[1] // 4, strip.shape[0] // 4)
             out.filepath_raw = os.path.join(library, "preview.png")
             out.save()
         bpy.data.images.remove(out)
