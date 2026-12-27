@@ -2,10 +2,10 @@
 
   avatar/scripts/blender.sh --python avatar/scripts/export.py -- BLEND [--out FILE.glb] [--images AUTO|WEBP]
 
-On the copy in memory: the corrective shape keys are sampled on every frame of every clip (glTF has no drivers),
+On the copy in memory: the corrective and face shape keys are sampled on every frame of every clip (bake_keys),
 the skin hidden by the Mask modifier is deleted (shape keys and weights stay), and every mesh is triangulated here,
 so that the exporter does not choose the diagonals. AUTO keeps the images as they are (PNG)."""
-import argparse, sys
+import argparse, json, sys
 from pathlib import Path
 
 import bmesh
@@ -23,11 +23,34 @@ def rest(rig):
         b.matrix_basis = Matrix.Identity(4)
 
 
-def bake_correctives(scene, rig, meshes):
-    """Drivers -> one NLA track per clip on the rig and on each mesh with cor_* keys; same name, so glTF merges them."""
-    keyed = [o for o in meshes if o.data.shape_keys and any(k.name.startswith("cor_") for k in o.data.shape_keys.key_blocks)]
+def bake_keys(scene, rig, meshes):
+    """glTF has no drivers and knows nothing of the manifests: sample every shape key that moves (the driven cor_* and
+    blink in-betweens, and the face tracks of the clip manifests) on every frame of every clip, into one NLA track per
+    clip on the rig and on each mesh; same name, so glTF merges them. Keys a clip leaves alone keep the calm face."""
     clips = sorted((a for a in bpy.data.actions if (MOTION / a.name / "manifest.json").exists()), key=lambda a: a.name)
     assert clips, "no library clip among the actions"
+    faces = {a.name: {k: v for k, v in json.loads((MOTION / a.name / "manifest.json").read_text())["morphs"].items()
+                      if not k.startswith("cor_")} for a in clips}          # cor_* come from the drivers, as posed
+    moving = {}                                   # mesh -> names of the keys to animate
+    for o in meshes:
+        sk = o.data.shape_keys
+        if not sk:
+            continue
+        driven = {d.data_path.split('"')[1] for d in sk.animation_data.drivers} if sk.animation_data else set()
+        tracked = {k for f in faces.values() for k in f}
+        names = [k.name for k in sk.key_blocks[1:]             # and the calm face's: a clip zeroes what it omits
+                 if k.name in driven | tracked or k.value]
+        if names:
+            moving[o] = names
+    calm = {(o, n): o.data.shape_keys.key_blocks[n].value for o, names in moving.items() for n in names}
+    for o in moving:                              # a track may not fight a driver
+        sk = o.data.shape_keys
+        cor = {n for n in moving[o] if n.startswith("cor_")}
+        if sk.animation_data:
+            for d in list(sk.animation_data.drivers):
+                name = d.data_path.split('"')[1]
+                if name in faces_all(faces) and name not in cor:
+                    sk.animation_data.drivers.remove(d)
     rig.animation_data_create()
     values = {}                                   # (clip, mesh, key) -> [(frame, value)]
     for a in clips:
@@ -36,13 +59,19 @@ def bake_correctives(scene, rig, meshes):
         rig.animation_data.action_slot = a.slots[0]
         for frame in range(int(a.frame_range[0]), int(a.frame_range[1]) + 1):
             scene.frame_set(frame)
+            for o, names in moving.items():
+                for n in names:
+                    if not n.startswith("cor_") and n in faces_all(faces):
+                        track = faces[a.name].get(n)
+                        o.data.shape_keys.key_blocks[n].value = track[frame][1] if track else calm[o, n]
+            bpy.context.view_layer.update()
             depsgraph = bpy.context.evaluated_depsgraph_get()
-            for o in keyed:
-                for k in o.data.shape_keys.evaluated_get(depsgraph).key_blocks:
-                    if k.name.startswith("cor_"):
-                        values.setdefault((a.name, o.name, k.name), []).append((frame, k.value))
+            for o, names in moving.items():
+                keys = o.data.shape_keys.evaluated_get(depsgraph).key_blocks
+                for n in names:
+                    values.setdefault((a.name, o.name, n), []).append((frame, keys[n].value))
     rest(rig)
-    for o in keyed:
+    for o in moving:
         sk = o.data.shape_keys
         if sk.animation_data:
             for d in list(sk.animation_data.drivers):
@@ -52,25 +81,26 @@ def bake_correctives(scene, rig, meshes):
         track = rig.animation_data.nla_tracks.new()
         track.name = a.name
         track.strips.new(a.name, start, a).action_slot = a.slots[0]
-        for o in keyed:
+        for o, names in moving.items():
             sk = o.data.shape_keys
             data = sk.animation_data_create()
-            for (clip, mesh, key), samples in values.items():
-                if (clip, mesh) == (a.name, o.name):
-                    for frame, v in samples:
-                        sk.key_blocks[key].value = v
-                        sk.key_blocks[key].keyframe_insert("value", frame=frame)
+            for n in names:
+                for frame, v in values[a.name, o.name, n]:
+                    sk.key_blocks[n].value = v
+                    sk.key_blocks[n].keyframe_insert("value", frame=frame)
             action, slot = data.action, data.action_slot
             action.name = "%s__%s" % (a.name, o.name)
             data.action = None
             track = data.nla_tracks.new()
             track.name = a.name
             track.strips.new(a.name, start, action).action_slot = slot
-    for o in keyed:
-        for k in o.data.shape_keys.key_blocks:
-            if k.name.startswith("cor_"):
-                k.value = 0.0
+    for (o, n), v in calm.items():
+        o.data.shape_keys.key_blocks[n].value = 0.0 if n.startswith("cor_") else v
     return [a.name for a in clips]
+
+
+def faces_all(faces):
+    return {k for f in faces.values() for k in f}
 
 
 def delete_masked(o):
@@ -123,7 +153,7 @@ def main():
     scene = bpy.context.scene
     rig = bpy.data.objects["AV_Rig"]
     meshes = [o for o in scene.objects if o.type == "MESH" and o.name.startswith("AV_") and not o.hide_render]
-    clips = bake_correctives(scene, rig, meshes)
+    clips = bake_keys(scene, rig, meshes)
     hidden = sum(delete_masked(o) for o in meshes)
     for o in meshes:
         triangulate(o)
