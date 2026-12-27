@@ -52,7 +52,7 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 
 | Zona | Como é construída | Pontas / borda |
 |---|---|---|
-| Franja | `L1–L4` e `R1` varrem para a esquerda; `R2–R4` voltam para trás à direita; subpontas `FL2 FL3 FR2 FR3`; fios `S1 S1b S1c` | sobrancelha e canto do olho à esquerda; acima na direita |
+| Franja | `L1–L4` e `R1` varrem para a esquerda; `R2–R4` voltam para trás à direita; subpontas `FL2 FL3 FR2 FR3`; fios `S1 S1b S1c`; à direita, franja leve `R5–R8` varrida para fora, com fios curtos sobre o degrau da têmpora | sobrancelha e canto do olho à esquerda; perto do fim da sobrancelha à direita |
 | Topo e crista lateral | `U` (7 por lado) sobre `M` (6 por lado) | `U` z1728–1760, `M` z1736–1754 |
 | Coroa única | `P0–P4`, da risca até o redemoinho, cobrindo o polo da casca | — |
 | Têmpora | `T` (3 por lado) sob o fim da franja | z1688–1709 |
@@ -91,9 +91,9 @@ os cards têm 4–5 mm (8 nas outras), passo de 2,6° ±30 % e comprimentos desi
 | Objeto | Triângulos | Material |
 |---|---:|---|
 | `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
-| `AV_Hair_Locks` | ~15450 | `AVM_Hair` |
-| `AV_Hair_Cards` | ~5450 | `AVM_HairCards` |
-| **Total** | **~23700** (teto 25000) | |
+| `AV_Hair_Locks` | ~16200 | `AVM_Hair` |
+| `AV_Hair_Cards` | ~5820 | `AVM_HairCards` |
+| **Total** | **~24850** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 
@@ -215,7 +215,7 @@ mostra, nem em um visualizador web.
 ## Refit em outra cabeça
 
 1. Rode `hair.py --body NOVO.blend --out DIR`.
-2. Confira em `stats.json`: `eye_covered_pct` = 0, `opening_mm.brow` ≈ 70–80, `degenerate_faces` = 0.
+2. Confira em `stats.json`: `eye_covered_pct` = 0, `opening_mm.brow` ≈ 60–74, `degenerate_faces` = 0.
 3. Olhe `sheet.png`, principalmente a costeleta contra a orelha.
 
 Não há índices de vértice: as orelhas são achadas pela forma (o que se destaca da lateral da cabeça) e, com o
@@ -274,6 +274,8 @@ ORM). A faixa agora tem a oclusão comprimida em torno da média (`hair_bake.py`
 - O contorno de trás fica aquém das profundidades do cabeleireiro da primeira rodada; a coroa foi baixada de propósito.
 - `audit/hemtest.py` edita o código antigo por texto; não roda contra o `hair.py` atual.
 - As mechas não têm ossos nem física.
+- O ray tracing de tela do EEVEE pinta de preto o verso dos cards com dithering ao lado da cabeça. Só no
+  `hair.blend`, `AV_Hair_Cards` usa a cópia `AVM_HairStrands` (`BLENDED`); o `hair.glb` continua com alfa mask.
 - `hair.blend` referencia `avatar/textures` por caminho relativo; mova os dois juntos.
 
 ## Solução de problemas

@@ -403,16 +403,21 @@ LOCKS = [
 # built after every other lock: a lock's place in the list picks its atlas strip, so nothing may be inserted before the
 # layered ones
 STRAYS = [("S1b", 2.4, -8, [(-9, 45, 0), (-7, 37, 8), (-9, 29, 8), (-15, 22, 7), (-17, 13, 6)], 16),
-          ("S1c", 2.3, 16, [(-13, 45, 0), (-23, 37, 11), (-29, 28, 12), (-27, 20, 11), (-20, 19, 10)], 16)]
+          ("S1c", 2.3, 16, [(-13, 45, 0), (-23, 37, 11), (-29, 28, 12), (-27, 20, 11), (-20, 19, 10)], 16),
+          # the light fringe of the character's right side, swept outwards from the part: longest near the outer eye corner
+          ("R5", 15, -8, [(-9, 48, -2), (-12, 40, 8), (-16, 29, 10), (-20, 18, 9), (-22, 10, 8), (-23, 2.5, 7)], 14),
+          ("R6", 14, 14, [(-10, 58, -2), (-19, 49, 8), (-27, 37, 10), (-32, 27, 9), (-35, 18, 8), (-37, 10, 7)], 14),
+          ("R7", 11, -14, [(-9, 43, -1), (-11, 36, 8), (-15, 27, 9), (-18, 19, 8), (-19, 11, 7)], 12),
+          ("R8", 12, 10, [(-12, 62, -2), (-27, 50, 8), (-38, 35, 9), (-44, 21, 8), (-47, 10, 6)], 12)]
 SEG = 16
 BLUNT = dict(L2=0.62, R1=0.66, R3=0.60)      # how far the tip narrows (default 0.88): these end less like needles
 SHEEN_MIX = 0.62                              # lock normals are bent towards the head's radial direction
 WIDTH = 1.22                      # scales every lock
 MAX_WIDTH = 39.0                  # mm on the reference head
-STRIP = dict(L1=1, L2=0, L3=5, L4=4, R1=1, R2=0, R3=5, R4=4, S1=5, S1b=5, S1c=5)      # atlas strip of the front locks
+STRIP = dict(L1=1, L2=0, L3=5, L4=4, R1=1, R2=0, R3=5, R4=4, S1=5, S1b=5, S1c=5, R5=0, R6=1, R7=5, R8=4)      # atlas strip of the front locks
 # S-curve of each lock, mm of sideways swing at its two halves (+ towards one side, then the other)
 SWAY = dict(L1=2, L2=-3, L3=3, L4=-3, L5=5, L6=-3, R1=-1, R2=3, R3=-3, R4=3, R5=-5, R6=3,
-            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=0, S1b=0, S1c=0)
+            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=0, S1b=0, S1c=0, R7=-1, R8=2)
 TOP_U = (-1.0, -0.62, 0.0, 0.62, 1.0)
 BOT_U = (0.55, 0.0, -0.55)
 
@@ -647,7 +652,7 @@ CARD_SEG = 4
 # taper cards, one row each: (tip mm above the hem, length mm, lift mm); row 0 runs past the hem instead
 CARD_ROWS = [(0.0, 5.0, 0.15), (-2.0, 9.0, 0.2), (4.0, 12.0, 0.25), (9.0, 15.0, 0.3), (15.0, 19.0, 0.35),
              (26.0, 19.0, 0.4), (39.0, 20.0, 0.45)]
-FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5")
+FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8")
 OTHER_TIPS = ("L6", "R6", "CL", "CR", "TL", "TR", "B1", "B2", "B3", "B4", "B5", "B6")
 # flyaways, (root az, el, tip az, el, lift mm at the tip): wisps that stay close to the outline
 FLY = [(160, 70, 130, 62, 3), (-150, 72, -118, 66, 3), (178, 56, 160, 44, 5), (-168, 44, -150, 34, 3),
@@ -845,6 +850,23 @@ def make_cards(H, guides):
         d_az = (az2 - az + 180.0) % 360.0 - 180.0
         pts = [(az, el, 1.0), (az + d_az / 2, (el + el2) / 2 + 1.5, lift * 0.7), (az + d_az, el2, lift)]
         card(surface_path(H, pts, 3), 6.0, 3.0, 6, bow=0.3)
+    # right temple and front of the sideburn: the shell ends in a step there; short thin hairs of uneven length lie
+    # across it, forwards and down. Built last, with their own generator, so that no other card changes.
+    soft = np.random.default_rng(97)
+    edge = [(a, H.hem_z(-a)) for a in np.linspace(H.wa(40.0), H.wa(63.0), 200)]
+    pts3 = [place(-a, z, 0.3) for a, z in edge]
+    run = 0.0
+    for i in range(1, len(edge)):
+        run -= (pts3[i] - pts3[i - 1]).length
+        if run > 0:
+            continue
+        run = soft.uniform(1.6, 3.4) * MM
+        a, z = edge[i]
+        back, fore = soft.uniform(3.0, 6.0), soft.uniform(0.3, 2.6)          # degrees of azimuth
+        root = place(-(a + back), z + soft.uniform(5.0, 10.0) * MM, 0.25)
+        tip = place(-(a - fore), z - soft.uniform(0.5, 4.0) * MM, 0.5)
+        mid = place(-(a + (back - fore) / 2), z + soft.uniform(1.5, 3.5) * MM, 0.55)
+        card([root, mid, tip], soft.uniform(1.4, 2.6), 0.5, 1 if soft.random() < 0.7 else 0, bow=0.1, gap=0.3)
     return V, F, UV
 
 
@@ -1318,6 +1340,13 @@ def reimport_check(body, glb, folder, out):
 
 
 def save_blend(objs, path):
+    # EEVEE's ray tracing turns the backs of the dithered cards beside the head pure black; blended cards skip it.
+    # Set here, after the GLB export, so that the web material keeps its alpha mask.
+    for o in objs:
+        if o.name == "AV_Hair_Cards":
+            m = o.data.materials[0].copy()
+            m.name, m.surface_render_method = "AVM_HairStrands", "BLENDED"
+            o.data.materials[0] = m
     for o in list(bpy.data.objects):
         if o not in objs:
             bpy.data.objects.remove(o)
