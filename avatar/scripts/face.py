@@ -606,6 +606,14 @@ def brow_shape(S):
     return at
 
 
+def brow_ink(t):
+    """Painted height of the brow along it, as a share of 0.0079 m, and how far its middle sits above the card's:
+    thicker through the body than the card's own line (`brow_shape`, which only places the strip), mostly upwards."""
+    base = np.interp(t, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
+    full = base * np.interp(t, [0.0, 0.12, 0.5, 0.78, 1.0], [1.08, 1.18, 1.20, 1.14, 1.04])
+    return full, 0.55 * (full - base)
+
+
 def brow_texture():
     """u: inner -> outer end, v: below -> above the brow (card half height = 0.8 brow heights). Hairs 0.1-0.2 mm."""
     W, H = 1024, 256
@@ -613,21 +621,21 @@ def brow_texture():
     alpha = np.zeros((H, W))
     col = np.ones((H, W, 3)) * rgb("3A2A22")
     rng = np.random.default_rng(11)
-    for k in range(980):
+    for k in range(1150):
         t = rng.random() ** 0.92
         v = rng.triangular(-1.0, -0.05, 1.0)
         if t < 0.28 and rng.random() < 0.40 * (1 - t / 0.28):
             continue                                                       # inner end at half density
         if t > 0.60 and rng.random() < 0.75 * (t - 0.60) / 0.40:
             continue                                                       # and the tail thins out
-        th = np.interp(t, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
-        x, y = t * W, H / 2 + v * th * H / (2 * 1.6)
+        th, up = brow_ink(t)
+        x, y = t * W, H / 2 + (v * th + up) * H / (2 * 1.6)
         ang = math.radians(np.interp(t, [0, 0.12, 0.3, 0.65, 1.0], [70, 48, 23, 5, -18]) - 20 * v * min(1, t * 2.5)
                            + rng.uniform(-11, 11))
         length = rng.uniform(3.0, 5.6) * (0.7 if t < 0.14 else 1.0)          # mm
         width = rng.uniform(0.11, 0.20)
         shade = rgb("2A1C16") + (rgb("503B30") - rgb("2A1C16")) * rng.random() ** 2
-        strength = rng.uniform(0.62, 0.98) * (0.72 if t < 0.12 else 1.0) * min(1.0, 1.45 - 0.62 * t / 0.75)
+        strength = rng.uniform(0.62, 0.98) * (0.72 if t < 0.12 else 1.0) * min(1.0, 1.45 - 0.62 * t / 0.75) * (1 - 0.30 * smooth(0.70, 1.0, t))
         bend = rng.uniform(-0.5, 0.15)
         pts = []
         px, py = x - 0.35 * length * math.cos(ang) * mm[0], y - 0.35 * length * math.sin(ang) * mm[1]
@@ -654,8 +662,8 @@ def brow_texture():
             col[y0:y1, x0:x1] += (shade - col[y0:y1, x0:x1]) * (cov / np.maximum(new, 1e-6))[..., None]
             alpha[y0:y1, x0:x1] = new
     u, v = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H * 2 - 1)
-    th = np.interp(u, [0.0, 0.12, 0.4, 0.62, 0.78, 0.9, 1.0], [0.84, 0.98, 1.0, 0.89, 0.71, 0.5, 0.26])
-    bed = 0.44 * smooth(1.05, 0.25, np.abs(v) * 1.6 / th) * smooth(0.02, 0.30, u) * smooth(0.95, 0.55, u)
+    th, up = brow_ink(u)
+    bed = 0.44 * smooth(1.05, 0.25, np.abs(v - up / 1.6) * 1.6 / th) * smooth(0.02, 0.30, u) * smooth(0.95, 0.45, u)
     alpha = bed + alpha * (1 - bed)
     alpha *= smooth(0.0, 0.015, u) * smooth(1.0, 0.985, u) * smooth(1.0, 0.92, np.abs(v))
     return save_png("face_brow.png", np.dstack([col, alpha]))
@@ -801,6 +809,8 @@ def rigid(a, b):
 
 # ---------------------------------------------------------------- skin
 SKIN_BASE, SKIN_ROUGH = "D79875", 0.52          # the body below the collar is exactly this
+ORANGE_CUT = 0.09                               # share of the face's colour pulled towards grey
+SHADE = (0.105, 0.110, 0.105)                   # painted darkening under cheekbones and jaw, about 5 L
 
 
 def triangles(me):
@@ -945,7 +955,7 @@ def paint_skin(F, body, surf, size=2048):
     # skin under the brows
     at = brow_shape(S)
     zc, th = at(ax)
-    brow = g1((z - zc) / (th * 0.48)) * smooth(BROW_IN, BROW_IN + 0.009, ax) * smooth(BROW_OUT, BROW_OUT - 0.008, ax) \
+    brow = g1((z - zc - 0.0004) / (th * 0.56)) * smooth(BROW_IN, BROW_IN + 0.009, ax) * smooth(BROW_OUT, BROW_OUT - 0.008, ax) \
         * smooth(-0.11, -0.13, y)
     blend("7A503E", 0.22 * brow)
     # nostrils and wing shade
@@ -1013,6 +1023,29 @@ def paint_skin(F, body, surf, size=2048):
     ro = ro + (vnoise(P, 0.0013, 7) - 0.5) * 0.09 * (1 - lipw)
     ro = ro + (0.62 - ro) * deep
     ro = SKIN_ROUGH + (ro - SKIN_ROUGH) * above
+    # less orange over the face, the rose of nose and cheeks kept
+    rose = np.clip(gauss(A, (0.040, -0.138, sub[2] + 0.013), (0.021, 0.040, 0.016))
+                   + gauss(A, tuple(tip), (0.013, 0.014, 0.012)) + lipw, 0, 1)
+    grey = col @ (0.299, 0.587, 0.114)
+    calm_skin = smooth(-0.045, -0.085, y) * smooth(chin[2] - 0.035, chin[2] + 0.01, z) * (1 - rose)
+    col += (grey[:, None] - col) * (ORANGE_CUT * calm_skin)[:, None]
+    # shade that slims the lower face: the hollow under the cheekbones, the side planes and the underside of the jaw
+    normal = F.N_tex[head]
+    normal = normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-9)[:, None]
+    hollow = np.zeros(n)
+    a_, b_ = np.array((0.068, -0.075, st[2] + 0.024)), np.array((0.040, -0.128, st[2] + 0.001))
+    along = np.clip(((A - a_) @ (b_ - a_)) / ((b_ - a_) @ (b_ - a_)), 0, 1)
+    off = (A - a_ - along[:, None] * (b_ - a_)) / np.array((0.014, 0.022, 0.009))
+    hollow = np.exp(-(off * off).sum(1)) * (1 - 0.35 * along)
+    jaw_side = smooth(0.45, 0.85, np.abs(normal[:, 0])) * smooth(0.033, 0.048, A[:, 0]) * smooth(st[2] + 0.030, st[2] - 0.004, z) \
+        * smooth(chin[2] - 0.004, chin[2] + 0.022, z) * smooth(-0.030, -0.065, y)
+    under = smooth(-0.15, -0.60, normal[:, 2]) * smooth(chin[2] - 0.028, chin[2] - 0.004, z) \
+        * smooth(st[2] - 0.012, st[2] - 0.028, z) * smooth(-0.030, -0.065, y)
+    shade = np.clip(0.95 * hollow + 1.00 * jaw_side + 0.90 * under, 0, 1) * (1 - lipw)
+    col *= 1 - np.array(SHADE) * shade[:, None]
+    # roughness breaks up in patches of about a centimetre, +-0.08; only small spots get smoother
+    patch = vnoise(P, 0.0075, 21) - 0.5
+    ro = ro + np.where(patch > 0, 0.16, 0.10) * patch * above * (1 - lipw) * (1 - deep)
     col = rgb(SKIN_BASE) + (col - rgb(SKIN_BASE)) * above[:, None]
     color[head], rough[head] = col, ro
 
@@ -1402,7 +1435,11 @@ def shape_keys(F, body, surf, follow):
 
 # named mixes (documented in FACE.md)
 EXPRESSIONS = {
-    "neutral": {},
+    "neutral": {},           # the frozen shape itself
+    # the face at rest, "calm, present": lids a touch low, brows settled, one mouth corner barely up. The build and
+    # every clip start here; lay other expressions over it with `over()`
+    "calm": {"eyeBlinkLeft": 0.12, "eyeBlinkRight": 0.12, "browDownLeft": 0.30, "browDownRight": 0.30,
+             "mouthSmileLeft": 0.12, "mouthDimpleLeft": 0.10},
     "smile": {"mouthSmileLeft": 0.62, "mouthSmileRight": 0.52, "cheekSquintLeft": 0.75, "cheekSquintRight": 0.65,
               "eyeSquintLeft": 0.40, "eyeSquintRight": 0.36, "mouthDimpleLeft": 0.25, "mouthDimpleRight": 0.2},
     "grin": {"mouthSmileLeft": 0.85, "mouthSmileRight": 0.85, "mouthUpperUpLeft": 0.85, "mouthUpperUpRight": 0.85,
@@ -1430,6 +1467,19 @@ def pose(weights):
             if not b.name.endswith(("_mid", "_smile")) and b.name != "Basis":
                 b.value = weights.get(b.name, 0.0)
     bpy.context.view_layer.update()
+
+
+def over(expr, base=None):
+    """An expression on top of the resting face, as weights for `pose()`: value = base + (1 - base) * expression, so
+    nothing passes 1. Widened eyes take the resting lids back, raised inner brows take the resting frown back."""
+    w = dict(EXPRESSIONS["calm"] if base is None else base)
+    for side in ("Left", "Right"):
+        for key, by in (("eyeBlink" + side, "eyeWide" + side), ("browDown" + side, "browInnerUp")):
+            if key in w:
+                w[key] *= 1 - min(1.0, expr.get(by, 0.0))
+    for k, v in expr.items():
+        w[k] = w.get(k, 0.0) + (1 - w.get(k, 0.0)) * v
+    return w
 
 
 def gaze(yaw=0.0, pitch=0.0):
@@ -1501,3 +1551,21 @@ def build_face(body_obj, maps, keys=True):
     names = ["AV_Eye_L", "AV_Eye_R", "AV_Lashes", "AV_Brows", "AV_Teeth", "AV_Tongue"]
     tris = {n: sum(len(p.vertices) - 2 for p in bpy.data.objects[n].data.polygons) for n in names}
     return dict(tris=tris, total=sum(tris.values()), lid=F.lid, eye=F.eye)
+
+
+def main():
+    """Repaint the face textures from the released body without building it: body.blend is read, never saved.
+        avatar/scripts/blender.sh --python avatar/scripts/face.py [-- FOLDER]        (default avatar/textures)"""
+    import sys
+    global TEX
+    if "--" in sys.argv:
+        TEX = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+    os.makedirs(TEX, exist_ok=True)
+    work = os.path.join(ROOT, "avatar/work/body")
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(work, "body.blend"))
+    m = np.load(os.path.join(work, "body_maps.npz"))
+    build_face(bpy.data.objects["AV_Body"], dict(base_full=m["base_full"], styled_full=m["styled_full"]), keys=False)
+
+
+if __name__ == "__main__":
+    main()

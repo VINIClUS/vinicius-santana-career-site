@@ -42,8 +42,9 @@ Texturas: cerca de 2 MB no total. Nenhuma usa pixels de foto.
 |---|---|
 | Cor da íris, pupila, esclera | `eye_texture()`, `IRIS_R`, `PUPIL_R` |
 | Direção do olhar em repouso | `make_eye()` (`yaw`, `pitch`); `face.gaze(yaw, pitch)` em graus |
-| Sobrancelha (altura, espessura, comprimento) | `brow_shape()`, `BROW_IN`, `BROW_OUT`; fios em `brow_texture()` |
+| Sobrancelha (altura, espessura, comprimento) | `brow_ink()` (espessura pintada), `brow_shape()` (onde a faixa fica, gravado no `body.blend`), `BROW_IN`, `BROW_OUT` |
 | Cílios | `LID_LASH`, `make_lashes()` |
+| Laranja e sombra da parte de baixo do rosto | `ORANGE_CUT`, `SHADE`, fim de `paint_skin()` |
 | Pele, zonas, barba feita, lábios, pinta | `paint_skin()`, `SKIN_BASE`, `SKIN_ROUGH` |
 | Sombra de cabelo curto | `avatar/work/hair/scalp_mask.npz` (chave `density`, 0 a 1 por vértice base), `SCALP_STRENGTH` |
 | Dentes | `TEETH_EDGE` (bordo dos de cima, uma linha nivelada), `TOOTH_W`, `ARCH_*`, `CROWN`, `teeth_arches()`, `teeth_texture()` |
@@ -78,7 +79,27 @@ que o movem). `face.pose(pesos)` ajusta todas de uma vez.
 - `eyeBlinkLeft_smile`, `eyeBlinkRight_smile` (corpo e cílios): fecham a pálpebra numa linha só quando piscar e sorrir
   se somam. *Driver*: `eyeBlink · min(cheekSquint / w, 1)`, com `w` = 0,75 (esquerda) e 0,65 (direita), do mesmo lado.
 
-Misturas prontas em `face.EXPRESSIONS`: `neutral`, `smile`, `grin`, `wink`, `surprise`, `blink`, `jaw`, `viseme`.
+### Rosto em repouso: `calm`
+
+`face.EXPRESSIONS["calm"]` ("calmo, presente") é a base do build e de todos os clipes. `neutral` continua sendo a
+forma congelada, sem chave nenhuma.
+
+| Chave | Valor | Medida |
+|---|---|---|
+| `eyeBlinkLeft`, `eyeBlinkRight` | 0,12 | pálpebra de cima cerca de 1,1 mm (10% da abertura) |
+| `browDownLeft`, `browDownRight` | 0,30 | ponta interna da sobrancelha cerca de 1,1 mm |
+| `mouthSmileLeft`, `mouthDimpleLeft` | 0,12 e 0,10 | só o canto esquerdo sobe, cerca de 1,5 mm |
+
+Os `eyeBlink*_mid` seguem sozinhos por *driver* (na web, pela fórmula). Para somar uma expressão por cima use
+`face.over(expr)`: `valor = base + (1 − base) · expressão`; `eyeWide` devolve as pálpebras e `browInnerUp` devolve a
+testa franzida. `face.pose()` zera o que não recebe, então passar só a expressão apaga o repouso.
+
+`build.py` aplica `calm` depois do `rig.py`. O `body.blend` é salvo com o rosto neutro e não mudou.
+
+As texturas saem sem rodar `body.py`: `avatar/scripts/blender.sh --python avatar/scripts/face.py [-- PASTA]` lê o
+`body.blend` publicado sem salvá-lo.
+
+Misturas prontas em `face.EXPRESSIONS`: `calm`, `neutral`, `smile`, `grin`, `wink`, `surprise`, `blink`, `jaw`, `viseme`.
 
 Corretivas já dentro das chaves: lábio inferior em U na boca aberta, `viseme_O` arredondado, maçã do rosto e covinha no
 sorriso, arco do lábio que se abre no `mouthUpperUp`, pálpebras que contornam o globo.

@@ -20,6 +20,7 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import body_index
+import face
 import rig as R
 import studio
 from wardrobe import Fit, WARDROBE
@@ -165,6 +166,7 @@ def build(a):
 
     rig = bpy.data.objects["AV_Rig"]
     body = bpy.data.objects["AV_Body"]
+    face.pose(face.EXPRESSIONS["calm"])           # the resting face; clips move bones only, so it stays under them
     for o in [o for o in bpy.data.objects if "Placeholder" in o.name or o.name == "AV_Body_Cage"]:
         bpy.data.objects.remove(o)
     cage = bpy.data.meshes.get("AV_Body_Full")
