@@ -34,12 +34,12 @@ Só o atlas: `avatar/scripts/blender.sh --python avatar/scripts/hair_bake.py`.
 
 O arquivo do corpo é apenas lido. Saídas: `hair.blend` (os três objetos, texturas por caminho relativo),
 `hair.glb`, `hair_guides.json` (linhas centrais e larguras das mechas, para a escultura de 1M), `stats.json`,
-`sheet.png` (8 vistas), `layers.png`, `shading.png` (estúdio, luz dura lateral, contraluz), `reimport.png`.
+`sheet.png` (8 vistas; a regata só aparece na vista de topo, onde a pele coberta não existe), `layers.png`, `shading.png` (estúdio, luz dura lateral, contraluz), `reimport.png`.
 
 ## Camadas
 
 ```
-AV_Hair_Cards   degradê das laterais e nuca, costeletas, linha da testa, pontas das mechas, 18 fios soltos
+AV_Hair_Cards   degradê das laterais e nuca, costeletas, linha da testa e risca, pontas das mechas, 18 fios soltos
 AV_Hair_Locks   mechas modeladas: franja (frente), três níveis atrás, camada lateral, redemoinho, peças soltas
 AV_Hair_Base    casca: volume do topo e a espessura do degradê, a partir da borda (HEM)
 ```
@@ -57,11 +57,15 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 | Redemoinho | `K0–K9`, uma espiral horária, centro 10 mm à direita (`WHORL`) | emplumadas |
 | Atrás | `B1`, `B2`, `B3`, mais 13 nas frestas de `B1`/`B2` (`B?g`) com duas subpontas (`B?s`) em uma a cada duas | z≈1690–1745 |
 | Contorno | `X0–X5`, mechas finas levantadas; `X5` deitada | — |
-| Costeleta | casca + cards estreitos; 5 cards de 3 mm esfumam a borda de trás | base quadrada |
+| Costeleta | casca + cards estreitos; 5 cards de 3 mm esfumam a borda de trás; fios finos, quase paralelos à queda, cruzam os dois cortes (frente e trás) | base quadrada |
 | Sobre a orelha | arco arredondado da casca + cards | cards 7–9 mm acima do topo da orelha |
 | Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | cards até z≈1594 |
 
-Alturas medidas na cabeça de 26/12/2026 20:55.
+Alturas medidas na cabeça final (`body.blend` 2.0.0, hash `31dabd8a8506b83a`).
+
+- **Raiz da franja na risca:** a borda da casca fica recuada ~1,8 mm (irregular) sob os cards, e duas fileiras de fios
+  finos quebram a linha; sem isso o fim do alfa da casca aparece como uma fileira de dentes quadrados.
+- **Mechas vizinhas `B2e0`/`B2e1`:** cobrem as laterais de pontas que ficavam expostas por mais de 25 mm.
 
 ## Tabela do degradê
 
@@ -85,9 +89,9 @@ os cards têm 4–5 mm (8 nas outras), passo de 2,6° ±30 % e comprimentos desi
 | Objeto | Triângulos | Material |
 |---|---:|---|
 | `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
-| `AV_Hair_Locks` | ~14900 | `AVM_Hair` |
-| `AV_Hair_Cards` | ~4900 | `AVM_HairCards` |
-| **Total** | **~22600** (teto 25000) | |
+| `AV_Hair_Locks` | ~15000 | `AVM_Hair` |
+| `AV_Hair_Cards` | ~5600 | `AVM_HairCards` |
+| **Total** | **~23400** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 
@@ -243,7 +247,7 @@ Depois de mudar o corte ou a cabeça: rode `hair.py` e depois gere a cabeça de 
 ## Visualizador web
 
 `node avatar/work/hair/viewer/shot.mjs /avatar/work/hair/hair.glb` (depois de `viewer/head.py`) carrega o GLB em
-three.js no Chromium sem janela e salva cortes em `viewer/`; `viewer/cause.mjs` compara a nuca como está, sem AO,
+three.js no Chromium sem janela e salva cortes em `viewer/` (risca, costeleta, orelhas, nuca, têmpora, costas); `viewer/cause.mjs` compara a nuca como está, sem AO,
 sem a casca e sem luz. Os traços pretos do EEVEE (recorte da câmera) não aparecem ali. Apareciam outras marcas
 quase pretas entre os cards e sulcos na casca: era a oclusão da faixa da casca aplicada duas vezes (na cor e no
 ORM). A faixa agora tem a oclusão comprimida em torno da média (`hair_bake.py`); restam pontos escuros pequenos.

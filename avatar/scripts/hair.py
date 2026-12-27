@@ -238,8 +238,8 @@ REF_AZ = [0.0, 30.0, 84.37, 104.59, 180.0]      # 0, 30, front and back of the e
 # hem height u (0 = eye centre, 1 = top of the skull) against |az|: front hairline, temple recess, soft square
 # sideburn, arch over the ear, steep drop behind it, round turn into the nape
 HEM = [(0, .58), (8, .54), (18, .59), (32, .52), (44, .34), (54, .25), (58, .07), (61, -.155), (63, -.18), (70, -.18),
-       (73, -.14), (75.5, .02), (78, .10), (82, .170), (90, .174), (100, .168), (105, .12), (110, .0), (116, -.17), (122, -.30),
-       (130, -.38), (140, -.45), (150, -.52), (160, -.585), (170, -.625), (180, -.635)]
+       (73, -.14), (75.5, .02), (78, .10), (82, .170), (90, .174), (100, .168), (105, .12), (110, .0), (116, -.17), (122, -.32),
+       (130, -.40), (140, -.455), (150, -.52), (160, -.585), (170, -.625), (180, -.635)]
 # thickness in mm over the scalp, rows = elevation, columns = |az|
 AZ = (0, 30, 55, 80, 105, 140, 180)
 THICK = {90: (16, 17, 16, 15, 14, 13, 13),
@@ -330,7 +330,8 @@ def make_base(H, rows=18):
     jitter = np.random.default_rng(5)
     for az in azs:
         a = abs(az)
-        el_h = H.el_at(az, H.hem_z(az)) + float(jitter.uniform(-2.2, 2.2)) * smooth(50, 25, a)      # ragged forehead edge
+        # forehead: the shell stops short of the hairline, so that only cards draw the edge (its own end is square)
+        el_h = H.el_at(az, H.hem_z(az)) + (1.8 + float(jitter.uniform(-0.8, 0.8))) * smooth(50, 25, a)
         US.append([0.0])
         for j in range(1, rows + 1):
             v = j / rows
@@ -383,8 +384,8 @@ LOCKS = [
     # ---- left curtain, front to back
     ("L1", 22, 0, [(2, 41, -2), (13, 46, 11), (23, 35, 13), (21, 21, 8), (20, 7, 5)]),
     ("L2", 34, 12, [(2, 50, -2), (18, 55, 5.5), (34, 40, 15), (34, 23, 11), (29.5, 11, 8), (40.5, 0, 7)]),
-    ("L3", 30, -10, [(4, 63, -2), (22, 65, 6.5), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
-    ("L4", 17, 20, [(3, 48, -1), (24, 59, 10), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
+    ("L3", 30, -10, [(4, 63, -2), (22, 65, 1.0), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
+    ("L4", 17, 20, [(3, 48, -1), (24, 59, 5.0), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
     # ---- right curtain, a little flatter
     ("R1", 24, -6, [(-2, 40, -2), (-13, 45, 9), (-22, 34, 11), (-20, 21, 8), (-20, 7, 5)]),
     ("R2", 36, -12, [(-2, 51, -2), (-18, 55, 5.5), (-34, 40, 13), (-34, 23, 10), (-30, 9, 8), (-42, -4, 6)]),
@@ -470,7 +471,7 @@ def layered(H):
                 (12, 76, 50, 1751), (20, 79, 63, 1739), (40, 80, 74, 1752), (62, 79, 85, 1731),
                 (88, 77, 96, 1744), (112, 74, 108, 1729), (135, 72, 118, 1741))):
             add("U%s%d" % (tag, i), 20 + j(3), (side * raz, rel), side * (az + j(2)), z + j(2) + (side < 0) * 3,
-                (6.0 if side > 0 else 5.0), 2.5, side * 6, seg=12)
+                (6.0 if side > 0 else 5.0) - (2.8 if side > 0 and i == 0 else 0.0), 2.5, side * 6, seg=12)
     # temple: short pieces under the tail of the fringe, so that it joins the sideburn without a bare notch
     for side, tag in ((1, "l"), (-1, "r")):
         for i, (raz, rz, az, z) in enumerate(((30, 1737, 52, 1709), (38, 1737, 59, 1699), (46, 1736, 65, 1688))):
@@ -530,10 +531,13 @@ def layered(H):
         goal = (end + Vector((0.34 * side + 0.10, -0.10 * abs(side) - 0.05, 0.02))).normalized()
         across = start.cross(goal).normalized()
         pts = []
-        for t, lift in ((0.0, 0.0), (0.2, 2.6), (0.55, 3.2), (0.8, 2.6), (1.0, 1.0)):
+        for t, lift in ((0.0, 0.0), (0.2, 2.6 - 0.8 * (i > 2)), (0.55, 3.2 - 0.9 * (i > 2)), (0.8, 2.6 - 0.6 * (i > 2)), (1.0, 1.0)):
             d = (start.slerp(goal, t) + across * (0.09 * math.sin(math.pi * t))).normalized()
             pts.append((math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z)))), lift))
         out.append(("P%d" % i, (19 + j(1)) / WIDTH, float(rng.uniform(-12, 12)), pts, 10))
+    rng = np.random.default_rng(63)
+    for n, (az, z) in enumerate(((113, 1712), (-119, 1716))):
+        add("B2e%d" % n, 14.0, root_at(az, 1770), az + j(1), z + j(1), 3.6, 1.0, j(2), seg=8)
     return out
 
 
@@ -743,6 +747,36 @@ def make_cards(H, guides):
             for z1, z0 in ((top, (top + tip) / 2 - 2 * MM), ((top + tip) / 2 + 2 * MM, tip)):
                 pts = [place(side * (a + 0.6), z1, 0.25 + 0.1 * (k % 2)), place(side * a, z0, 0.45 + 0.1 * (k % 2))]
                 card(pts, 3.0, 2.4, 1, bow=0.2, gap=0.3)
+    # both sides of the sideburn are cut lines: fine hairs lie across them at uneven heights, so none runs straight
+    edge_tree = BVHTree.FromPolygons(V, F)
+    tuft = np.random.default_rng(79)
+    for side in (1, -1):
+        def side_hit(tree, y, z):
+            return tree.ray_cast(Vector((side * 0.3, y, z)), Vector((-side, 0, 0)))[0]
+
+        def at(y, z, lift):
+            skin = side_hit(H.bvh, y, z)
+            return None if skin is None else clear(H, skin + Vector((side * lift * MM, 0, 0)), lift * MM)
+
+        z = H.hem_z(side * H.wa(68.0)) + 1.5 * MM
+        stop = z + 24 * MM
+        y_front = H.C.y - 0.1 * math.cos(math.radians(H.wa(56.0)))       # forward of the sideburn
+        y_back = H.C.y - 0.1 * math.cos(math.radians(H.wa(88.0)))        # over the front of the ear
+        while z < stop:
+            for inward, ys in ((1, np.arange(y_back, y_front, -0.0008)), (-1, np.arange(y_front, y_back, 0.0008))):
+                # inward is +1 on the rear edge (towards the back of the head, out of the hair) and -1 on the front edge
+                y = next((y for y in ys if side_hit(edge_tree, y, z) is not None), None)
+                if y is None or abs(y - ys[0]) < 0.001:
+                    continue
+                # nearly parallel to the fall, or the pair of edges reads as a saw blade
+                over = tuft.uniform(1.6, 2.0) if tuft.random() < 0.1 else tuft.uniform(0.2, 1.5)
+                drop = tuft.uniform(8.0, 14.0)
+                tip = at(y + inward * over * MM, z - tuft.uniform(0.0, 3.0) * MM, 0.55)
+                root = at(y - inward * tuft.uniform(0.5, 1.5) * MM, z + drop * MM, 0.35)
+                if tip is not None and root is not None:
+                    card([root, root.lerp(tip, 0.5), tip], tuft.uniform(1.0, 1.8), 0.7, 0 if tuft.random() < 0.6 else 1,
+                         bow=0.1, gap=0.3)
+            z += tuft.uniform(1.0, 5.0) * MM
     # front hairline and part: short darker cards of uneven length crossing the edge of the base, skin between
     front = np.random.default_rng(77)
     for side in (1, -1):
@@ -752,6 +786,18 @@ def make_cards(H, guides):
             pts = [(side * max(0.5, az - 2), hem + 7, -0.4), (side * (az + 1.5), hem + 2.5, 0.9),
                    (side * (az + front.uniform(2, 5)), hem - front.uniform(1.0, 6.0), 0.7)]
             card(surface_path(H, pts, 3), front.uniform(4, 7), 3.0, 7)
+    # two more rows of fine hairs over that edge, offset and uneven, so that the forehead line breaks up
+    fine = np.random.default_rng(78)
+    for side in (1, -1):
+        for row, (start, step, root, lo, hi) in enumerate(((0.6, 2.5, 6.0, 0.3, 3.2), (1.9, 3.1, 4.0, -0.8, 1.8))):
+            az = start + (0.0 if side > 0 else 0.7)
+            while az < 40:
+                hem = H.hem_el(side * az)
+                lean = fine.uniform(-1.0, 3.0)
+                pts = [(side * max(0.3, az - 1), hem + root, -0.4), (side * (az + 0.3 * lean), hem + 1.8, 0.5 + 0.2 * row),
+                       (side * (az + lean), hem - fine.uniform(lo, hi), 0.45 + 0.2 * row)]
+                card(surface_path(H, pts, 2), fine.uniform(2.0, 3.4), 1.6, 7 if fine.random() < 0.4 else 1, bow=0.2, gap=0.3)
+                az += step * fine.uniform(0.7, 1.3)
     # lock ends: the card carries on where the lock stops
     for g in guides:
         name = g["name"]
@@ -1021,6 +1067,7 @@ def studio_setup():
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam.data.lens = 120
+    cam.data.clip_start, cam.data.clip_end = 0.8, 2.0          # a wide clip range gives EEVEE black dashes on the hair
     sys.path.insert(0, os.path.join(ROOT, "avatar/scripts"))
     import studio
     studio.setup(sc, samples=24)
@@ -1035,6 +1082,9 @@ def render(H, folder, views, size, dist=1.18):
     for name, az, el in VIEWS:
         if name not in views:
             continue
+        for o in bpy.data.objects:
+            if o.name.startswith("AV_Tank"):        # distracts in the head views; from the top the culled skin under it shows
+                o.hide_render = name != "top"
         d = v_az(az, el)
         cam.location = target + d * dist
         cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
