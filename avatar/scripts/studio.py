@@ -16,6 +16,10 @@ AMBIENT = ((0.66, 0.55, 0.50), 0.32)      # linear colour and strength of the li
 LAMPS = (("ST_key", (-0.42, 0.50, 0.76), 2.8, 55, (1.0, 0.955, 0.915)),
          ("ST_fill", (0.72, 0.02, 0.69), 1.0, 110, (0.95, 0.955, 1.0)),
          ("ST_rim", (0.74, 0.34, -0.58), 2.6, 14, (1.0, 0.72, 0.50)))
+# share of each lamp's specular: the fill laid a grey wedge over the eyes and the key a wide grey disc on the iris
+SPECULAR = {"ST_fill": 0.0, "ST_key": 0.12}
+# specular-only point of light from the key's side: the single catchlight in the eyes (too weak to mark anything else)
+CATCH = ("ST_catch", (-0.52, 0.42, 0.74), 0.75, 10, (1.0, 0.97, 0.94))
 
 
 def setup(scene, samples=64, transparent=False):
@@ -49,7 +53,7 @@ def aim(camera):
     """Create the lamps, or turn them to follow `camera`."""
     bpy.context.view_layer.update()
     basis = camera.matrix_world.to_3x3().normalized()     # columns: right, up, towards the viewer
-    for name, direction, energy, soft, colour in LAMPS:
+    for name, direction, energy, soft, colour in LAMPS + (CATCH,):
         o = bpy.data.objects.get(name)
         if o is None:
             light = bpy.data.lights.new(name, "SUN")
@@ -57,4 +61,8 @@ def aim(camera):
             light.shadow_maximum_resolution = 0.0004
             o = bpy.data.objects.new(name, light)
             bpy.context.scene.collection.objects.link(o)
+        o.data.specular_factor = SPECULAR.get(name, 1.0)
+        if name == CATCH[0]:
+            o.data.diffuse_factor = o.data.volume_factor = o.data.transmission_factor = 0.0
+            o.data.use_shadow = False
         o.rotation_euler = (basis @ Vector(direction)).to_track_quat("Z", "Y").to_euler()

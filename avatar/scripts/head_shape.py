@@ -226,8 +226,230 @@ def self_hidden(V, N, T, idx, reach=0.012):
     return out
 
 
+
+# ---------------------------------------------------------------- portrait refinement (numpy only)
+# Art direction over the fit (avatar/docs/FACE.md). Always applied to the stored fit, so it never stacks:
+#     python3 avatar/scripts/head_shape.py --refine [--out FILE]
+EYE_MORE = 0.028                # eyes and lids scaled again (EYE_GROW * this stays within 8 %)
+BASE_OBJ = os.path.join(ROOT, "avatar/work/blender_user/extensions/user_default/mpfb/data/3dobjs/base.obj")
+
+
+def g1(t):
+    return np.exp(-t * t)
+
+
+def base_faces():
+    out = []
+    for line in open(BASE_OBJ):
+        if line.startswith("f "):
+            f = [int(q.split("/")[0]) - 1 for q in line.split()[1:]]
+            if max(f) < N_BODY:
+                out.append(f)
+    return np.array(out)
+
+
+def vertex_normals(P, Q):
+    fn = np.cross(P[Q[:, 2]] - P[Q[:, 0]], P[Q[:, 3]] - P[Q[:, 1]])
+    n = np.zeros((N_BODY, 3))
+    for i in range(4):
+        np.add.at(n, Q[:, i], fn)
+    return n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+
+
+def relax(P, Q, w, iters):
+    e = np.unique(np.sort(np.r_[Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]], axis=1), axis=0)
+    deg = np.maximum(np.bincount(e.ravel(), minlength=N_BODY), 1)[:, None]
+    P = P.copy()
+    for _ in range(iters):
+        a = np.zeros((N_BODY, 3))
+        np.add.at(a, e[:, 0], P[e[:, 1]])
+        np.add.at(a, e[:, 1], P[e[:, 0]])
+        P[:N_BODY] += (a / deg - P[:N_BODY]) * (0.6 * w)[:, None]
+    return P
+
+
+def neighbours(Q, seeds, rings):
+    seen, out = set(seeds), [set(seeds)]
+    for _ in range(rings):
+        nxt = {int(v) for f in Q if out[-1] & set(map(int, f)) for v in f} - seen
+        seen |= nxt
+        out.append(nxt)
+    return out
+
+
+def refine(S, fit):
+    """`fit`: all vertices of the fitted head (metres). Returns (new positions, updated copies of the points)."""
+    P = fit.copy()
+    Q = base_faces()
+    c = S["eye"].astype(float)
+    R = float(S["eye_radius"])
+    eye_in = S["eye_inside"]
+    ears = np.zeros(len(P), bool)
+    ears[S["ears"]] = True
+    st, sub, chin = S["stomion"].astype(float), S["subnasale"].astype(float), S["chin"].astype(float)
+
+    def mir(P):                     # |x| coordinates and the side of every vertex
+        return np.abs(P[:, 0]), np.where(P[:, 0] < 0, -1.0, 1.0)
+
+    # ---- eyes: a touch larger, then the upper lid up (calm, not staring) and the lower lid up (warm)
+    ax, sx = mir(P)
+    cs = np.c_[sx * c[0], np.full(len(P), c[1]), np.full(len(P), c[2])]
+    w = smooth(0.031, 0.019, np.linalg.norm(P - cs, axis=1))
+    P = cs + (P - cs) * (1 + EYE_MORE * w)[:, None]
+    R_new = R * (1 + 0.6 * EYE_MORE)
+    lines = {}
+    for key in ("lid_up", "lid_lo"):
+        q = P[S[key]]
+        o = np.argsort(q[:, 0])
+        lines[key] = (q[o, 0], q[o, 2])
+    ax, sx = mir(P)
+    x, z = ax, P[:, 2]
+    zu, zl = np.interp(x, *lines["lid_up"]), np.interp(x, *lines["lid_lo"])
+    mid = 0.5 * (zu + zl)
+    front = smooth(c[1] + 0.004, c[1] - 0.001, P[:, 1])
+    front[N_BODY:] = 0
+    xc = x - c[0]                                                      # + towards the outer corner
+    X_ = (-0.0145, -0.008, -0.002, 0.003, 0.008, 0.0125, 0.0150)
+    amp_up = np.interp(xc, X_, (0.0, 0.00095, 0.00170, 0.00150, 0.00085, 0.00030, 0.0))
+    amp_lo = np.interp(xc, X_, (0.0, 0.00085, 0.00158, 0.00185, 0.00205, 0.00085, 0.0))
+    up = smooth(mid - 0.0008, mid + 0.0008, z)
+    wu = up * smooth(0.0095, 0.0006, z - zu) * front
+    wl = (1 - up) * smooth(0.0085, 0.0006, zl - z) * front
+    P[:, 2] += amp_up * wu + amp_lo * wl
+    # margins and lid skin ride the (slightly larger) eyeball
+    zu2, zl2 = zu + amp_up, zl + amp_lo
+    ride = np.maximum(smooth(0.0030, 0.0004, np.abs(P[:, 2] - zu2)), smooth(0.0030, 0.0004, np.abs(P[:, 2] - zl2))) * front
+    ride *= smooth(0.0175, 0.0125, np.abs(xc))
+    ride[eye_in] = 0
+    r2 = (R_new + 0.00065) ** 2 - (np.abs(P[:, 0]) - c[0]) ** 2 - (P[:, 2] - c[2]) ** 2
+    on = ride * smooth(0.000008, 0.000045, r2)
+    on[N_BODY:] = 0
+    margin = np.zeros(len(P), bool)
+    for key in ("lid_up", "lid_lo"):
+        margin[S[key]] = True
+    m_all = np.zeros(len(P))
+    for i in np.nonzero(margin)[0]:
+        j = np.argmin(np.linalg.norm(P[:N_BODY] - P[i] * (-1, 1, 1), axis=1))
+        m_all[i] = m_all[j] = 1
+    yb = c[1] - np.sqrt(np.maximum(r2, 0))
+    P[:, 1] = np.where(m_all > 0, P[:, 1] * (1 - on) + yb * on, np.minimum(P[:, 1], P[:, 1] * (1 - on) + yb * on))
+    # upper lid crease, and a soft low fold (not a bag) under the eye
+    over = smooth(0.0155, 0.008, np.abs(xc)) * front
+    P[:, 1] += 0.00045 * g1((P[:, 2] - zu2 - 0.0038) / 0.0016) * over
+    P[:, 1] -= 0.00035 * g1((P[:, 2] - zl2 + 0.0026) / 0.0017) * over
+    # socket skin stays behind the eyeball
+    for i in eye_in:
+        side = 1.0 if P[i, 0] > 0 else -1.0
+        v = P[i] - c * (side, 1, 1)
+        r = np.linalg.norm(v)
+        if v[1] < 0.004 and r > 1e-6:
+            P[i] = c * (side, 1, 1) + v / r * min(r, R_new - 0.0008)
+
+    # ---- lips: an M-shaped parting line, two peaks in the bow, fuller lower centre, corners a little up
+    ax, sx = mir(P)
+    dz = P[:, 2] - st[2]
+    front = smooth(st[1] + 0.034, st[1] + 0.022, P[:, 1])
+    zone = front * smooth(0.0155, 0.0060, np.abs(dz)) * smooth(0.033, 0.025, ax)
+    line = 0.00080 * g1((ax - 0.0085) / 0.0048) - 0.00050 * g1(ax / 0.0042) \
+        + 0.00135 * smooth(0.012, 0.0205, ax) * smooth(0.031, 0.023, ax)
+    bow = (0.00085 * g1((ax - 0.0062) / 0.0040) - 0.00055 * g1(ax / 0.0028)) * g1((dz - 0.0078) / 0.0032)
+    P[:, 2] += (line + bow) * zone
+    P[:, 1] += (-0.00105 * g1(ax / 0.0125) * g1((dz + 0.0062) / 0.0036)
+                - 0.00050 * g1(ax / 0.0060) * g1((dz - 0.0030) / 0.0028)
+                - 0.00035 * g1((ax - 0.0065) / 0.0045) * g1((dz - 0.0072) / 0.0026)) * zone
+    # soft fold between lip and chin
+    P[:, 1] += 0.00095 * g1(ax / 0.016) * g1((dz + 0.0185) / 0.0042) * front
+
+    # ---- cheeks: volume high and forward, a slight hollow below
+    n = np.zeros_like(P)
+    n[:N_BODY] = vertex_normals(P, Q)
+    ax, sx = mir(P)
+    A = np.c_[ax, P[:, 1], P[:, 2]]
+    skin = np.zeros(len(P))
+    skin[:N_BODY] = 1
+    skin[eye_in] = 0
+    skin[S["mouth_inside"]] = 0
+    hi = gauss(A, (0.042, -0.138, sub[2] + 0.010), (0.015, 0.028, 0.012)) * skin
+    low = gauss(A, (0.043, -0.118, st[2] + 0.001), (0.014, 0.030, 0.012)) * skin
+    P += n * (0.0014 * hi - 0.0009 * low)[:, None]
+    # ---- chin: narrower front, gentler lower edge
+    w = gauss(A, (0.026, chin[1] + 0.010, chin[2] + 0.004), (0.014, 0.026, 0.017)) * smooth(0.006, 0.018, ax)
+    P[:, 0] -= sx * 0.0027 * w
+    w = gauss(A, (0.012, chin[1], chin[2] - 0.001), (0.022, 0.020, 0.009))[:N_BODY]
+    P = relax(P, Q, 0.7 * w, 6)
+
+    # ---- nose: open oval nostrils (the three inner rings of MPFB's flat nostril cap) and a soft wing crease
+    for seed in (7158, int(np.argmin(np.linalg.norm(fit[:N_BODY] - fit[7158] * (-1, 1, 1), axis=1)))):
+        rings = neighbours(Q, [seed], 3)
+        for ring, (up_, back) in zip(rings, ((0.0064, 0.0012), (0.0058, 0.0010), (0.0036, 0.0006), (-0.0002, 0.0))):
+            ids = list(ring)
+            P[ids] += (0, back, up_)
+    ax, sx = mir(P)
+    A = np.c_[ax, P[:, 1], P[:, 2]]
+    wing = fit[int(S["wing"])].copy()
+    wing[0] = abs(wing[0])
+    d = np.linalg.norm((A - wing) * (1.0, 0.55, 1.0), axis=1)
+    crease = g1((d - 0.0062) / 0.0020) * smooth(wing[0] - 0.001, wing[0] + 0.004, ax) * skin
+    n[:N_BODY] = vertex_normals(P, Q)
+    P -= n * (0.00020 * crease)[:, None]
+
+    # ---- ears: no crease in the skull around them, a smoother concha
+    ear_pts = P[:N_BODY][ears[:N_BODY]]
+    near_ear = np.zeros(N_BODY)
+    cand = np.nonzero((np.abs(P[:N_BODY, 0]) > 0.045) & (P[:N_BODY, 2] > 1.62) & (P[:N_BODY, 2] < 1.76) & ~ears[:N_BODY])[0]
+    for i in cand:
+        dd = np.min(np.linalg.norm(ear_pts - P[i], axis=1))
+        near_ear[i] = smooth(0.022, 0.010, dd) * smooth(0.0015, 0.0050, dd)
+    near_ear *= smooth(1.645, 1.670, P[:N_BODY, 2])
+    P = relax(P, Q, near_ear, 40)
+    P = relax(P, Q, 0.35 * ears[:N_BODY], 2)
+
+    # helper geometry (teeth, lash and eye helpers) rides the skin near it
+    new = dict(S)
+    new["eye"] = c.copy()
+    new["eye_radius"] = R_new
+    for key in ("brow_inner", "brow_outer", "brow_lower", "nasion", "nose_tip", "subnasale", "stomion", "chin"):
+        p = S[key].astype(float)
+        d = np.linalg.norm(fit[:N_BODY] - p, axis=1)
+        near = np.argsort(d)[:4]
+        new[key] = p + (P[near] - fit[near]).mean(0)
+    return P, new
+
+
+def apply_refinement(path=OUT, out=None):
+    S = dict(np.load(path))
+    if "fit" not in S:                                   # first time: keep the plain fit beside the result
+        sys.exit("head_shape: %s has no stored fit; run --store-fit <body_maps.npz> once, or re-fit" % path)
+    fit = S["fit"].astype(float)
+    for k in [k for k in S if k.startswith("fit_")]:     # the points as fitted
+        S[k[4:]] = S[k]
+    P, new = refine(S, fit)
+    new["offset"] = (S["offset_fit"] + (P - fit)).astype(np.float32)
+    np.savez_compressed(out or path, **new)
+    print("refined", out or path, "max move mm", round(float(np.abs(P - fit).max()) * 1000, 2))
+
+
+POINTS = ("eye", "eye_radius", "brow_inner", "brow_outer", "brow_lower", "nasion", "nose_tip", "subnasale",
+          "stomion", "chin")
+
+
+def store_fit(path, full):
+    """Keep the plain fit (offsets, full positions, points) inside the npz, the input of every refinement."""
+    S = dict(np.load(path))
+    S["offset_fit"], S["fit"] = S["offset"], full.astype(np.float32)
+    for k in POINTS:
+        S["fit_" + k] = S[k]
+    np.savez_compressed(path, **S)
+
+
 # ---------------------------------------------------------------- fit
 def main():
+    if "--store-fit" in sys.argv:
+        store_fit(OUT, np.load(sys.argv[sys.argv.index("--store-fit") + 1])["styled_full"])
+        return
+    if "--refine" in sys.argv:
+        apply_refinement(OUT, sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
+        return
     import scipy.sparse as sp
     from scipy.sparse.linalg import spsolve
     from scipy.spatial import cKDTree
@@ -526,6 +748,8 @@ def main():
         eye_inside=np.array(sorted(eye_in)), mouth_inside=np.array(sorted(mouth_in)), ears=np.array(sorted(ear_all)),
         wing=int(d["wing"]))
     np.save(os.path.join(WORK, "fit_target.npy"), S[::6])
+    store_fit(OUT, full)
+    apply_refinement(OUT)
     print("eye centre", c_l.round(4), "radius", round(R, 4), "eye_in", len(eye_in), "mouth_in", len(mouth_in))
     print("top %.4f chin %.4f half width %.4f" % (X[:, 2].max(), X[menton, 2], np.abs(X[X[:, 2] > 1.55, 0]).max()))
     print("saved", OUT, os.path.getsize(OUT), "bytes")

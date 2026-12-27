@@ -64,7 +64,7 @@ def tube(V, F, A, pts, radii, rnd, u):
             F.append((a, a + k, a + k + 1, a + 1))
 
 
-def strip_strands(V, F, A, rng, y0, h, clumps, per_clump):
+def strip_strands(V, F, A, rng, y0, h, clumps, per_clump, radius=(1.6, 3.4)):
     """Opaque strip: clumps of strands running the whole width, gathering and parting on the way."""
     n = 48
     x = np.linspace(-24, N + 24, n)
@@ -79,15 +79,20 @@ def strip_strands(V, F, A, rng, y0, h, clumps, per_clump):
             y = centre + off * gather + amp * np.sin(phase + s * rng.uniform(3.0, 4.2)) + 2.0 * np.sin(
                 rng.uniform(0, 6.28) + s * 14)
             z = lift + rng.uniform(-4, 6) - (off / (h / clumps)) ** 2 * 8
-            r = rng.uniform(1.6, 3.4) * (1.0 - 0.45 * s ** 3)
+            r = rng.uniform(*radius) * (1.0 - 0.45 * s ** 3)
             tube(V, F, A, np.stack([x, y, np.full(n, z)], 1), r, rng.random(), s)
 
 
-def card_strands(V, F, A, rng, x0, kind):
+SPARSE = {0: 150, 1: 120}          # the hem tiles: strands they had when they were dense
+
+
+def card_strands(V, F, A, rng, x0, kind, count=None):
     """Card tile: dense at the root (left), strands of uneven length thinning to points."""
     # 0 stubble, 1 short, 2 medium (taper cards), 3-5 lock ends (gathering to a point), 6 flyaways, 7 forehead edge
-    count, spread, long = [(150, 116, .98), (120, 114, .98), (100, 112, .97), (55, 80, .98),
+    had = count
+    count, spread, long = [(38, 112, .98), (70, 112, .98), (100, 112, .97), (55, 80, .98),
                            (38, 70, .96), (46, 96, .9), (9, 30, .98), (112, 116, .95)][kind]
+    count = had or count
     kind = 2 if kind == 7 else kind
     gather = 0.06 if kind < 3 else 0.55
     n = 24
@@ -250,11 +255,16 @@ def bake(out):
     for y0, h in LOCK_STRIPS + [BASE_STRIP]:
         V, F, A = [], [], []
         plane(V, F, A, -20, y0, N + 20, y0 + h, 0.5)
-        strip_strands(V, F, A, rng, y0 + 6, h - 12, clumps=8, per_clump=26)
+        strip_strands(V, F, A, rng, y0 + 6, h - 12, clumps=8, per_clump=26,
+                      radius=(1.1, 3.3) if y0 == BASE_STRIP[0] else (1.6, 3.4))     # shell: 1 to 3, no ropes
         parts.append((V, F, A))
     for k in range(CARD_TILES):
         V, F, A = [], [], []
-        card_strands(V, F, A, rng, 256 * k, k)
+        if k in SPARSE:                                          # own generator; the shared one draws what it used to,
+            card_strands(V, F, A, np.random.default_rng(100 + k), 256 * k, k)
+            card_strands([], [], [], rng, 256 * k, k, count=SPARSE[k])           # so the later tiles do not change
+        else:
+            card_strands(V, F, A, rng, 256 * k, k)
         parts.append((V, F, A))
     normal, data = render_passes(parts)
 
@@ -266,6 +276,8 @@ def bake(out):
     ao = np.clip(1.0 + 2.6 * (height - blur(height, 7)) + 0.9 * (height - blur(height, 28)), 0.45, 1.0)
     ao = np.where(alpha > 0.02, ao, 1.0)
     ao[:BASE_STRIP[0]] = np.maximum(ao[:BASE_STRIP[0]], 0.86)         # deep AO on fine cards reads as black dashes
+    strip = slice(BASE_STRIP[0], BASE_STRIP[0] + BASE_STRIP[1])        # shell: its grooves read as black slivers in a web
+    ao[strip] = ao[strip].mean() + (ao[strip] - ao[strip].mean()) * 0.25    # viewer (AO in colour and ORM); same mean
     rnd, along = data[..., 1], data[..., 2]
     # strands keep their own values; only alpha-weighted so that card edges stay clean
     rnd = np.where(normal[..., 3] > 0.3, rnd, 0.5)
@@ -303,6 +315,7 @@ def bake(out):
     n[normal[..., 3] < 0.5] = (0, 0, 1)
     n = blur(n, 1, 1)
     n[..., :2] *= NORMAL_STRENGTH
+    n[BASE_STRIP[0]:BASE_STRIP[0] + BASE_STRIP[1], :, :2] *= 0.5 / NORMAL_STRENGTH      # quieter shell
     n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-9
 
     rough = np.clip(ROUGH_HI - (ROUGH_HI - ROUGH_LO) * blur(height, 3) * 1.6 + 0.04 * (rnd - 0.5), ROUGH_LO, ROUGH_HI)

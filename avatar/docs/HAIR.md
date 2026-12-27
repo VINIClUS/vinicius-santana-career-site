@@ -52,13 +52,16 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 |---|---|---|
 | Franja (az 0–50) | mechas `L1–L4`, `R1–R4`, fio `S1`, duas subpontas em `FL2 FL3 FR2 FR3` | altura dos olhos nas laterais |
 | Topo e crista lateral | `U` (7 por lado) sobre `M` (6 por lado) | `U` z1728–1760, `M` z1736–1754 |
-| Têmpora | `T` (3 por lado) sob o fim da franja | z1678–1696 |
+| Coroa única | `P0–P4`, da risca até o redemoinho, cobrindo o polo da casca | — |
+| Têmpora | `T` (3 por lado) sob o fim da franja | z1688–1709 |
 | Redemoinho | `K0–K9`, uma espiral horária, centro 10 mm à direita (`WHORL`) | emplumadas |
-| Atrás | `B1` (6), `B2` (7), `B3` (7), do nível de baixo para o de cima | z≈1690 / 1712 / 1737 |
-| Contorno | `X0–X5`, mechas finas levantadas na coroa e na crista | — |
-| Costeleta | casca + cards curtos | base z1662, quadrada e macia |
-| Sobre a orelha | arco da casca + cards | z1704 (cerca de 9 mm acima da orelha) |
-| Atrás da orelha e nuca | queda curta, curva para a nuca, U levemente afilado | casca z1609, cards até z1600 |
+| Atrás | `B1`, `B2`, `B3`, mais 13 nas frestas de `B1`/`B2` (`B?g`) com duas subpontas (`B?s`) em uma a cada duas | z≈1690–1745 |
+| Contorno | `X0–X5`, mechas finas levantadas; `X5` deitada | — |
+| Costeleta | casca + cards estreitos; 5 cards de 3 mm esfumam a borda de trás | base quadrada |
+| Sobre a orelha | arco arredondado da casca + cards | cards 7–9 mm acima do topo da orelha |
+| Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | cards até z≈1594 |
+
+Alturas medidas na cabeça de 26/12/2026 20:55.
 
 ## Tabela do degradê
 
@@ -73,16 +76,18 @@ Na lateral a casca é até 4 mm mais fina acima de 30 mm, porque as mechas somam
 para a espessura do topo (`THICK`) vem depois do último valor. Tesoura baixa, sem máquina zero.
 
 Os cards do degradê formam sete fileiras (`CARD_ROWS`: ponta acima da borda, comprimento, afastamento), com meia
-peça de deslocamento entre fileiras e direção para baixo e para trás.
+peça de deslocamento entre fileiras e direção para baixo e para trás. **Borda macia:** nas duas primeiras fileiras
+os cards têm 4–5 mm (8 nas outras), passo de 2,6° ±30 % e comprimentos desiguais; os tiles 0 e 1 do atlas são ralos
+(38 e 70 fios). O alfa é um corte duro, então é a geometria que faz a borda.
 
 ## Triângulos
 
 | Objeto | Triângulos | Material |
 |---|---:|---|
 | `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
-| `AV_Hair_Locks` | ~12000 | `AVM_Hair` |
-| `AV_Hair_Cards` | ~3980 | `AVM_HairCards` |
-| **Total** | **~18800** (teto 25000) | |
+| `AV_Hair_Locks` | ~14900 | `AVM_Hair` |
+| `AV_Hair_Cards` | ~4900 | `AVM_HairCards` |
+| **Total** | **~22600** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 
@@ -115,6 +120,7 @@ Tudo é escrito em coordenadas relativas à cabeça:
 | `SEG` | segmentos ao longo da mecha | 10–18 |
 | `make_base(rows)` | fileiras da casca | 16–20 |
 | `FRINGE` e nomes `B M U K` | mechas que recebem cards na ponta | |
+| `SCALP_*` | densidade e largura da máscara do couro cabeludo | |
 | `FLY` | fios soltos (raiz, ponta, `lift`) | 14–20; lift até 3, senão parecem arame |
 | `FADE` | graus de esmaecimento acima da borda da casca, por `az` | 5–30 (curto na testa, senão surge uma mancha clara na risca) |
 | `FADE_U` | U do atlas onde o esmaecimento começa; igual a `BASE_FADE` no bake | 0.7–0.85 |
@@ -220,17 +226,36 @@ contagem de vértices.
 | LOD1 | `SEG` menor, sem níveis `T`/`X` e sem fios soltos | 10000 |
 | LOD2 | casca + mechas fundidas, sem cards, atlas 512 | 4000 |
 
+## Sombra de cabelo curto na pele (`scalp_mask.npz`)
+
+Todo build completo grava `avatar/work/hair/scalp_mask.npz`, chave `density`: 19158 valores de 0 a 1, um por
+vértice base MPFB (ordem de `body_maps.npz` `styled_full`). `face.py` já lê o arquivo e escurece a pele em
+`0.55 * density ** 1.25` na próxima geração da cabeça.
+
+- na borda: 0,70 nas laterais e nuca (cerca de 35 % da tinta) e 0,45 na testa (cerca de 20 %);
+- para fora: zero em 13,5 mm (5 mm na testa); para dentro: 1 a partir de 6 mm;
+- orelhas (`head_shape.npz` `ears`), ajudantes MPFB e superfícies internas ficam em 0;
+- a distância é medida até a linha da borda no couro cabeludo, não só em altura;
+- a malha base tem espaçamento de cerca de 5–10 mm, então o degradê de 13,5 mm tem poucos passos.
+
+Depois de mudar o corte ou a cabeça: rode `hair.py` e depois gere a cabeça de novo.
+
+## Visualizador web
+
+`node avatar/work/hair/viewer/shot.mjs /avatar/work/hair/hair.glb` (depois de `viewer/head.py`) carrega o GLB em
+three.js no Chromium sem janela e salva cortes em `viewer/`; `viewer/cause.mjs` compara a nuca como está, sem AO,
+sem a casca e sem luz. Os traços pretos do EEVEE (recorte da câmera) não aparecem ali. Apareciam outras marcas
+quase pretas entre os cards e sulcos na casca: era a oclusão da faixa da casca aplicada duas vezes (na cor e no
+ORM). A faixa agora tem a oclusão comprimida em torno da média (`hair_bake.py`); restam pontos escuros pequenos.
+`viewer/` e `scalp_mask.npz` estão fora do git.
+
 ## Limites conhecidos
 
-- O degradê é de espessura: a pele quase não aparece entre os fios, e as fileiras de cards ainda se percebem de
-  perto na lateral e na nuca.
-- A base da costeleta tem cantos em degraus, com pequenos tocos de card.
-- Na cabeça nova, o contorno de trás fica 5–10 mm aquém das profundidades do cabeleireiro (só as alturas são
-  deslocadas pelos marcos) e a coroa foi baixada de propósito.
-- O centro do topo da casca ainda pode ler como um segundo redemoinho na vista de cima.
-- Os fios soltos aparecem pouco a 400 px.
-- Em contraluz o cabelo fica quase preto.
-- `audit/hemtest.py` é um protótipo que edita o código antigo por texto; não roda contra o `hair.py` atual.
+- A pele quase não aparece entre os fios; o degradê visual na pele depende da máscara ser pintada.
+- Atrás, parte da casca ainda aparece entre as mechas (13 % entre z1690 e 1760).
+- Os fios soltos aparecem pouco a 400 px; em contraluz o cabelo fica quase preto.
+- O contorno de trás fica aquém das profundidades do cabeleireiro da primeira rodada; a coroa foi baixada de propósito.
+- `audit/hemtest.py` edita o código antigo por texto; não roda contra o `hair.py` atual.
 - As mechas não têm ossos nem física.
 - `hair.blend` referencia `avatar/textures` por caminho relativo; mova os dois juntos.
 

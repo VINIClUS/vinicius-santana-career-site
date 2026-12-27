@@ -31,6 +31,10 @@ MM = 0.001
 TEXTURES = os.path.join(ROOT, "avatar/textures")
 
 
+def wrap(az):
+    return (az + 180.0) % 360.0 - 180.0
+
+
 def smooth(a, b, x):
     t = min(1.0, max(0.0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -96,9 +100,9 @@ class Head:
         measured above them, at the same depth. Gives ear top, lobe, front and back."""
         P = np.array([p[:] for p in co])
         above = P[(P[:, 2] > self.eye_z + 0.040) & (P[:, 2] < self.eye_z + 0.060)]
-        ys = np.arange(-0.10, 0.021, 0.005)
+        ys = np.arange(-0.046, 0.076, 0.005) + self.C.y
         side = np.array([np.abs(above[np.abs(above[:, 1] - y) < 0.006, 0]).max(initial=0.0) for y in ys])
-        ear = P[(P[:, 2] > self.eye_z - 0.075) & (P[:, 2] < self.eye_z + 0.030) & (P[:, 1] > -0.095) & (P[:, 1] < 0.005)]
+        ear = P[(P[:, 2] > self.eye_z - 0.075) & (P[:, 2] < self.eye_z + 0.030) & (P[:, 1] > self.C.y - 0.041) & (P[:, 1] < self.C.y + 0.059)]
         ear = ear[np.abs(ear[:, 0]) > np.interp(ear[:, 1], ys, side) + EAR_OUT]
         if len(ear) < 20:
             raise SystemExit("no ears found on AV_Body: check EAR_OUT")
@@ -113,8 +117,9 @@ class Head:
 
         front, rear = [], []
         for z in np.arange(self.z_knots[0] * MM + 0.004, self.z_knots[1] * MM - 0.002, 0.004):
-            for edge, ys, ref in ((front, np.arange(-0.066, -0.030, 0.001), -0.066),
-                                  (rear, np.arange(-0.015, -0.050, -0.001), -0.015)):
+            y0 = self.C.y
+            for edge, ys, ref in ((front, np.arange(-0.012, 0.024, 0.001) + y0, y0 - 0.012),
+                                  (rear, np.arange(0.039, 0.004, -0.001) + y0, y0 + 0.039)):
                 base = side_x(ref, z)
                 y = next((y for y in ys if side_x(y, z) > base + EAR_STEP), None)
                 if y is not None:
@@ -232,9 +237,9 @@ REF_AZ = [0.0, 30.0, 84.37, 104.59, 180.0]      # 0, 30, front and back of the e
 
 # hem height u (0 = eye centre, 1 = top of the skull) against |az|: front hairline, temple recess, soft square
 # sideburn, arch over the ear, steep drop behind it, round turn into the nape
-HEM = [(0, .58), (8, .54), (18, .59), (32, .52), (44, .34), (54, .25), (59, .07), (62, -.14), (66, -.19), (70, -.18),
-       (73, -.12), (76, .11), (81, .15), (86, .15), (96, .15), (104, .13), (110, .02), (116, -.17), (122, -.30), (130, -.37),
-       (140, -.43), (150, -.50), (160, -.57), (170, -.62), (180, -.63)]
+HEM = [(0, .58), (8, .54), (18, .59), (32, .52), (44, .34), (54, .25), (58, .07), (61, -.155), (63, -.18), (70, -.18),
+       (73, -.14), (75.5, .02), (78, .10), (82, .170), (90, .174), (100, .168), (105, .12), (110, .0), (116, -.17), (122, -.30),
+       (130, -.38), (140, -.45), (150, -.52), (160, -.585), (170, -.625), (180, -.635)]
 # thickness in mm over the scalp, rows = elevation, columns = |az|
 AZ = (0, 30, 55, 80, 105, 140, 180)
 THICK = {90: (16, 17, 16, 15, 14, 13, 13),
@@ -377,13 +382,13 @@ def surface(H, d):
 LOCKS = [
     # ---- left curtain, front to back
     ("L1", 22, 0, [(2, 41, -2), (13, 46, 11), (23, 35, 13), (21, 21, 8), (20, 7, 5)]),
-    ("L2", 34, 12, [(2, 50, -2), (18, 55, 9), (34, 40, 15), (34, 23, 11), (29.5, 11, 8), (40.5, 0, 7)]),
-    ("L3", 30, -10, [(4, 63, -2), (22, 65, 10), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
+    ("L2", 34, 12, [(2, 50, -2), (18, 55, 5.5), (34, 40, 15), (34, 23, 11), (29.5, 11, 8), (40.5, 0, 7)]),
+    ("L3", 30, -10, [(4, 63, -2), (22, 65, 6.5), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
     ("L4", 17, 20, [(3, 48, -1), (24, 59, 10), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
     # ---- right curtain, a little flatter
     ("R1", 24, -6, [(-2, 40, -2), (-13, 45, 9), (-22, 34, 11), (-20, 21, 8), (-20, 7, 5)]),
-    ("R2", 36, -12, [(-2, 51, -2), (-18, 55, 9), (-34, 40, 13), (-34, 23, 10), (-30, 9, 8), (-42, -4, 6)]),
-    ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 10), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
+    ("R2", 36, -12, [(-2, 51, -2), (-18, 55, 5.5), (-34, 40, 13), (-34, 23, 10), (-30, 9, 8), (-42, -4, 6)]),
+    ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 6.5), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
     ("R4", 16, -24, [(-3, 47, -1), (-22, 52, 9), (-40, 35, 10), (-47, 18, 11), (-42, 6, 8)]),
     # the one loose strand: from the part down across the right of the forehead, ending above the brow
     ("S1", 4.2, 20, [(3, 42, 0), (-2, 35, 7), (-9, 26, 5), (-10, 17, 4), (-5, 11, 4)]),
@@ -484,7 +489,9 @@ def layered(H):
     # a few lifted pieces that break the outline of the crown and ridge
     for i, (az, el, az2, el2) in enumerate(((150, 66, 122, 54), (-158, 68, -128, 57), (-178, 50, 172, 36),
                                             (70, 68, 96, 56), (-76, 66, -102, 53), (30, 80, 62, 68))):
-        pts = [(az, el, 2.0), ((az + az2) / 2, (el + el2) / 2 + 1, 6.0), (az2, el2, 6.5)]
+        d_az = (az2 - az + 180.0) % 360.0 - 180.0                       # the short way round
+        low = 2.5 if i == 5 else 6.0                                      # X5 lies down on the hair
+        pts = [(az, el, 2.0), (az + d_az / 2, (el + el2) / 2 + 1, low), (az + d_az, el2, low + (0.0 if i == 5 else 0.5))]
         out.append(("X%d" % i, 6.5 / WIDTH, float(rng.uniform(-30, 30)), pts, 8))
     # crown: one clockwise spiral from the whorl
     W = v_az(*WHORL)
@@ -500,6 +507,33 @@ def layered(H):
             d = W * math.cos(rho) + (e1 * math.cos(phi) + e2 * math.sin(phi)) * math.sin(rho)
             pts.append((math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z)))), lift))
         out.append(("K%d" % i, (17 + j(2)) / WIDTH, float(rng.uniform(-15, 15)), pts, 10))
+
+    rng = np.random.default_rng(61)                                       # j() and add() draw from this now
+    # back: a second set in the gaps of the two lower tiers, every second one with two finer points
+    for n, (tier, az, z, root_z) in enumerate((
+            (1, 134, 1697, 1752), (1, 149, 1701, 1754), (1, 163, 1696, 1753), (1, 178, 1702, 1755), (1, -167, 1697, 1753),
+            (1, -153, 1701, 1754), (1, -138, 1696, 1752),
+            (2, 127, 1720, 1778), (2, 146, 1724, 1780), (2, 166, 1719, 1779), (2, -175, 1725, 1781), (2, -155, 1720, 1779),
+            (2, -136, 1724, 1778))):
+        width = 23.5 + j(0.5)
+        add("B%dg%02d" % (tier, n), width, root_at(az - 5 + j(2), root_z), az + j(2), z + j(2), 2.6 if tier == 1 else 4.0,
+            1.0 + j(0.4), j(3))
+        if n % 2 == 0:
+            for k, side in enumerate((-1, 1)):
+                add("B%ds%02d%d" % (tier, n, k), 7.5, root_at(az - 2, (z + root_z) / 2), az + side * 6 + j(1),
+                    z + 4 + 5 * k + j(1), 2.6 if tier == 1 else 3.8, 0.9, 0.0, seg=6)
+    # one crown: from the part over the top of the head, turning into the spiral, over the pole of the shell
+    end = v_az(*WHORL)
+    for i, (x0, y0) in enumerate(((-13, -76), (-7, -66), (0, -80), (7, -68), (13, -74))):
+        start = (Vector((x0 * MM, H.C.y + (y0 + 54) * MM, H.top)) - H.C).normalized()
+        side = (i - 2) / 2.0
+        goal = (end + Vector((0.34 * side + 0.10, -0.10 * abs(side) - 0.05, 0.02))).normalized()
+        across = start.cross(goal).normalized()
+        pts = []
+        for t, lift in ((0.0, 0.0), (0.2, 2.6), (0.55, 3.2), (0.8, 2.6), (1.0, 1.0)):
+            d = (start.slerp(goal, t) + across * (0.09 * math.sin(math.pi * t))).normalized()
+            pts.append((math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z)))), lift))
+        out.append(("P%d" % i, (19 + j(1)) / WIDTH, float(rng.uniform(-12, 12)), pts, 10))
     return out
 
 
@@ -541,7 +575,7 @@ def make_locks(H, under_base):
             p0 = path[i] + B * (SWAY.get(name, 3.0 if li % 2 else -3.0) * MM * H.k * math.sin(2 * math.pi * x) * (1 - 0.3 * x))
             a = math.radians(twist) * math.sin(math.pi * x)
             N, B = N * math.cos(a) + B * math.sin(a), B * math.cos(a) - N * math.sin(a)
-            w = min(MAX_WIDTH, width * WIDTH) * MM * H.k / 2 * (0.55 + 0.45 * smooth(0.0, 0.3, x)) * (1 - BLUNT.get(name, 0.88) * smooth(0.55, 1.0, x) ** 1.3)
+            w = min(MAX_WIDTH, width * WIDTH) * MM * H.k / 2 * (0.55 + 0.45 * smooth(0.0, 0.3, x)) * (1 - BLUNT.get(name, 0.65 if name[0] == "B" else 0.88) * smooth(0.55, 1.0, x) ** 1.3)
             dome = min(0.36 * w + 0.6 * MM, 6.5 * MM)
             sink = smooth(0.0, 0.18, x)                  # the root is buried
             ring = []
@@ -593,7 +627,7 @@ def make_locks(H, under_base):
 
 CARD_SEG = 4
 # taper cards, one row each: (tip mm above the hem, length mm, lift mm); row 0 runs past the hem instead
-CARD_ROWS = [(0.0, 4.0, 0.15), (0.5, 7.0, 0.2), (4.0, 12.0, 0.25), (9.0, 15.0, 0.3), (15.0, 19.0, 0.35),
+CARD_ROWS = [(0.0, 5.0, 0.15), (-2.0, 9.0, 0.2), (4.0, 12.0, 0.25), (9.0, 15.0, 0.3), (15.0, 19.0, 0.35),
              (26.0, 19.0, 0.4), (39.0, 20.0, 0.45)]
 FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5")
 OTHER_TIPS = ("L6", "R6", "CL", "CR", "TL", "TR", "B1", "B2", "B3", "B4", "B5", "B6")
@@ -649,14 +683,14 @@ def make_cards(H, guides):
         d = v_az(az, H.el_at(az, z))
         return clear(H, H.C + d * (surface(H, d) + lift * MM), lift * MM)
 
-    over = [(45, 4.0), (62, 4.5), (82, 5.0), (104, 5.0), (125, 2.5), (148, 3.0), (170, 6.0), (180, 6.0)]      # mm past the hem
+    over = [(45, 4.0), (62, 4.5), (80, 2.5), (105, 2.5), (125, 2.5), (148, 3.0), (170, 5.0), (180, 5.0)]      # mm past the hem
     for side in (1, -1):
         k = 0
         for row, (tip_dz, length, lift) in enumerate(CARD_ROWS):
             a = H.wa(56.0) + (row % 2) * 2.5 + (0.0 if side > 0 else 1.3)
-            while a < 180.0:
+            while a < 184.0:                                       # the last cards cross the centre of the nape
                 b = smooth(112, 148, a)
-                step = 4.3 * rng.uniform(0.85, 1.15) * (1.0 + 0.25 * (row > 2))
+                step = (2.6 if row < 2 else 4.3) * rng.uniform(0.7, 1.3) * (1.0 + 0.25 * (row > 2))
                 top_dz = tip_dz + length
                 if top_dz > 46 + 20 * b:                          # the side taper is shorter than the nape's
                     a += step
@@ -683,10 +717,12 @@ def make_cards(H, guides):
                 level = 0.25 + 0.06 * row + 0.12 * (k % 2)
                 for i in range(n + 1):
                     x = i / n
-                    az = min(180.0, a - shift * (1 - x))
-                    pts.append(place(side * az, H.hem_z(side * (a if edge else az)) + (tdz + L * (1 - x)) * MM * H.k, level + 0.2 * x))
+                    az = a - shift * (1 - x)
+                    zaz = wrap(side * (a if edge else az))
+                    pts.append(place(side * az, H.hem_z(zaz) + (tdz + L * (1 - x)) * MM * H.k, level + 0.2 * x))
                 tile = 0 if L < 7 else (1 if L < 11 else 2)
-                card(pts, 8.5, 7.5, tile, bow=0.0, gap=level)
+                w = (4.0 if edge else 5.0) if row < 2 else 8.0
+                card(pts, w, w * 0.8, tile, bow=0.0, gap=level)
                 a += step
     # sideburn and temple: a soft front edge of short cards leaning back into the shell
     for side in (1, -1):
@@ -695,8 +731,18 @@ def make_cards(H, guides):
             a = a0 + (H.wa(66.0) - a0) * (k + 0.5) / 11 + rng.uniform(-1, 1)
             for dz in (2.0 + rng.uniform(0, 3), 12.0 + rng.uniform(0, 4)):
                 z = H.hem_z(side * a) + dz * MM
-                pts = [place(side * (a + 4.5), z + 7 * MM, 0.2), place(side * (a - 0.5), z - rng.uniform(1, 4) * MM, 0.5)]
-                card(pts, 7.0, 5.0, 0 if dz < 8 else 1, bow=0.3, gap=0.25)
+                pts = [place(side * (a + 1.5), z + 7 * MM, 0.2), place(side * a, z - rng.uniform(1, 4) * MM, 0.5)]
+                card(pts, 4.0, 3.0, 0 if dz < 8 else 1, bow=0.3, gap=0.25)
+        feather = np.random.default_rng(41 + side)
+        for k, ref in enumerate((73.8, 74.6, 75.4, 76.2, 77.0)):              # rear edge, where the hem jumps
+            a = H.wa(ref)
+            low = H.hem_z(side * H.wa(72.0))
+            high = H.hem_z(side * H.wa(84.0))
+            top = high + 2 * MM
+            tip = low + (high - low) * (k + 0.5) / 5.5 - feather.uniform(1, 4) * MM
+            for z1, z0 in ((top, (top + tip) / 2 - 2 * MM), ((top + tip) / 2 + 2 * MM, tip)):
+                pts = [place(side * (a + 0.6), z1, 0.25 + 0.1 * (k % 2)), place(side * a, z0, 0.45 + 0.1 * (k % 2))]
+                card(pts, 3.0, 2.4, 1, bow=0.2, gap=0.3)
     # front hairline and part: short darker cards of uneven length crossing the edge of the base, skin between
     front = np.random.default_rng(77)
     for side in (1, -1):
@@ -713,7 +759,7 @@ def make_cards(H, guides):
         W = g["widths"]
         if name in FRINGE:
             layers = ((-6, 10.0, 0.62, 0.2), (-4, 5.0, 0.42, 1.2))
-        elif name[0] in "BMUKT":
+        elif name[0] in "BMUKT" and not name[2:].startswith("s"):
             layers = ((-5, 8.0, 0.62, 0.3),)
         else:
             continue
@@ -906,6 +952,58 @@ def check(H, objs, textures):
     out["width_mm"] = round(1000 * (max(p.x for p in co) - min(p.x for p in co)), 1)
     out["above_skull_mm"] = round(1000 * (max(p.z for p in co) - H.top), 1)
     return out
+
+
+# ================================================================ short-hair shadow for the skin
+# Cards are hard cut-outs and cannot fade, so the face module paints the fade on the scalp from this mask:
+# density 0..1 per base MPFB vertex (body_maps.npz styled_full, metres). face.py darkens by 0.55 * density ** 1.25.
+
+SCALP_HEM, SCALP_HEM_FRONT = 0.70, 0.45      # density at the hem: about 35 % and 20 % of the paint
+SCALP_FADE, SCALP_FADE_FRONT = 13.5, 5.0     # mm past the hem down to nothing
+SCALP_IN = 6.0                               # mm inside the hem up to full
+
+
+def scalp_density(H, V, ears):
+    """V: (n, 3) base vertex positions in metres -> density per vertex."""
+    azs = np.arange(-180.0, 180.01, 0.5)
+    line = []
+    for a in azs:
+        d = v_az(a, H.hem_el(a))
+        line.append(H.C + d * H.skin_r(d))
+    pts = []
+    for p, q in zip(line, line[1:]):                                     # the hem drops steeply in places
+        n = max(1, int((q - p).length / (0.7 * MM)))
+        pts += [p.lerp(q, i / n) for i in range(n)]
+    pts = np.array([p[:] for p in pts])
+    out = np.zeros(len(V))
+    for i, v in enumerate(V):
+        if i >= 13380 or i in ears or not (H.eye_z - 0.11 < v[2] < H.top + 0.01):
+            continue
+        p = Vector(v)
+        r = (p - H.C).length
+        d = (p - H.C) / r
+        if r > 0.16 or abs(r - H.skin_r(d)) > 0.012:     # inner surfaces, shoulders; the cage stands proud of the skin
+            continue
+        az = math.degrees(math.atan2(d.x, -d.y))
+        el = math.degrees(math.asin(max(-1.0, min(1.0, d.z))))
+        dist = float(np.sqrt(((pts - v) ** 2).sum(1).min())) / MM
+        front = 1.0 - smooth(40, 60, abs(az))
+        level = SCALP_HEM + (SCALP_HEM_FRONT - SCALP_HEM) * front
+        if el > H.hem_el(az):
+            out[i] = level + (1.0 - level) * smooth(0.0, SCALP_IN, dist)
+        else:
+            fade = SCALP_FADE + (SCALP_FADE_FRONT - SCALP_FADE) * front
+            out[i] = level * (1.0 - smooth(0.0, fade, dist))
+    return out
+
+
+def save_scalp_mask(H, path):
+    maps = np.load(os.path.join(ROOT, "avatar/work/body/body_maps.npz"))
+    V = np.asarray(maps["styled_full"], float)
+    ears = set(np.load(os.path.join(ROOT, "avatar/data/head_shape.npz"))["ears"].tolist())
+    d = scalp_density(H, V, ears)
+    np.savez_compressed(path, density=d.astype(np.float32))
+    return dict(vertices=len(d), painted=int((d > 0.01).sum()), full=int((d > 0.99).sum()), ears_excluded=len(ears))
 
 
 # ================================================================ renders
@@ -1193,6 +1291,7 @@ def main():
         compose(os.path.join(out, "sheet.png"), [final[i:i + 4] for i in range(0, len(final), 4)], 400)
         layer_sheet(H, objs, renders, out)
         shading_sheet(H, renders, out)
+    stats["scalp_mask"] = save_scalp_mask(H, os.path.join(out, "scalp_mask.npz"))
     glb = os.path.join(out, "hair.glb")
     stats["glb"] = export_glb(objs, glb)
     stats["textures_bytes"] = {f: os.path.getsize(os.path.join(TEXTURES, f))
