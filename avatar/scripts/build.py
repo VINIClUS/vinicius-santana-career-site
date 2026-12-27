@@ -4,7 +4,7 @@
                                                               [--no-transfer] [--body body.blend]
 
 Writes avatar/work/assembly/avatar.blend: the frozen body 2.1.0 with face, on AV_Rig 1.0, hair, one outfit, the
-`cor_*` correctives (on the body and, unless --no-transfer, on the garments), hidden skin for that outfit (a Mask
+`cor_*` correctives (on the body; on the garments their own keys, or the body's transferred unless --no-transfer), hidden skin for that outfit (a Mask
 modifier, so no vertex of AV_Body is deleted or renumbered), studio lights, cameras and the clips as actions.
 The garments' own pose keys (sit, stride, ...) are kept at 0: nothing drives them yet.
 
@@ -220,12 +220,15 @@ def build(a):
             if manifest["body"]["built_on"] != hashlib.sha256(styled.astype(np.float32).tobytes()).hexdigest():
                 stale.append(gid)
 
+    # a garment that ships its own cor_* keys (smoothing and remainder inside) keeps them; the others take the body's
     moved = {}
-    if not a.no_transfer:
-        import correctives
-        for o in garments:
+    for o in garments:
+        if o.data.shape_keys and any(k.name.startswith("cor_") for k in o.data.shape_keys.key_blocks):
+            moved[o.name] = "own keys"
+        elif not a.no_transfer:
+            import correctives
             moved[o.name] = correctives.transfer(o)
-        R.corrective_drivers(rig)
+    R.corrective_drivers(rig)
     n_hidden = hidden_skin(body, maps, [i["id"] for i in outfit["items"]])
 
     # clips: the actions only, by name
@@ -335,7 +338,7 @@ def main():
     ap.add_argument("--outfit", default="default")
     ap.add_argument("--body", default=str(WORK / "body" / "body.blend"))
     ap.add_argument("--out", default=str(WORK / "assembly" / "avatar.blend"))
-    ap.add_argument("--no-transfer", action="store_true", help="do not give the garments the body's cor_* keys")
+    ap.add_argument("--no-transfer", action="store_true", help="do not transfer the body's cor_* keys to garments that lack their own")
     build(ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
 
 
