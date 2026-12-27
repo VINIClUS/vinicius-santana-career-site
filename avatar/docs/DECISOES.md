@@ -90,3 +90,7 @@ Ainda não escolhida. As fichas usam `LicenseRef-Avatar-Project` até o dono do 
 - **Dobras:** modeladas. O teste com Blender Cloth não gerou vincos úteis e foi descartado.
 - **Segunda peça:** camiseta CC0 de Elvaerwyn (pacote shirts01 do MakeHuman), com pintura própria, para provar que o processo serve a peças de biblioteca.
 - **Mangas longas:** ainda não suportadas, porque `wardrobe.py` zera os pesos do antebraço. É o próximo ajuste antes de moletons e camisas.
+
+## Andar: captura real no lugar da versão procedural
+
+O auditor comparou as duas no mesmo esqueleto: captura 7, procedural 5,5. A captura do 100STYLE (CC BY 4.0, crédito a Ian Mason obrigatório) foi mantida na velocidade própria, 0,94 m/s. A meta anterior de 1,2 m/s era nossa e foi retirada, porque esticar o ciclo o estragava. Não há mistura das duas versões.
