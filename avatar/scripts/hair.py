@@ -252,6 +252,7 @@ THICK = {90: (16, 17, 16, 15, 14, 13, 13),
          -10: (1, 3, 3, 3, 3, 4, 5),
          -45: (1, 2, 2, 2, 2, 2, 3)}
 FULLER_LEFT = 1.07
+PART_X = 8 * MM                  # the part lies this far to his right of the middle
 
 
 def thickness(H, az, el, x):
@@ -263,7 +264,7 @@ def thickness(H, az, el, x):
     if az > 0:
         h *= 1.0 + (FULLER_LEFT - 1.0) * smooth(5, 40, a)
     front = 1.0 - smooth(100, 150, a)
-    h *= 1.0 - 0.32 * math.exp(-(x / (9 * MM)) ** 2) * front * smooth(35, 55, el)       # the part
+    h *= 1.0 - 0.32 * math.exp(-((x + PART_X) / (9 * MM)) ** 2) * front * smooth(35, 55, el)       # the part
     return h * MM * H.k
 
 
@@ -334,6 +335,8 @@ def make_base(H, rows=18):
         a = abs(az)
         # forehead: the shell stops short of the hairline, so that only cards draw the edge (its own end is square)
         el_h = H.el_at(az, H.hem_z(az)) + (1.8 + float(jitter.uniform(-0.8, 0.8))) * smooth(50, 25, a)
+        if 56 < a < 76:                                           # sideburn foot: only strands draw it
+            el_h = H.el_at(az, H.hem_z(az) + (11.0 + float(jitter.uniform(-2.5, 2.5))) * MM)
         US.append([0.0])
         for j in range(1, rows + 1):
             v = j / rows
@@ -383,24 +386,24 @@ def surface(H, d):
 # az signed: + his left, - his right. width in mm is the widest point. twist in degrees turns the section.
 
 LOCKS = [
-    # ---- left curtain, front to back
-    ("L1", 22, 0, [(2, 41, -2), (13, 46, 11), (23, 35, 13), (21, 21, 8), (20, 7, 5)]),
-    ("L2", 34, 12, [(2, 50, -2), (18, 55, 5.5), (34, 40, 15), (34, 23, 11), (29.5, 11, 8), (40.5, 0, 7)]),
-    ("L3", 30, -10, [(4, 63, -2), (22, 65, 1.0), (37, 46, 11), (42, 29, 9), (46, 12, 7), (51, -3, 6)]),
-    ("L4", 17, 20, [(3, 48, -1), (24, 59, 5.0), (52, 46, 11), (67, 30, 10), (64, 17, 4)]),
-    # ---- right curtain, a little flatter
-    ("R1", 24, -6, [(-2, 40, -2), (-13, 45, 9), (-22, 34, 11), (-20, 21, 8), (-20, 7, 5)]),
-    ("R2", 36, -12, [(-2, 51, -2), (-18, 55, 5.5), (-34, 40, 13), (-34, 23, 10), (-30, 9, 8), (-42, -4, 6)]),
-    ("R3", 26, 14, [(-4, 66, -2), (-23, 64, 6.5), (-36, 45, 11), (-41, 28, 9), (-46, 12, 7), (-52, -1, 5)]),
-    ("R4", 16, -24, [(-3, 47, -1), (-22, 52, 9), (-40, 35, 10), (-47, 18, 11), (-42, 6, 8)]),
-    # the one loose strand: from the part down across the right of the forehead, ending above the brow
-    # first of three fine strands on one path (the other two are STRAYS)
-    ("S1", 1.55, 20, [(3, 42, 0), (-2, 35, 7), (-9, 26, 5), (-10, 17, 4), (-5.5, 11.5, 4)]),
+    # ---- the fringe: from a part 8 mm to his right of the middle, the mass sweeps to HIS LEFT down to the brow and the
+    # outer eye corner, in overlapping locks of different lengths (L1-L4, and R1, the short one that closes the middle)
+    ("L1", 27, 4, [(-6, 44, -2), (-1, 38, 10), (4, 28, 11), (9, 19, 10), (13, 11, 8), (17, 4, 6)]),
+    ("L2", 32, 10, [(-6, 54, -2), (4, 48, 10), (15, 34, 14), (22, 22, 12), (27, 11, 9), (31, 2, 7)]),
+    ("L3", 30, -10, [(-7, 65, -2), (10, 62, 6), (26, 45, 13), (37, 28, 11), (43, 12, 8), (46, -4, 6)]),
+    ("L4", 20, 18, [(-6, 74, -1), (26, 71, 6), (54, 52, 11), (68, 32, 9), (67, 14, 4)]),
+    ("R1", 18, -4, [(-9, 45, -2), (-6, 41, 7), (-1, 32, 9), (5, 23, 8), (11, 16, 6)]),
+    # ---- his right side, lighter and shorter: swept back off the forehead
+    ("R2", 25, -12, [(-10, 55, -2), (-17, 50, 6), (-28, 43, 9), (-40, 33, 8), (-49, 23, 6)]),
+    ("R3", 24, 14, [(-10, 66, -2), (-27, 63, 6), (-42, 49, 10), (-52, 36, 8), (-60, 23, 5)]),
+    ("R4", 17, -20, [(-10, 49, -1), (-19, 52, 8), (-33, 42, 8), (-46, 31, 7), (-56, 21, 5)]),
+    # first of three loose strands over the forehead, each of its own length (the other two are STRAYS)
+    ("S1", 2.7, 8, [(-6, 47, -3), (-3, 39, 5), (2, 29, 8), (4, 17, 7), (0, 1, 6)]),
 ]
-# the other two, with uneven ends, so that it reads as loose hair and not as one solid hook. They are built after every
-# other lock: a lock's place in the list picks its atlas strip, so nothing may be inserted before the layered ones.
-STRAYS = [("S1b", 1.35, -10, [(2, 43, 0), (-3.5, 36, 6), (-11, 27, 4.5), (-12.5, 20, 3.5), (-10.5, 15, 3.5)], 12),
-          ("S1c", 1.25, 30, [(4, 41, 0), (-0.5, 34, 7.5), (-7, 25, 5.8), (-7.5, 16, 4.8), (-2.5, 13.5, 5)], 12)]
+# built after every other lock: a lock's place in the list picks its atlas strip, so nothing may be inserted before the
+# layered ones
+STRAYS = [("S1b", 2.4, -8, [(-9, 45, 0), (-7, 37, 8), (-9, 29, 8), (-15, 22, 7), (-17, 13, 6)], 16),
+          ("S1c", 2.3, 16, [(-13, 45, 0), (-23, 37, 11), (-29, 28, 12), (-27, 20, 11), (-20, 19, 10)], 16)]
 SEG = 16
 BLUNT = dict(L2=0.62, R1=0.66, R3=0.60)      # how far the tip narrows (default 0.88): these end less like needles
 SHEEN_MIX = 0.62                              # lock normals are bent towards the head's radial direction
@@ -408,8 +411,8 @@ WIDTH = 1.22                      # scales every lock
 MAX_WIDTH = 39.0                  # mm on the reference head
 STRIP = dict(L1=1, L2=0, L3=5, L4=4, R1=1, R2=0, R3=5, R4=4, S1=5, S1b=5, S1c=5)      # atlas strip of the front locks
 # S-curve of each lock, mm of sideways swing at its two halves (+ towards one side, then the other)
-SWAY = dict(L1=2, L2=-5, L3=6, L4=-4, L5=5, L6=-3, R1=-2, R2=5, R3=-6, R4=4, R5=-5, R6=3,
-            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=1.5, S1b=1.0, S1c=1.0)
+SWAY = dict(L1=2, L2=-3, L3=3, L4=-3, L5=5, L6=-3, R1=-1, R2=3, R3=-3, R4=3, R5=-5, R6=3,
+            CL=6, CR=-6, TL=-5, TR=5, B1=-7, B2=5, B3=-4, B4=6, B5=-6, B6=4, X2=0, S1=0, S1b=0, S1c=0)
 TOP_U = (-1.0, -0.62, 0.0, 0.62, 1.0)
 BOT_U = (0.55, 0.0, -0.55)
 
@@ -482,6 +485,8 @@ def layered(H):
     # temple: short pieces under the tail of the fringe, so that it joins the sideburn without a bare notch
     for side, tag in ((1, "l"), (-1, "r")):
         for i, (raz, rz, az, z) in enumerate(((30, 1737, 52, 1709), (38, 1737, 59, 1699), (46, 1736, 65, 1688))):
+            if side < 0:                                   # his right temple is open now: these roots start further back
+                raz += 12
             add("T%s%d" % (tag, i), 13 + j(1), root_at(side * raz, rz), side * (az + j(2)), z + j(2), 2.0, 0.8, side * 2)
     # the fringe tails that read as tusks end in two finer points each
     front = {l[0]: l for l in LOCKS}
@@ -548,7 +553,7 @@ def layered(H):
     return out
 
 
-def lock_path(H, ctrl, SEG=SEG):
+def lock_path(H, ctrl, SEG=SEG, passes=2):
     """Centreline on the head: directions and lifts interpolated, then measured from the base surface."""
     pts = [(*(v_az(a, e) * 0.1), h * MM) for a, e, h in ctrl]
     path, lift = [], []
@@ -556,7 +561,7 @@ def lock_path(H, ctrl, SEG=SEG):
         d = Vector(row[:3]).normalized()
         path.append(H.C + d * (surface(H, d) + row[3] * H.k))
         lift.append(row[3] * H.k)
-    for _ in range(2):                                   # the base has small steps; a lock does not
+    for _ in range(passes):                              # the base has small steps; a lock does not
         path = [path[0]] + [(path[i - 1] + path[i] * 2 + path[i + 1]) / 4 for i in range(1, SEG)] + [path[-1]]
     return path, lift
 
@@ -575,7 +580,9 @@ def clear(H, p, gap):
 def make_locks(H, under_base):
     V, F, UV, VU, guides = [], [], [], [], []
     for li, (name, width, twist, ctrl, SEG) in enumerate([(*l, globals()["SEG"]) for l in LOCKS] + layered(H) + STRAYS):
-        path, lift = lock_path(H, ctrl, SEG)
+        path, lift = lock_path(H, ctrl, SEG, 24 if name[0] == "S" else 2)
+        if name[0] == "S":
+            path = [clear(H, p, 1.2 * MM) for p in path]
         rings, widths = [], []
         for i in range(SEG + 1):
             x = i / SEG
@@ -733,7 +740,8 @@ def make_cards(H, guides):
                     pts.append(place(side * az, H.hem_z(zaz) + (tdz + L * (1 - x)) * MM * H.k, level + 0.2 * x))
                 tile = 0 if L < 7 else (1 if L < 11 else 2)
                 w = (4.0 if edge else 5.0) if row < 2 else 8.0
-                card(pts, w, w * 0.8, tile, bow=0.0, gap=level)
+                if not (58 < ref <= 73.5 and tdz < 12):      # the foot of the sideburn is made of strands, below
+                    card(pts, w, w * 0.8, tile, bow=0.0, gap=level)
                 a += step
     # sideburn and temple: a soft front edge of short cards leaning back into the shell
     for side in (1, -1):
@@ -742,6 +750,8 @@ def make_cards(H, guides):
             a = a0 + (H.wa(66.0) - a0) * (k + 0.5) / 11 + rng.uniform(-1, 1)
             for dz in (2.0 + rng.uniform(0, 3), 12.0 + rng.uniform(0, 4)):
                 z = H.hem_z(side * a) + dz * MM
+                if H.wa(58.0) < a and dz < 8:
+                    z += 9 * MM                                        # the foot belongs to the strands below
                 pts = [place(side * (a + 1.5), z + 7 * MM, 0.2), place(side * a, z - rng.uniform(1, 4) * MM, 0.5)]
                 card(pts, 4.0, 3.0, 0 if dz < 8 else 1, bow=0.3, gap=0.25)
         feather = np.random.default_rng(41 + side)
@@ -754,6 +764,20 @@ def make_cards(H, guides):
             for z1, z0 in ((top, (top + tip) / 2 - 2 * MM), ((top + tip) / 2 + 2 * MM, tip)):
                 pts = [place(side * (a + 0.6), z1, 0.25 + 0.1 * (k % 2)), place(side * a, z0, 0.45 + 0.1 * (k % 2))]
                 card(pts, 3.0, 2.4, 1, bow=0.2, gap=0.3)
+    # foot of the sideburn: separate tapering strands that end at very different heights over the painted skin
+    foot = np.random.default_rng(83)
+    for side in (1, -1):
+        ref = 60.5
+        while ref < 73.5:
+            a = H.wa(ref)
+            z = H.hem_z(side * a)
+            # the ends follow a point that is lowest near the back of the foot, each one its own length
+            end = z + (abs(ref - 68.0) * 1.7 + foot.uniform(-4.0, 3.0)) * MM
+            top = z + foot.uniform(17.0, 24.0) * MM
+            pts = [place(side * (a + 2.2), top, 0.35), place(side * (a + 1.0), (top + end) / 2, 0.8),
+                   place(side * (a + foot.uniform(-1.2, 0.4)), end, 0.5)]
+            card(pts, foot.uniform(3.4, 4.8), 0.3, 2, bow=0.2, gap=0.3)
+            ref += foot.uniform(1.1, 2.2)
     # both sides of the sideburn are cut lines: fine hairs lie across them at uneven heights, so none runs straight
     edge_tree = BVHTree.FromPolygons(V, F)
     tuft = np.random.default_rng(79)
@@ -765,8 +789,8 @@ def make_cards(H, guides):
             skin = side_hit(H.bvh, y, z)
             return None if skin is None else clear(H, skin + Vector((side * lift * MM, 0, 0)), lift * MM)
 
-        z = H.hem_z(side * H.wa(68.0)) + 1.5 * MM
-        stop = z + 24 * MM
+        z = H.hem_z(side * H.wa(68.0)) + 12.0 * MM       # not at the foot: there a loose tuft floats over skin
+        stop = z + 14 * MM
         y_front = H.C.y - 0.1 * math.cos(math.radians(H.wa(56.0)))       # forward of the sideburn
         y_back = H.C.y - 0.1 * math.cos(math.radians(H.wa(88.0)))        # over the front of the ear
         while z < stop:
@@ -784,27 +808,21 @@ def make_cards(H, guides):
                     card([root, root.lerp(tip, 0.5), tip], tuft.uniform(1.0, 1.8), 0.7, 0 if tuft.random() < 0.6 else 1,
                          bow=0.1, gap=0.3)
             z += tuft.uniform(1.0, 5.0) * MM
-    # front hairline and part: short darker cards of uneven length crossing the edge of the base, skin between
+    # front hairline: fine hairs of very unequal length that lie along the sweep (his left side towards his left, his
+    # right side back towards his right), so that no row of equal teeth forms
     front = np.random.default_rng(77)
-    for side in (1, -1):
-        for az in (1.5, 5.5, 10, 15.5, 21, 28, 36):
-            az += front.uniform(-1.2, 1.2)
-            hem = H.hem_el(side * az)
-            pts = [(side * max(0.5, az - 2), hem + 7, -0.4), (side * (az + 1.5), hem + 2.5, 0.9),
-                   (side * (az + front.uniform(2, 5)), hem - front.uniform(1.0, 6.0), 0.7)]
-            card(surface_path(H, pts, 3), front.uniform(4, 7), 3.0, 7)
-    # two more rows of fine hairs over that edge, offset and uneven, so that the forehead line breaks up
-    fine = np.random.default_rng(78)
-    for side in (1, -1):
-        for row, (start, step, root, lo, hi) in enumerate(((0.6, 2.5, 6.0, 0.3, 3.2), (1.9, 3.1, 4.0, -0.8, 1.8))):
-            az = start + (0.0 if side > 0 else 0.7)
-            while az < 40:
-                hem = H.hem_el(side * az)
-                lean = fine.uniform(-1.0, 3.0)
-                pts = [(side * max(0.3, az - 1), hem + root, -0.4), (side * (az + 0.3 * lean), hem + 1.8, 0.5 + 0.2 * row),
-                       (side * (az + lean), hem - fine.uniform(lo, hi), 0.45 + 0.2 * row)]
-                card(surface_path(H, pts, 2), fine.uniform(2.0, 3.4), 1.6, 7 if fine.random() < 0.4 else 1, bow=0.2, gap=0.3)
-                az += step * fine.uniform(0.7, 1.3)
+    az = -44.0
+    while az < 42.0:
+        side = 1 if az > -6 else -1
+        for row in range(2):
+            a = az + front.uniform(-1.5, 1.5) + row * 1.1
+            hem = H.hem_el(a)
+            lean = side * front.uniform(5.0, 13.0)
+            below = front.uniform(-1.5, 1.6) if front.random() < 0.8 else front.uniform(2.0, 4.5)
+            pts = [(a - 0.7 * lean, hem + 6.5 - 2 * row, -0.4), (a - 0.2 * lean, hem + 2.0, 0.5 + 0.3 * row),
+                   (a + 0.45 * lean, hem - below, 0.45 + 0.3 * row)]
+            card(surface_path(H, pts, 3), front.uniform(2.0, 3.6), 0.8, 7 if front.random() < 0.5 else 1, bow=0.2, gap=0.3)
+        az += front.uniform(2.0, 4.0)
     # lock ends: the card carries on where the lock stops
     for g in guides:
         name = g["name"]
@@ -843,7 +861,7 @@ def hair_material(name, textures, cards=False, tint=None, textured=True):
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Specular IOR Level"].default_value = 0.14
+    b.inputs["Specular IOR Level"].default_value = 0.30
     b.inputs["Specular Tint"].default_value = (0.80, 0.64, 0.54, 1.0)      # warm sheen, never grey plastic
 
     def image(file, data=True):

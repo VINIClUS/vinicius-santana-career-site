@@ -2,9 +2,11 @@
 
 ## Objetivo
 
-Corte masculino com risca no meio, duas cortinas penteadas para os lados, pontas na altura dos olhos só nas
-laterais, abertura de cerca de 75 mm na altura da sobrancelha, lado esquerdo um pouco mais cheio, um fio solto,
-laterais e nuca em degradê, castanho escuro, seco e levemente desalinhado.
+Corte masculino com risca quase no meio (8 mm para a direita do personagem) e franja **assimétrica**: a massa varre para a
+**esquerda** dele (lado da pinta) e desce até a sobrancelha e o canto do olho em mechas sobrepostas de comprimentos
+diferentes; a direita é mais leve e curta, com a testa aparecendo na têmpora. Três fios soltos curvos (`S1 S1b S1c`), sem
+fileira de dentes iguais na linha da testa, costeletas em fios afilados sem borda reta, laterais e nuca em degradê,
+castanho escuro (L* mediano 15–18 no render montado, luz de estúdio atual) com brilho largo e suave.
 
 O orçamento é gasto na **silhueta**, não no interior do volume.
 
@@ -50,14 +52,14 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 
 | Zona | Como é construída | Pontas / borda |
 |---|---|---|
-| Franja (az 0–50) | mechas `L1–L4`, `R1–R4`, fios soltos `S1 S1b S1c` (finos, pontas desiguais), duas subpontas em `FL2 FL3 FR2 FR3` | altura dos olhos nas laterais |
+| Franja | `L1–L4` e `R1` varrem para a esquerda; `R2–R4` voltam para trás à direita; subpontas `FL2 FL3 FR2 FR3`; fios `S1 S1b S1c` | sobrancelha e canto do olho à esquerda; acima na direita |
 | Topo e crista lateral | `U` (7 por lado) sobre `M` (6 por lado) | `U` z1728–1760, `M` z1736–1754 |
 | Coroa única | `P0–P4`, da risca até o redemoinho, cobrindo o polo da casca | — |
 | Têmpora | `T` (3 por lado) sob o fim da franja | z1688–1709 |
 | Redemoinho | `K0–K9`, uma espiral horária, centro 10 mm à direita (`WHORL`) | emplumadas |
 | Atrás | `B1`, `B2`, `B3`, mais 13 nas frestas de `B1`/`B2` (`B?g`) com duas subpontas (`B?s`) em uma a cada duas | z≈1690–1745 |
 | Contorno | `X0–X5`, mechas finas levantadas; `X5` deitada | — |
-| Costeleta | casca + cards estreitos; 5 cards de 3 mm esfumam a borda de trás; fios finos, quase paralelos à queda, cruzam os dois cortes (frente e trás) | base quadrada |
+| Costeleta | casca encurtada no pé + fios afilados de comprimentos diferentes; fios finos cruzam os dois cortes | ponta irregular, sem borda reta |
 | Sobre a orelha | arco arredondado da casca + cards | cards 7–9 mm acima do topo da orelha |
 | Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | nuca arredondada, cards até z≈1599 |
 
@@ -89,9 +91,9 @@ os cards têm 4–5 mm (8 nas outras), passo de 2,6° ±30 % e comprimentos desi
 | Objeto | Triângulos | Material |
 |---|---:|---|
 | `AV_Hair_Base` | 2800 (80 colunas × 18 fileiras) | `AVM_HairCards` |
-| `AV_Hair_Locks` | ~15400 | `AVM_Hair` |
-| `AV_Hair_Cards` | ~5600 | `AVM_HairCards` |
-| **Total** | **~23800** (teto 25000) | |
+| `AV_Hair_Locks` | ~15450 | `AVM_Hair` |
+| `AV_Hair_Cards` | ~5450 | `AVM_HairCards` |
+| **Total** | **~23700** (teto 25000) | |
 
 Os valores exatos de cada build estão em `stats.json`.
 
@@ -137,10 +139,10 @@ Tudo é escrito em coordenadas relativas à cabeça:
 
 - **Comprimento:** na frente, os últimos pontos das mechas; nos lados e atrás, a altura da ponta em `layered()`;
   nuca e costeletas, `HEM` e `over`.
-- **Abertura da franja:** últimos três pontos de `L1`, `L2`, `R1`, `R2`. `az` maior abre mais. Confira
-  `opening_mm.brow` em `stats.json` (meta ~75) e `eye_covered_pct` (meta 0).
+- **Franja:** pontos finais de `L1–L3`/`R1` (esquerda dele, `az` positivo) e `R2–R4`; `PART_X` move a risca. Confira
+  `eye_covered_pct` (meta 0). Não insira mechas antes das de `layered()`: a posição na lista escolhe a faixa do atlas.
 - **Volume:** `THICK` para o conjunto; `lift` dos pontos do meio de cada mecha para o contorno.
-- **Cor:** `BASE_RGB` (2E211A), `ROOT_GAIN`, `TIP_GAIN`, `TIP_WARM`, `STRAND_VAR` em `hair_bake.py`, depois `--rebake`.
+- **Cor:** `BASE_RGB` (39291F), `ROOT_GAIN`, `TIP_GAIN`, `TIP_WARM`, `STRAND_VAR` em `hair_bake.py`, depois `--rebake`.
 - **Transição para a pele:** `SKIN_FADE` (cor), `BASE_FADE` e `BASE_BREAK` (onde a faixa da base clareia e onde se
   desfaz em fios). Se o tom da pele mudar, ajuste `SKIN_FADE`.
   Não altere a cor nos materiais: o glTF não leva nós de mistura.
@@ -186,7 +188,7 @@ hair_orm ─── Separate Color ─ G ─────────────�
                              └ R ─────────────────► glTF Material Output.Occlusion
 hair_normal ─ Normal Map (UVMap) ─────────────────► Principled.Normal
 Tangent (UV Map) ─────────────────────────────────► Principled.Tangent
-Anisotropic 0.45 · Specular IOR Level 0.14 · Specular Tint levemente quente
+Anisotropic 0.45 · Specular IOR Level 0.30 · Specular Tint levemente quente
 AVM_Hair (mechas): backface culling ligado · AVM_HairCards (cards e casca base): duas faces, DITHERED
 ```
 
