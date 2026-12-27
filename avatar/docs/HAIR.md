@@ -142,7 +142,7 @@ Tudo é escrito em coordenadas relativas à cabeça:
 - **Franja:** pontos finais de `L1–L3`/`R1` (esquerda dele, `az` positivo) e `R2–R4`; `PART_X` move a risca. Confira
   `eye_covered_pct` (meta 0). Não insira mechas antes das de `layered()`: a posição na lista escolhe a faixa do atlas.
 - **Volume:** `THICK` para o conjunto; `lift` dos pontos do meio de cada mecha para o contorno.
-- **Cor:** `BASE_RGB` (39291F), `ROOT_GAIN`, `TIP_GAIN`, `TIP_WARM`, `STRAND_VAR` em `hair_bake.py`, depois `--rebake`.
+- **Cor:** `BASE_RGB` (2C221B), `ROOT_GAIN`, `TIP_GAIN`, `TIP_WARM`, `STRAND_VAR` em `hair_bake.py`, depois `--rebake`.
 - **Transição para a pele:** `SKIN_FADE` (cor), `BASE_FADE` e `BASE_BREAK` (onde a faixa da base clareia e onde se
   desfaz em fios). Se o tom da pele mudar, ajuste `SKIN_FADE`.
   Não altere a cor nos materiais: o glTF não leva nós de mistura.
@@ -179,6 +179,9 @@ v 0.000 └───┴───┴───┴───┴───┴───
 
 ## Grafo de materiais
 
+Cor: o alvo é a cor renderizada da frente iluminada no estúdio (cerca de `#2E211A`), não a cor base
+(`BASE_RGB` em `hair_bake.py`). Acima de 0.15 o especular deixa o three.js marrom acinzentado.
+
 Blender (`hair_material`):
 
 ```
@@ -188,7 +191,7 @@ hair_orm ─── Separate Color ─ G ─────────────�
                              └ R ─────────────────► glTF Material Output.Occlusion
 hair_normal ─ Normal Map (UVMap) ─────────────────► Principled.Normal
 Tangent (UV Map) ─────────────────────────────────► Principled.Tangent
-Anisotropic 0 · Specular IOR Level 0.30 · Specular Tint levemente quente
+Anisotropic 0 · Specular IOR Level 0.15 · Specular Tint levemente quente
 AVM_Hair (mechas): backface culling ligado · AVM_HairCards (cards e casca base): duas faces, DITHERED
 ```
 

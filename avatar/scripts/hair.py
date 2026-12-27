@@ -885,7 +885,7 @@ def hair_material(name, textures, cards=False, tint=None, textured=True):
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Specular IOR Level"].default_value = 0.30
+    b.inputs["Specular IOR Level"].default_value = 0.15      # more lifts the dark brown to grey-brown in three.js
     b.inputs["Specular Tint"].default_value = (0.80, 0.64, 0.54, 1.0)      # warm sheen, never grey plastic
 
     def image(file, data=True):

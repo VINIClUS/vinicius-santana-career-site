@@ -28,7 +28,7 @@ while not os.path.isdir(os.path.join(ROOT, "avatar", "scripts")) and os.path.dir
 
 N = 2048
 SEED = 23
-BASE_RGB = (0x39, 0x29, 0x1F)          # the hair colour
+BASE_RGB = (0x2C, 0x22, 0x1B)          # the hair colour (lit front renders about #2E211A in the studio)
 ROOT_GAIN, TIP_GAIN = 0.76, 1.20       # brightness at the root and at the tip
 TIP_WARM = (1.03, 1.0, 0.96)           # tint multiplier at the tip
 STRAND_VAR = 0.13                      # per-strand brightness spread
