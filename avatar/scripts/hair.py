@@ -203,7 +203,9 @@ class Head:
         for _ in range(30):
             m = (lo + hi) / 2
             d = v_az(az, m)
-            if self.C.z + d.z * self.skin_r(d) < z:
+            # a steep ray can miss the skin and leave through the open neck: that counts as below, not as skin_r's 0.1 m
+            hit = self.bvh.ray_cast(self.C, d, 0.4)
+            if hit[0] is None or self.C.z + d.z * hit[3] < z:
                 lo = m
             else:
                 hi = m

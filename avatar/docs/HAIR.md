@@ -61,7 +61,7 @@ Alturas em mm na cabeça de desenho; nas outras cabeças elas são deslocadas pe
 | Sobre a orelha | arco arredondado da casca + cards | cards 7–9 mm acima do topo da orelha |
 | Atrás da orelha e nuca | queda curta, U; os últimos cards cruzam o centro | nuca arredondada, cards até z≈1599 |
 
-Alturas medidas na cabeça final (`body.blend` 2.0.0, hash `31dabd8a8506b83a`).
+Alturas medidas na cabeça final (`body.blend` 2.1.0, hash `31dabd8a8506b83a`).
 
 - **Raiz da franja na risca:** a borda da casca fica recuada ~1,8 mm (irregular) sob os cards, e duas fileiras de fios
   finos quebram a linha; sem isso o fim do alfa da casca aparece como uma fileira de dentes quadrados.
@@ -221,6 +221,17 @@ topo do crânio, dão o pé e o topo da orelha e o azimute da frente e de trás 
 mechas e cards, escritos na cabeça de desenho, são deslocados por esses marcos (`Head.wz`, `Head.wa`). A franja
 segue as coordenadas relativas antigas. Testado na cabeça de desenho e na cabeça natural nova, que tem outra
 contagem de vértices.
+
+## Esqueleto (pendente em `rig.py`)
+
+O cabelo não pode seguir só o osso `head`: a pele sob a nuca tem peso de cabeça mediano de 0,36. Só com `head`, a
+borda da nuca entra até 18 mm na pele (olhar para cima) ou descola até 11 mm (virar 40°). `AV_Hair_Cards` e
+`AV_Hair_Base` com z < 1,68 m e y > −0,02 (atrás) precisam dos pesos do vértice de pele mais próximo.
+`AV_Hair_Locks` segue só `head`. Simulado no `AV_Rig` em sete poses: nada entra mais de 1 mm e nada descola mais
+de 3 mm.
+
+Desde o corpo 2.1.0, raios muito inclinados a partir do centro da cabeça podem sair pelo pescoço sem tocar a pele;
+`Head.el_at` trata isso como "abaixo".
 
 ## Plano de LOD (ainda não implementado)
 
