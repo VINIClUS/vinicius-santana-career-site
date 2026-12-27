@@ -10,9 +10,10 @@ import body_measure as bm
 import neck_ring
 from mpfb_np import MIRROR, N_BODY, ROOT, WEIGHTS, branch, joints
 
-PATH = os.path.join(ROOT, "avatar/data/body_index.npz")
-CONTRACT = os.path.join(ROOT, "avatar/data/body_contract.json")
-VERSION = "2.0.0"
+DATA_DIR = os.environ.get("AV_BODY_DATA") or os.path.join(ROOT, "avatar/data")     # test builds use their own folder
+PATH = os.path.join(DATA_DIR, "body_index.npz")
+CONTRACT = os.path.join(DATA_DIR, "body_contract.json")
+VERSION = "2.1.0"
 SIDED = ("shoulder", "upperarm", "elbow", "forearm", "hand", "thigh", "knee", "shin", "foot")
 REGIONS = ["neck", "chest", "back", "abdomen", "pelvis"] + [r + s for r in SIDED for s in ("_L", "_R")] + ["head"]
 # cuff heights (m from the floor) for an inseam of 0.872 m; scale by inseam / 0.872
@@ -53,6 +54,16 @@ def sub_faces(co, faces):
     band |= band[MIRROR[:N_BODY]]
     head = co[:N_BODY, 2] > 1.49
     sel = {i for i, f in enumerate(faces) if all(head[v] for v in f) or sum(band[v] for v in f) >= 3}
+    cap = np.isin(regions(co), (REGIONS.index("shoulder_L"), REGIONS.index("shoulder_R")))     # bare skin next to the tank
+    caps = {i for i, f in enumerate(faces) if any(cap[v] for v in f)} - sel
+    sel |= caps
+    edges = {}
+    for i, f in enumerate(faces):
+        for a, b in zip(f, list(f[1:]) + [f[0]]):
+            edges.setdefault(frozenset((a, b)), []).append(i)
+    near = [{j for a, b in zip(f, list(f[1:]) + [f[0]]) for j in edges[frozenset((a, b))] if j != i} for i, f in enumerate(faces)]
+    capv = {v for i in caps for v in faces[i]}
+    sel |= {i for i, f in enumerate(faces) if len(near[i] & sel) >= 3 and capv & set(f)}     # no single holes by a cap
     key = {tuple(sorted(f)): i for i, f in enumerate(faces)}
     sel |= {key[tuple(sorted(int(MIRROR[v]) for v in faces[i]))] for i in list(sel)}
     return np.array(sorted(sel))
@@ -134,7 +145,7 @@ def digest(*arrays):
     return h.hexdigest()[:16]
 
 
-def contract(co, faces, index, owned):
+def contract(co, faces, index, owned, shipped):
     """The body contract of this build. `coords` covers only what the body owns, so a head change does not alter it."""
     lm = {n: int(i) for n, i in zip(index["landmark_names"], index["landmark_ids"])}
     m = measurements(co, faces, lm)
@@ -146,6 +157,9 @@ def contract(co, faces, index, owned):
                           index["ring_free"]),
         hash_weights=digest(np.round(np.stack(list(top4(skin_weights(co)).values()), 1) * 1e3).astype(np.int16)),
         hash_coords=digest(np.round(owned[:N_BODY][~index["ring_own"][:N_BODY]] * 1e4).astype(np.int32)),
+        hash_joined=digest(np.round(shipped * 1e4).astype(np.int32)),     # the AV_Body mesh as saved, head included
+        neck_widening=dict(target_z_w=neck_ring.TARGET, stiffness=neck_ring.STIFF, depth=neck_ring.DEPTH,
+                           jaw_line_y_z=neck_ring.JAW_LINE, nape_line_y_z=neck_ring.NAPE_LINE, side_top=neck_ring.SIDE_TOP),
         neck_ring=dict(ring_y=neck_ring.RING_Y, ring_z=neck_ring.RING_Z, reach=neck_ring.REACH, half_width=neck_ring.HALF_W),
         counts=dict(mpfb_vertices=19158, skin_vertices=N_BODY, skin_faces=len(index["skin_faces"]),
                     subdivided_faces=len(index["sub_faces"]), hidden_vertices=int(index["hidden"].sum())),

@@ -134,7 +134,10 @@ def test_poses(co):
             b = "finger1-%d" % g
             r[b] = rot(np.cross(J[b + s][1] - J[b + s][0], n + (J["finger4-1" + s][0] - k2) / np.linalg.norm(k5 - k2)), a)
         return r
+    def neck(axis):                     # 30 degrees spread over the neck bones and the head
+        return {b: rot(axis, 7.5) for b in ("neck01", "neck02", "neck03", "head")}
     return {
+        "turn": neck((0, 0, 1)), "tilt": neck(Y), "nod": neck(X),
         "armsup": two(lambda s, m: {"clavicle": rot(Y, -m * 20), "shoulder01": rot(Y, -m * 10), "upperarm01": rot(Y, -m * 85)}),
         "elbow90": two(elbow),
         "fist": two(fist),

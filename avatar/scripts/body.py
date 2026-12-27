@@ -24,7 +24,7 @@ from head_seed import MACROS, TARGETS, N_BODY, K, body_shape, smooth
 DATA = os.path.join(ROOT, "avatar/work/body")      # target packs and the other inputs
 OUT = DATA
 SHAPE = os.path.join(ROOT, "avatar/data/head_shape.npz")
-BODY_SHAPE = os.path.join(ROOT, "avatar/data/body_shape.npz")
+BODY_SHAPE = os.path.join(body_index.DATA_DIR, "body_shape.npz")
 SSS_WEIGHT, SSS_SCALE = 0.18, 0.004             # soft warmth; 4 mm scatter
 
 
@@ -150,13 +150,13 @@ def groups(o, table):
             g.add([int(i)], float(w[i]), "REPLACE")
 
 
-def freeze_index(co, faces, bfaces, cage, uv, head):
+def freeze_index(co, faces, bfaces, cage, uv, head, neck_w):
     """Compute and store the index lists (a new major body version)."""
     make_clothes(cage, co)
     lm = body_index.landmarks(co)
     own, free = neck_ring.compute_masks(head)
     np.savez_compressed(
-        body_index.PATH, ring_own=own, ring_free=free, skin_faces=np.array(bfaces, np.int32), sub_faces=body_index.sub_faces(co, bfaces),
+        body_index.PATH, ring_own=own, ring_free=free, neck_w=neck_w, skin_faces=np.array(bfaces, np.int32), sub_faces=body_index.sub_faces(co, bfaces),
         regions=body_index.regions(co).astype(np.int8), region_names=np.array(body_index.REGIONS),
         hidden=hidden_mask(cage), uv=np.concatenate(uv).astype(np.float32),
         landmark_names=np.array(list(lm)), landmark_ids=np.array(list(lm.values())))
@@ -593,11 +593,15 @@ def body_owned():
 
 
 def compose():
-    """(head MPFB base, head coordinates, faces, final rest-pose coordinates, the MPFB object for the rig)."""
+    """(head MPFB base, head coordinates, faces, joined rest-pose coordinates, the same with the neck widened, the
+    widening weights, the MPFB object)."""
     base, head, faces = head_coords()
     h, a = step_a()
     body = a + np.load(BODY_SHAPE)["offset"].astype(np.float64) if os.path.exists(BODY_SHAPE) else a
-    return base, head, faces, neck_ring.join(symmetrize(body), head, faces), h
+    joined = neck_ring.join(symmetrize(body), head, faces)
+    S = np.load(SHAPE)
+    w = neck_ring.neck_weight(joined, S["mouth_inside"], S["ears"], faces)
+    return base, head, faces, joined, neck_ring.widen(joined, w), w, h
 
 
 def dump_body(path):
@@ -612,7 +616,7 @@ def dump_body(path):
 # ---------------------------------------------------------------- build
 def build(full_body=False, freeze=False):
     owned = body_owned()
-    base, head, faces, final, h = compose()
+    base, head, faces, joined, final, neck_w, h = compose()
     S = dict(np.load(SHAPE))
     layer = h.data.uv_layers[0].data
     uv = [np.array([layer[i].uv[:] for i in p.loop_indices]) for p in h.data.polygons if max(p.vertices) < N_BODY]
@@ -622,7 +626,12 @@ def build(full_body=False, freeze=False):
     assert len(i_body) == N_BODY and i_body[-1] == N_BODY - 1
     cage = new_obj("AV_Body", v, bfaces, ["AVM_Skin"])      # clothes and the hidden-face cull are decided on the cage
     if freeze or not os.path.exists(body_index.PATH):
-        freeze_index(final, faces, bfaces, cage, uv, head)
+        # the index lists are defined on the body before the neck widening, so widening never renumbers anything
+        cage.data.vertices.foreach_set("co", joined[:N_BODY].astype(np.float32).ravel())
+        cage.data.update()
+        freeze_index(joined, faces, bfaces, cage, uv, head, neck_w)
+        cage.data.vertices.foreach_set("co", final[:N_BODY].astype(np.float32).ravel())
+        cage.data.update()
     index = dict(np.load(body_index.PATH))
     assert np.array_equal(index["skin_faces"], np.array(bfaces)), "the MPFB base mesh changed"
     set_uv(cage, uv)
@@ -670,21 +679,21 @@ def build(full_body=False, freeze=False):
     top = np.argsort(-W, axis=1)[:, :4]
     np.savez_compressed(os.path.join(OUT, "body_weights.npz"), bones=np.array(names), joints=top.astype(np.int16),
                         weights=np.take_along_axis(W, top, 1).astype(np.float32))
-    contract = body_index.contract(final, faces, index, owned)
-    if freeze:
-        json.dump(contract, open(body_index.CONTRACT, "w"), indent=1)
-    json.dump(contract, open(os.path.join(OUT, "body_contract.json"), "w"), indent=1)
-    if os.path.exists(body_index.CONTRACT):
-        frozen = json.load(open(body_index.CONTRACT))
-        for k in ("hash_topology", "hash_index", "hash_weights", "hash_coords"):
-            if not freeze:
-                print("CONTRACT", k, contract[k], "ok" if contract[k] == frozen[k] else "DIFFERS from " + frozen[k])
-
     # eyes, lashes, brows, teeth, tongue, skin textures and face shape keys (avatar/scripts/face.py)
     info = face.build_face(body, dict(base_full=base, styled_full=final))
     print("FACE TRIS", info["total"])
     face.pose({})                                       # build_face leaves the keys at 1: save the neutral face
     lid, centre = info["lid"], info["eye"]
+
+    contract = body_index.contract(final, faces, index, owned, coords(body))
+    if freeze:
+        json.dump(contract, open(body_index.CONTRACT, "w"), indent=1)
+    json.dump(contract, open(os.path.join(OUT, "body_contract.json"), "w"), indent=1)
+    if os.path.exists(body_index.CONTRACT):
+        frozen = json.load(open(body_index.CONTRACT))
+        for k in ("hash_topology", "hash_index", "hash_weights", "hash_coords", "hash_joined"):
+            if not freeze:
+                print("CONTRACT", k, contract[k], "ok" if contract[k] == frozen[k] else "DIFFERS from " + frozen[k])
 
     # lid lines for the blink: one smooth curve per edge against |x| (both sides are near mirror images)
     brow_low = float(S["brow_lower"][2])
@@ -739,6 +748,9 @@ def main():
     if "--out" in argv:
         OUT = os.path.abspath(argv[argv.index("--out") + 1])
     os.makedirs(os.path.join(OUT, "renders"), exist_ok=True)
+    if "--out" in argv:                                 # a trial build leaves the repo's face textures alone
+        face.TEX = os.path.join(OUT, "textures")
+        os.makedirs(face.TEX, exist_ok=True)
     R = build("--full-body" in argv, "--freeze" in argv)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "body.blend"), compress=True)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == "MESH"}

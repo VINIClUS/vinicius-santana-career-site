@@ -142,6 +142,9 @@ if "--no-render" not in argv:
     fk = skin(full[:N_BODY], POSES["fist"], J, W)[0]
     hand_c = tuple(fk[np.argsort(np.linalg.norm(full[:N_BODY] - J["finger3-1.L"][0], axis=1))[:40]].mean(0))
     views["fist"] = ("fist", 60, hand_c, 0.28, (640, 640))
+    for pose in ("turn", "tilt", "nod"):
+        for n, az in (("front", 0), ("side", 90), ("back", 180)):
+            views["%s_%s" % (pose, n)] = (pose, az, (0, 0, 1.55), 0.50, (640, 640))
     want = arg("--views", ",".join(views)).split(",")
     for n in want:
         pose, az, tgt, sc, size = views[n]

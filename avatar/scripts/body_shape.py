@@ -25,7 +25,7 @@ from mpfb_np import (N_ALL, N_BODY, RIG, ROOT, WEIGHTS, arms, between, branch, c
                      sym, target, under)
 
 WORK = os.path.join(ROOT, "avatar/work/body/shape")
-OUT = os.path.join(ROOT, "avatar/data/body_shape.npz")
+OUT = os.path.join(os.environ.get("AV_BODY_DATA") or os.path.join(ROOT, "avatar/data"), "body_shape.npz")
 
 SCAN_BLEND = 0.6                    # share of the scan fit in the result (below the neck, not on hands and feet)
 ARM_ANGLE, ELBOW, ANKLE_GAP = 40.0, 12.0, 0.300

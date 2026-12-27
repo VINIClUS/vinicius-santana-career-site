@@ -1,9 +1,49 @@
 {
- "body_version": "2.0.0",
- "hash_topology": "ece22b765bd76957",
+ "body_version": "2.1.0",
+ "hash_topology": "60a4ba90c8bf248f",
  "hash_index": "717bb9936d4a17b0",
  "hash_weights": "e74d9be6368d0e7d",
  "hash_coords": "31dabd8a8506b83a",
+ "hash_joined": "8a14e8245364861e",
+ "neck_widening": {
+  "target_z_w": [
+   [
+    1.53,
+    1.575
+   ],
+   [
+    0.118,
+    0.129
+   ]
+  ],
+  "stiffness": 0.087,
+  "depth": 0.66,
+  "jaw_line_y_z": [
+   [
+    -0.12,
+    -0.06,
+    0.0
+   ],
+   [
+    1.56,
+    1.578,
+    1.612
+   ]
+  ],
+  "nape_line_y_z": [
+   [
+    0.0,
+    0.02,
+    0.05
+   ],
+   [
+    1.596,
+    1.592,
+    1.6
+   ]
+  ],
+  "side_top": 1.622
+ },
  "neck_ring": {
   "ring_y": [
    -0.09,
@@ -20,7 +60,7 @@
   "mpfb_vertices": 19158,
   "skin_vertices": 13380,
   "skin_faces": 13378,
-  "subdivided_faces": 4948,
+  "subdivided_faces": 5258,
   "hidden_vertices": 4271
  },
  "landmarks_left": {
@@ -84,7 +124,7 @@
    1467,
    [
     0.0,
-    41.5,
+    42.8,
     1503.5
    ]
   ],
@@ -132,7 +172,7 @@
  "right_side": "hm08.mirror of the left id",
  "measurements_mm": {
   "height": 1798.9,
-  "neck": 350.0,
+  "neck": 371.3,
   "shoulder_joint_z": 1445.3,
   "biacromial_joints": 415.0,
   "crotch_z": 884.0,
@@ -164,13 +204,13 @@
   "foot": 271.0,
   "deltoid_width": 534.1,
   "shoulder_top_z200": 1476.7,
-  "trapezius_slope_deg": 22.0,
+  "trapezius_slope_deg": 23.5,
   "arm_angle_deg": 39.9,
   "elbow_bend_deg": 12.0,
   "ankle_gap": 299.5,
   "knee_joint_depth_pct": 54.6,
   "back_length_c7_waist": 369.5,
-  "arm_c7_acromion_wrist": 776.4,
+  "arm_c7_acromion_wrist": 776.7,
   "crotch_depth": 250.0,
   "inseam": 884.0
  },
