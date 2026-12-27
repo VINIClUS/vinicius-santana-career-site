@@ -30,30 +30,13 @@ O `COMMON.md` não fixa limite de textura. Os três arquivos somam cerca de 2,7 
 6. **Poros e linhas dos lábios** são *bump* procedural no material do master e entram no mapa de normais.
 7. **Bake sem raios entre malhas:** normal em espaço de objeto do master nas próprias UVs, depois convertida para o espaço tangente do `AV_Body`.
 
+8. **Unhas:** a dobra em volta de cada unha é mais estreita que poucos texels e desenhava um anel pontilhado. Só nas dez pontas dos dedos, texels muito inclinados (mais de 27°) ou destoantes dos vizinhos (mais de 15°) são preenchidos a partir do entorno (`calm_nails`).
+
 Zerado de propósito: frente da virilha.
 
 ## Como o `face.py` usa os mapas
 
-O `face.py` não foi alterado. Trechos propostos, dentro de `paint_skin`:
-
-```python
-# antes de save_png("face_color.png", color)
-tint = read_png(os.path.join(TEX, "body_tint.png"))
-k = size // tint.shape[0]
-tint = tint.repeat(k, 0).repeat(k, 1)
-color += (tint[..., :3] - color) * tint[..., 3:]
-
-# depois de mat = material("AVM_Skin", ...)
-nt, b = mat.node_tree, mat.node_tree.nodes["Principled BSDF"]
-t = nt.nodes.new("ShaderNodeTexImage")
-t.image = bpy.data.images.load(os.path.join(TEX, "body_normal.png"), check_existing=True)
-t.image.colorspace_settings.name = "Non-Color"
-n = nt.nodes.new("ShaderNodeNormalMap"); n.uv_map = "UVMap"
-nt.links.new(t.outputs["Color"], n.inputs["Color"])
-nt.links.new(n.outputs["Normal"], b.inputs["Normal"])
-```
-
-Esses trechos não foram executados como código; o teste usou nós equivalentes sobre o avatar montado. A AO foi multiplicada na cor com fator 0,6. Para o glTF, não basta preencher o canal R do `face_orm.png` (hoje 1): o exportador também precisa da entrada de oclusão ligada no material.
+`paint_skin()` mistura `body_tint.png` na cor e grava `body_ao.png` no canal R do `face_orm.png`; a AO não é multiplicada na cor. `face.skin_maps()` liga `body_normal.png` no `AVM_Skin` e a oclusão no grupo `glTF Material Output`. Detalhes em `FACE.md`.
 
 ## Verificações
 

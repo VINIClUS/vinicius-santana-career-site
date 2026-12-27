@@ -26,6 +26,7 @@ LEVELS = 2
 SCAN_GAIN = 0.95          # share of the scan's relief added along the master's normals
 SCAN_CAP = 0.0035          # metres; no scan detail moves the surface more than this
 NORMAL_SIZE, AO_SIZE, TINT_SIZE = 2048, 1024, 1024
+NAIL_TILT, NAIL_STEP = 27, 15   # degrees; see calm_nails
 TINT = ("B8705C", 0.30)   # colour and strongest alpha of the elbow and knuckle layer
 
 
@@ -480,6 +481,53 @@ def save_png(bpy, path, arr):
     img.save()
 
 
+def calm_nails(bpy, run, low, mat, nrm):
+    """The fold round each nail is narrower than a few texels: its steep, uneven normals render as a dotted ring. On
+    the ten finger tips only, texels tilted more than NAIL_TILT, or that far from their neighbours' mean by NAIL_STEP,
+    are refilled from the texels round them."""
+    from mpfb_np import joints
+    J = joints(np.load(os.path.join(BODY, "body_maps.npz"))["styled_full"].astype(float))
+    co = coords(low.data)
+    tips = np.zeros(len(co))
+    for side in "LR":
+        for f in range(1, 6):
+            head, tail = J["finger%d-3.%s" % (f, side)]
+            mid = head + (tail - head) * 0.65
+            tips[np.linalg.norm(co - mid, axis=1) < 0.6 * np.linalg.norm(tail - head) + 0.004] = 1
+    low.data.attributes.new("av_tips", "FLOAT", "POINT").data.foreach_set("value", tips.astype(np.float32))
+    nt = mat.node_tree
+    a, em = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeEmission")
+    a.attribute_name = "av_tips"
+    nt.links.new(a.outputs["Fac"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], nt.nodes["Material Output"].inputs["Surface"])
+    zone_img = image(bpy, "tips", NORMAL_SIZE, (0, 0, 0, 1))
+    target(mat, zone_img)
+    bpy.context.scene.cycles.samples = 1
+    margin = bpy.context.scene.render.bake.margin
+    bpy.context.scene.render.bake.margin = 0
+    run(low, "EMIT")
+    bpy.context.scene.render.bake.margin = margin
+    zone = pixels(zone_img)[..., 0] > 0.99
+
+    def unit(v):
+        return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+
+    def around(x, r):                                                      # mean over a (2r+1) square
+        return sum(np.roll(x, (i, j), (0, 1)) for i in range(-r, r + 1) for j in range(-r, r + 1)) / (2 * r + 1) ** 2
+
+    d = unit(nrm.astype(np.float64) * 2 - 1)
+    mean = unit(around(d, 2))
+    bad = zone & ((d[..., 2] < math.cos(math.radians(NAIL_TILT))) | ((d * mean).sum(-1) < math.cos(math.radians(NAIL_STEP))))
+    fill = d.copy()
+    for _ in range(30):
+        fill[bad] = unit(around(fill, 1))[bad]
+    out = nrm.copy()
+    out[bad] = (fill[bad] * 0.5 + 0.5).astype(np.float32)
+    print("BAKE nails: %d texels refilled, steepest on the tips %.0f -> %.0f degrees" % (
+        bad.sum(), np.degrees(np.arccos(d[..., 2][zone].min())), np.degrees(np.arccos(unit(out * 2.0 - 1)[..., 2][zone].min()))))
+    return out
+
+
 def bake():
     import bpy
     bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "master.blend"))
@@ -562,6 +610,7 @@ def bake():
     run(low, "NORMAL", normal_space="TANGENT")
     nrm = pixels(out)[..., :3]
     nrm = nrm + (np.array((0.5, 0.5, 1.0), np.float32) - nrm) * flat_px
+    nrm = calm_nails(bpy, run, low, lmat, nrm)
     save_png(bpy, os.path.join(TEX, "body_normal.png"), nrm)
     half = flat_px[..., 0].reshape(AO_SIZE, 2, AO_SIZE, 2).mean((1, 3))           # and no drawn line from occlusion
     ao_px = ao_px + (1 - ao_px) * 0.8 * half
