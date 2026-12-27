@@ -469,7 +469,7 @@ def paint_jeans(jm, ji, trees):
     grain = noise(U, V, 1.6 * A.mpx, 1.6 * A.mpx, 4)
     blot = noise(U, V, 0.07, 0.10, 5)
     A.H += 0.00008 * tw + 0.00007 * warp + 0.00005 * grain
-    A.C *= (1 + 0.035 * tw + 0.06 * warp + 0.035 * weft + 0.07 * grain + 0.06 * blot)[..., None]
+    A.C *= (1 + 0.030 * tw + 0.045 * warp + 0.030 * weft + 0.045 * grain + 0.05 * blot)[..., None]
 
     # wash: lighter front of thighs, knees and seat
     zz = np.linspace(0.05, 1.06, 80)
@@ -478,7 +478,7 @@ def paint_jeans(jm, ji, trees):
     phi = np.degrees(np.arctan2(x - cx, -(y - cy)))
     g = lambda v, s: np.exp(-(v / s) ** 2)
     front = g(phi - 8, 58)
-    fade = (0.92 * g(z - 0.70, 0.14) * front + 0.70 * g(z - 0.50, 0.050) * g(phi, 55)
+    fade = (1.04 * g(z - 0.70, 0.15) * front + 0.92 * g(z - 0.50, 0.065) * g(phi, 55)
             + 0.55 * g(z - 0.885, 0.065) * g(np.abs(phi) - 180, 70) + 0.30 * g(z - 0.33, 0.12) * front)
     fade *= 0.82 + 0.18 * noise(U, V, 0.012, 0.09, 6) + 0.12 * warp
     fade += np.clip(fold / 0.006, 0, 1) * 0.34
@@ -495,6 +495,8 @@ def paint_jeans(jm, ji, trees):
     A.H += (0.0018 * np.clip(zone, 0, 1) * cr * cloth).astype(np.float32)
     A.C *= (1 + 0.10 * np.clip(zone, 0, 1) * cr)[..., None]
 
+    grey = (A.C @ np.array((0.2126, 0.7152, 0.0722), A.C.dtype))[..., None]
+    A.C += (grey - A.C) * (0.12 * cloth)[..., None]            # a calmer blue
     thread, wear = rgb("625D59"), rgb("647A9C")          # thread near the value of faded denim
     drop_band = 0.040
 
@@ -626,7 +628,6 @@ def build(body, shoes):
 
 TUCK, EASE_CM, OFFSET_MM = "under", {"waist": 3.0, "hip": 4.0, "thigh": 8.0, "knee": 13.0, "hem": 29.0}, \
     {"free": 9.5, "under_upper": 6.0, "max": 45}
-CORRECTIVES = ("sit", "squat", "stride")
 
 
 def gaps(z):

@@ -12,9 +12,12 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import correctives
 import rig as R
 from wardrobe import Fit, LANDMARKS, WARDROBE
 
@@ -52,28 +55,52 @@ def export(objects, rig, path, morphs):
     bpy.context.view_layer.objects.active = rig
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True, export_yup=True,
                               export_animations=False, export_def_bones=False, export_extras=True,
-                              export_morph=morphs, export_morph_normal=False, export_morph_tangent=False)
+                              export_morph=morphs, export_morph_normal=False, export_morph_tangent=False,
+                              export_image_format="WEBP", export_image_quality=90)
     for o in objects:
         o.data.calc_loop_triangles()
     return sum(len(o.data.loop_triangles) for o in objects)
 
 
 def reduced(o, ratio):
-    """A decimated copy without morphs (Blender's Decimate keeps the vertex groups and UVs)."""
+    """A decimated copy (Blender's Decimate keeps the vertex groups and UVs) with the smooth normals of the full mesh
+    (Data Transfer) and its corrective keys, sampled at the nearest point of the full mesh."""
     c = o.copy()
     c.data = o.data.copy()
     c.name = o.name + "_lod"
     bpy.context.scene.collection.objects.link(c)
-    if c.data.shape_keys:
+    blocks = c.data.shape_keys.key_blocks if c.data.shape_keys else None
+    keys = {}
+    if blocks:
+        base = np.array([v.co for v in blocks[0].data])
+        keys = {k.name: np.array([v.co for v in k.data]) - base for k in blocks[1:]}
         c.shape_key_clear()
+        c.data.vertices.foreach_set("co", base.astype(np.float32).ravel())
+    else:
+        base = np.array([v.co for v in o.data.vertices])
     for m in list(c.modifiers):
         c.modifiers.remove(m)
     bpy.context.view_layer.objects.active = c
     c.modifiers.new("lod", "DECIMATE").ratio = ratio
     bpy.ops.object.modifier_apply(modifier="lod")
+    move = c.modifiers.new("normals", "DATA_TRANSFER")
+    move.object, move.use_loop_data, move.data_types_loops = o, True, {"CUSTOM_NORMAL"}
+    move.loop_mapping = "NEAREST_POLYNOR"                       # a turned hem has two sides: match by facing
+    o.parent, parent = None, o.parent
+    bpy.ops.object.modifier_apply(modifier="normals")
+    o.parent = parent
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
     c.modifiers.new("Arm", "ARMATURE").object = c.parent
+    if keys:
+        faces = [list(p.vertices) for p in o.data.polygons]
+        tree = BVHTree.FromPolygons([Vector(p) for p in base], faces)
+        ids, weights = [], []
+        for v in c.data.vertices:
+            q, _, f, _ = tree.find_nearest(v.co)
+            ids.append(faces[f])
+            weights.append(np.array(poly_3d_calc([Vector(base[i]) for i in faces[f]], q)))
+        correctives.add_keys(c, {n: np.array([w @ d[f] for f, w in zip(ids, weights)]) for n, d in keys.items()})
     return c
 
 
@@ -129,10 +156,13 @@ def seat_matrix(co, at):
 
 
 def main():
+    global WARDROBE
     ap = argparse.ArgumentParser()
+    ap.add_argument("--wardrobe", default=str(WARDROBE))
     ap.add_argument("--rig", required=True)
     ap.add_argument("--outfit", default="default")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    WARDROBE = Path(a.wardrobe).resolve()
     bpy.ops.wm.open_mainfile(filepath=str(Path(a.rig).resolve()))
     rig = bpy.data.objects["AV_Rig"]
     frozen = json.loads((ROOT / "data" / "skeleton.json").read_text())
@@ -192,7 +222,7 @@ def main():
         for level, ratio in LODS.items():
             shrink(objects, 0.5)
             small = [reduced(o, ratio) for o in objects]
-            lods[level] = export(small, rig, folder / ("%s_lod%s.glb" % (gid, level)), False)
+            lods[level] = export(small, rig, folder / ("%s_lod%s.glb" % (gid, level)), True)
             for o in small:
                 bpy.data.objects.remove(o)
         if gid in VARIANTS:
@@ -209,4 +239,5 @@ def main():
     print("GLB", json.dumps(report))
 
 
-main()
+if __name__ == "__main__":
+    main()

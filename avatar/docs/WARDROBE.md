@@ -4,7 +4,7 @@ Cada peça é independente: tem pasta, amarração ao corpo, máscara de pele, c
 
 ```
 avatar/scripts/wardrobe.py          comum: marcos do corpo, malha, bake, amarração, pesos, poses, testes, licenças
-avatar/scripts/clothes.py           veste um conjunto, testa e renderiza
+avatar/scripts/clothes.py           veste um conjunto e renderiza
 avatar/wardrobe/outfits/<id>.json   conjuntos
 avatar/wardrobe/<id>/
     garment.py ou source.md         gerador (peça própria) ou origem
@@ -20,14 +20,14 @@ Todos começam com `avatar/scripts/blender.sh --python avatar/scripts/clothes.py
 
 | Argumentos | Efeito |
 |---|---|
-| `--body avatar/work/body/body.blend` | gera, assa, amarra, pesa, testa e salva |
+| `--body avatar/work/body/body.blend` | gera, assa, amarra, pesa, dá as chaves `cor_*` e salva |
 | `--refit --body NOVO.blend` | veste as peças salvas em outro corpo (saída em `work/clothes/refit`) |
 | `--validate` | confere manifestos, conjuntos e licenças |
 | `--make-test-body DIR` | cria um corpo 5% mais alto e 10% mais largo |
 | `--outfit tshirt` | veste outro conjunto |
 | `--refit --assets DIR` | veste no corpo novo as peças salvas em `DIR` |
 | `--only a,b` · `--with-lower X.mhclo` | só algumas peças · peça CC0 como camada de baixo |
-| `--out DIR` · `--stage geo` · `--no-render` · `--no-pose` · `--no-save` · `--no-correctives` | rodadas de teste |
+| `--out DIR` · `--stage geo` · `--no-render` · `--no-save` | rodadas de teste |
 
 O `body_maps.npz` precisa estar ao lado do corpo (ou em `--maps`). Precisa do MPFB e de `work/props/*.blend`.
 
@@ -35,7 +35,7 @@ O `body_maps.npz` precisa estar ao lado do corpo (ou em `--maps`). Precisa do MP
 
 1. **Procure antes uma peça CC0** nos pacotes do MakeHuman. Leia os arquivos: há pacotes "CC0" com peças AGPL.
 2. Crie `wardrobe/<id>/garment.py` com: `ID`, `OBJECT`, `MATERIAL`, `SLOT`, `LAYER`, `BUDGET`, `COLOUR`, `ROUGH`,
-   `SHADER`, `LICENCE`, `TUCK`, `EASE_CM`, `OFFSET_MM`, `CORRECTIVES`, `gaps(z)`, `build(body, shoes)` e
+   `SHADER`, `LICENCE`, `TUCK`, `EASE_CM`, `OFFSET_MM`, `gaps(z)`, `build(body, shoes)` e
    `paint(mesh, info, trees)`.
 3. `build` devolve `(Mesh, info)`. Trabalhe no **quadro de projeto** (abaixo), só a partir do corpo, nunca de outra
    peça. `info["base"] = (vértices, faces)` marca a peça propriamente dita quando há remendos soltos; se os remendos
@@ -45,10 +45,9 @@ O `body_maps.npz` precisa estar ao lado do corpo (ou em `--maps`). Precisa do MP
    projeto, com as UVs da peça; a peça não declara `build`. Exemplo: `tshirt_grey`. Para o corte,
    declare `CUT = dict(TYPES["<tipo>"])` e pinte com `knit_paint`; a peça não precisa de código de geometria.
    Manga: `SLEEVES = True`; manga longa: também `FOREARM = True` (mantém os pesos do antebraço).
-   `OVER_LOWER = 0.014` afasta o pano do quadril nas poses, sobre a calça.
-4. Porta de silhueta: `--only <id> --mode clay --no-pose --no-save --stage geo`.
+4. Porta de silhueta: `--only <id> --mode clay --no-save --stage geo`.
 5. `paint` monta um `Atlas` e pinta altura, cor, rugosidade (veja `jeans_blue`).
-6. Acrescente a peça a um conjunto, rode o comando completo, olhe `sheet.png` e `stats.json`, depois `--validate`.
+6. Acrescente a peça a um conjunto, rode o comando completo, olhe os renders e `stats.json`, rode `wardrobe_test.py` e depois `--validate`.
 
 ## Corte de peças de biblioteca
 
@@ -88,31 +87,36 @@ as partes da peça. Acrescentar uma peça pede gerar as partes de novo.
 
 Pesos por `ClothesService.interpolate_weights` do MPFB, mais correções nomeadas: média com os vizinhos, remendos
 seguem o pano de baixo, uma perna ignora a outra, o tronco ignora antebraços, a cintura segue a coluna, 4
-influências. Correções de pose viram shape keys (`reference`, `sit`, `squat`, `stride`, `arms_up`, `twist`), calculadas para cada
-corpo. O rig de teste é o padrão do MPFB; o `AV_Rig` entra só na exportação GLB (os testes por pose não rodam nele).
+influências. Sobre os ombros a peça de cima copia o peso da pele logo abaixo (`follow_skin`); cavas sem manga têm os
+pesos suavizados (`even_armholes`) para a borda levantada não serrilhar; `shoulder_ease` dá folga na alça e no cós.
+
+**Correções de pose:** corpo e roupas usam as mesmas chaves `cor_*` ([CORRECTIVES.md](CORRECTIVES.md)).
+`garment_keys` chama `correctives.transfer` em cada peça (só ficam as que movem 0,3 mm ou mais: 4 no jeans, 6 em cada peça de cima; valor 0, guardadas no `.blend` e no GLB). Nas peças de cima
+os deslocamentos são suavizados e `cor_hip_l/r` recebem um resto (`lap`): com o quadril dobrado a frente do pano sobe
+sobre a coxa em vez de atravessá-la. Peça não tem chave de pose própria. `build.py` mantém as chaves e só liga os
+drivers.
 
 ## Testes
 
-Poses: `reference`, `sit`, `arms_up`, `stride`, `squat`, `twist` (e repouso). Por pose, com o conjunto e com cada
-peça sozinha (`stats.json`):
+Um comando, no `AV_Rig` com as chaves acionadas pelos drivers (repouso, `reference`, `sit`, `arms_up`, `stride`,
+`squat`, `twist` e um quadro a cada 5 dos clipes em `avatar/motion`, lidos na hora):
 
-| Campo | Significado | Meta |
-|---|---|---|
-| `rays_near_openings` | vértices de pele à mostra perto das aberturas (raio de 80 mm) | 0 |
-| `rays_masked_skin` | idem em pele escondida (não aparece) | informativo |
-| `lower_through_upper_px` | pixels da camada de baixo atravessando a de cima | 0 |
-| `lower_past_edge_px` | camada de baixo vista por fora, além de uma borda da de cima | informativo |
-| `skin_px_poke_visible` | pixels de pele que atravessa o pano, vistos por 8 câmeras | 0 |
-| `skin_px_opening` | pele vista por dentro da gola ou das cavas | informativo |
-| `skin_px_poke_uncut` | o mesmo, com o corpo sem recorte | informativo |
+```sh
+avatar/scripts/blender.sh --python avatar/scripts/wardrobe_test.py               # avatar/wardrobe, sai 1 se falhar
+avatar/scripts/blender.sh --python avatar/scripts/wardrobe_test.py -- --lod 2    # malhas dos GLB LOD2
+```
 
-Pele a menos de 2,5 mm de uma abertura não é contada.
+Opções: `--wardrobe DIR`, `--outfit`, `--step`, `--only`, `--render` (imagens), `--keys none|transfer`, `--write`
+(grava `checks.poses`, `checks.clips` e `correctives` no manifesto). Duas contagens em pixels, por 8 câmeras, meta 0:
+`poke`, pele fora do pano que está logo abaixo (com a pele escondida já removida); `through`, camada de baixo
+atravessando a de cima a mais de 12 mm de uma borda. Saídas em `work/clothes/posetest` (`report_*.json`,
+`where_*.npz`, `through_*.json`). O `clothes.py` não testa poses.
 
 ## Manifesto (`schema` 1)
 
 `id`, `object`, `slot`, `layer`, `body{topology, built_on, refit}`, `blend`, `base`, `offset_mm`, `tuck`, `hides`,
 `hides_file`, `ease_cm`, `materials`, `variants`, `correctives`, `lods`, `budget`,
-`source{kind, author, url, licence, credit}`, `checks{date, poses, glb}`.
+`source{kind, author, url, licence, credit}`, `checks{date, rig, clips, poses, glb}`.
 
 ## Licenças
 
@@ -131,13 +135,11 @@ manifesto diz `kind: own` sem URL nem crédito. Também confirma a recusa das tr
   atrás.
 - O fone é assentado por conjunto, sem cruzar pele nem pano (`stats.json`, `phones_overlap`); peça nova pede novo ajuste.
 - Depois de um `--refit`, a barra do jeans ainda fica um pouco irregular na frente do tênis (o forro aparece).
-- A bainha da manga da camiseta tem um pequeno corte escuro do lado de dentro.
 - Só peças com `SLEEVES = True` têm a pele do braço mascarada, testada e usada nas correções.
 - O corte foi provado em camiseta e suéter; `shirt`, `hoodie` e `fitted_tank` ainda não têm peça.
 - No suéter de teste os ombros ainda mostram o volume do músculo.
-- Peças da biblioteca usadas por `--with-lower` não recebem correções de pose.
-- Nos GLB, as shape keys das poses vão como morphs com peso 0: quem exibe precisa acioná-las (não estão em
-  `data/correctives.json`). LOD1 e LOD2 não levam morphs.
+- Nos GLB (LOD0 a LOD2) as chaves `cor_*` vão como morphs com peso 0: quem exibe precisa acioná-las por
+  `avatar/data/correctives.json`. As 12 chaves não cobrem braço abaixo do repouso, extensão da perna nem torção.
 - Os pesos do corpo entram nas peças pela pele; ajustes presos a vértices auxiliares da malha base ficam com os do MPFB.
 
 ## Exportação GLB
@@ -150,7 +152,7 @@ avatar/scripts/blender.sh --python avatar/scripts/wardrobe_glb.py -- --rig <dir>
 node avatar/scripts/validate_glb.mjs avatar/wardrobe/<id>/<id>.glb --skip clips,loop,height
 ```
 
-Um GLB por peça, todos no `AV_Rig` congelado (63 ossos), mais `_lod1` e `_lod2` (Decimate, texturas reduzidas). O
+Um GLB por peça, todos no `AV_Rig` congelado (63 ossos), mais `_lod1` e `_lod2` (Decimate, texturas reduzidas, normais do LOD0 por Data Transfer, mesmas chaves `cor_*`; mapas em WebP). O
 conjunto é a lista de arquivos exibidos; a pele a esconder está em `hidden.npz`/`hides`. Variante de cor é só um mapa
 de cor extra (`variants` no manifesto): regata branca, camiseta azul-marinho, jeans preto.
 

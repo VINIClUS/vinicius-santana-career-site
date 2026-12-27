@@ -233,7 +233,7 @@ def paint_tank(tm, ti, trees):
     A = Atlas(tm, P["tank_px"], [vertex_ao(tm, trees), fold], rgb("171717"))
     U, V = A.U, A.V
     body = A.mask("front") | A.mask("back")
-    knit = noise(U, V, 1.7 * A.mpx, 2.6 * A.mpx, 12)
+    knit = noise(U, V, *KNIT, 12)
     heather = noise(U, V, 0.004, 0.009, 13)
     A.H += np.where(body, 0.00004 * knit, 0).astype(np.float32)
     A.C *= (1 + 0.05 * knit + 0.05 * heather)[..., None]
@@ -284,7 +284,6 @@ def build(body, shoes):
     return build_tank(body)
 
 TUCK, EASE_CM, OFFSET_MM = "over", {"chest": 3.0, "waist": 5.0, "hem": 5.9}, {"free": 6.5, "over_lower": 9.0, "max": 16}
-CORRECTIVES = ("reference", "sit", "squat", "arms_up", "twist", "stride")
 
 
 def gaps(z):

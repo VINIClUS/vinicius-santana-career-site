@@ -25,7 +25,7 @@ vincos úteis e deixou um lado irregular. Ficaram as dobras modeladas.
 
 `AVM_Denim`: base `2A3A57`, desbotado até `57698A`, sarja discreta, pesponto `625D59` com passo de 4,3 mm, travetes.
 `AVM_Tank`: malha lisa `171717` com sheen; canelado só nas golas e cavas; barra de 20 mm com duas fileiras.
-`AVM_TShirt`: malha mescla `7C7F84`, pintada sobre as UVs da peça de origem.
+`AVM_TShirt`: malha fina mescla `7C7F84` (mesma escala de trama da regata, `KNIT`), pintada sobre as UVs da peça de origem.
 
 ## Parâmetros
 
@@ -36,5 +36,5 @@ vincos úteis e deixou um lado irregular. Ficaram as dobras modeladas.
 
 ## Ainda por fazer
 
-Exportação feita (veja [WARDROBE.md](WARDROBE.md)). Falta a montagem com o corpo (partes de pele escondidas) e um
-teste com os clipes de animação.
+Exportação e teste com os clipes feitos (veja [WARDROBE.md](WARDROBE.md)). Os clipes ainda mudam: rodar
+`wardrobe_test.py` de novo depois de cada versão deles.

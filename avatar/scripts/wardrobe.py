@@ -1000,6 +1000,39 @@ def correct_weights(W, design_co, rig, base, mesh, forearm=False, hold=WAIST_HOL
     return W / np.maximum(W.sum(1), 1e-9)[:, None]
 
 
+def follow_skin(W, co, design_co, body, rig):
+    """Over the shoulders the cloth lies on the skin, so it moves exactly as the skin beneath it: each vertex there
+    takes the weights at its nearest point on the body, fading out below the armpit and towards the arms. Smoothed
+    weights let the trapezius come through a strap when the arm hangs below its rest pose, where no key acts."""
+    z, x = design_co[:, 2], np.abs(design_co[:, 0])
+    t = sm(1.37, 1.43, z) * sm(0.19, 0.15, x)
+    ids = np.where(t > 0)[0]
+    if not len(ids):
+        return W
+    out = W.copy()
+    for i, (v, w) in zip(ids, anchors(co[ids], body.co, body.faces)):
+        out[i] = W[i] * (1 - t[i]) + (w @ rig.W[v]) * t[i]
+    drop = np.argsort(out, axis=1)[:, :-4]
+    np.put_along_axis(out, drop, 0, axis=1)
+    return out / np.maximum(out.sum(1), 1e-9)[:, None]
+
+
+def even_armholes(W, design_co, mesh, rounds=25):
+    """A sleeveless armhole crosses the arm's weight gradient: neighbours that differ tear the raised edge into steps,
+    so the weights are averaged along the mesh around it."""
+    z, x = design_co[:, 2], np.abs(design_co[:, 0])
+    t = sm(1.30, 1.35, z) * sm(1.47, 1.43, z) * sm(0.10, 0.13, x)
+    nb, _ = mesh.neighbours()
+    ids = [i for i in np.where(t > 0)[0] if nb[i]]
+    out = W.copy()
+    for _ in range(rounds):
+        mean = np.array([out[list(nb[i])].mean(0) for i in ids])
+        out[ids] += (0.6 * t[ids])[:, None] * (mean - out[ids])
+    drop = np.argsort(out, axis=1)[:, :-4]
+    np.put_along_axis(out, drop, 0, axis=1)
+    return out / np.maximum(out.sum(1), 1e-9)[:, None]
+
+
 def set_groups(o, rig, W):
     o.vertex_groups.clear()
     for b in np.where(W.max(0) > 0.001)[0]:
@@ -1081,51 +1114,6 @@ def anchors(points, body_co, faces):
     return out
 
 
-def corrective(rest, posed, M, anchor, bco, bn, faces, nb, gap, cap, skin_ids):
-    """Rest-space offsets that keep a posed garment `gap` outside the skin it sits on (and inside `cap`)."""
-    s = np.array([w @ bco[ids] for ids, w in anchor])
-    n = np.array([w @ bn[ids] for ids, w in anchor])
-    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
-    p = posed.copy()
-
-    def constrain(p):
-        d = ((p - s) * n).sum(1)
-        push = np.maximum(gap - d, 0) - np.maximum(d - cap, 0)
-        return n * push[:, None]
-    disp = constrain(p)
-    for _ in range(6):                                         # spread, without losing what is needed
-        avg = np.array([disp[list(l)].mean(0) if l else disp[i] for i, l in enumerate(nb)])
-        disp = 0.4 * disp + 0.6 * avg
-        short = constrain(p + disp)
-        disp += short
-    p = p + disp
-    for _ in range(8):                                         # skin still in front of the cloth: push its face out
-        tree = BVHTree.FromPolygons([Vector(v) for v in p], faces)
-        add = np.zeros_like(p)
-        worst = 0
-        for i in skin_ids:
-            q, sn = Vector(bco[i]), Vector(bn[i])
-            if tree.ray_cast(q - sn * 0.0005, sn, 0.08)[0] is not None:
-                continue
-            hit, _, f, dist = tree.ray_cast(q, -sn, 0.04)
-            if hit is None:
-                continue
-            need = dist + 0.0025
-            worst += 1
-            for v in faces[f]:
-                if need > np.linalg.norm(add[v]):
-                    add[v] = np.array(sn) * need
-        if not worst:
-            break
-        p += add
-    R = M[:, :, :3]
-    back = np.linalg.solve(R, (p - M[:, :, 3])[..., None])[..., 0]
-    delta = back - rest
-    delta[np.linalg.norm(delta, axis=1) > 0.06] = 0            # degenerate skin matrices, never a real need
-    return delta
-
-
-
 # ---------------------------------------------------------------- pixel test
 def _flat(name, rgb_):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
@@ -1186,13 +1174,96 @@ def pixel_count(views, centre, size, is_poke, is_through=None):
     return total.tolist()
 
 
+# ---------------------------------------------------------------- the shared corrective keys on a garment
+def garment_keys(o, rig, W, co, faces, body, upper):
+    """The body's cor_* keys on a garment (correctives.transfer), saved at 0 and driven by the same curves. An upper
+    garment's deltas are evened out over the cloth (the nearest skin point jumps about under a loose armhole) and its
+    hip keys get the remainder that the transfer cannot give: the front hem resting on the lap."""
+    import correctives
+    correctives.transfer(o)
+    if not upper or not o.data.shape_keys:
+        return
+    nb = [set() for _ in co]
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            nb[a].add(b)
+            nb[b].add(a)
+    deltas = {}
+    for k in o.data.shape_keys.key_blocks[1:]:
+        d = np.array([v.co for v in k.data]) - co
+        for _ in range(4):
+            d = 0.5 * d + 0.5 * np.array([d[list(l)].mean(0) if l else d[i] for i, l in enumerate(nb)])
+        deltas[k.name] = d
+    for side, sfx in ((1, "l"), (-1, "r")):
+        name = "cor_hip_" + sfx
+        extra = lap(rig, W, co, deltas.get(name, np.zeros_like(co)), body, nb, side)
+        if np.linalg.norm(extra, axis=1).max() > 3e-4:
+            deltas[name] = deltas.get(name, 0) + extra
+    correctives.add_keys(o, deltas)
+
+
+def lap(rig, W, co, delta, body, nb, side, room=0.022):
+    """With the thigh raised 90 degrees the cloth in front of it must lie on top: push what is inside the thigh, or
+    under its upper side, `room` above the skin (room for what the lower slot wears). Returns the rest-space offset."""
+    S = ".L" if side > 0 else ".R"
+    G = rig.matrices({"upperleg01" + S: [("X", -90)]})
+    Mc, Mb = vertex_matrices(W, G), vertex_matrices(rig.W, G)
+    posed, skin_ = skin(co + delta, Mc), skin(body.co, Mb)
+    trunk = rig.W[:, rig.like(("upperarm", "lowerarm", "wrist", "finger", "metacarpal"))].sum(1) < 0.3
+    tree = BVHTree.FromPolygons([Vector(p) for p in skin_], [f for f in body.faces if all(trunk[v] for v in f)])
+    at = lambda bone: (G[rig.bones.index(bone + S)] @ np.append(rig.head[rig.bones.index(bone + S)], 1))[:3]
+    a, b = at("upperleg01"), at("lowerleg01")
+    u = (b - a) / np.linalg.norm(b - a)
+    up = np.array((0.0, 0.0, 1.0)) - u[2] * u
+    up /= np.linalg.norm(up)
+    across = np.cross(u, up)
+    push = np.zeros_like(co)
+    front = sm(0.02, -0.03, co[:, 1] - a[1]) * sm(-0.02, 0.02, co[:, 0] * side) * sm(1.12, 1.06, co[:, 2])
+    for i in np.where(front > 0)[0]:
+        t = (posed[i] - a) @ u
+        if not -0.03 < t < 0.36:
+            continue
+        axis = a + u * max(t, 0.03)
+        lateral = abs((posed[i] - axis) @ across)
+        hit, _, _, dist = tree.ray_cast(Vector(axis), Vector(up), 0.2)
+        if hit is None or lateral > dist * 1.4:
+            continue
+        need = dist + room - (posed[i] - axis) @ up
+        if need > 0:
+            push[i] = up * min(need, 0.16) * front[i] * float(sm(dist * 1.4, dist * 0.8, lateral))
+    size = np.linalg.norm(push, axis=1)
+    for _ in range(8):                                          # spread, never below what is needed
+        avg = np.array([push[list(l)].mean(0) if l else push[i] for i, l in enumerate(nb)])
+        push = np.where((np.linalg.norm(avg, axis=1) > size)[:, None], avg, push)
+    out = np.zeros_like(co)
+    moved = np.linalg.norm(push, axis=1) > 1e-5
+    R = Mc[moved, :, :3]
+    out[moved] = np.linalg.solve(R, push[moved][..., None])[..., 0]
+    out[np.linalg.norm(out, axis=1) > 0.2] = 0
+    return out
+
+
+def shoulder_ease(m, body, fit, ease=0.004):
+    """A strap lies on the trapezius with only millimetres to spare and the coarse cloth sags into the fine skin when
+    the shoulder drops: the whole cloth over the shoulder stands `ease` further out, shape and hem layers unchanged."""
+    z = fit.to_design(np.array(m.co))[:, 2]
+    x, y = np.abs(np.array(m.co)[:, 0]), np.array(m.co)[:, 1]
+    strap = sm(1.40, 1.45, z) * sm(0.19, 0.15, x) * sm(0.05, 0.08, x)
+    # and over the back of the waistband, where the belt loops reach up when the hips bend
+    loops = 2.0 * sm(0.97, 0.99, z) * sm(1.07, 1.05, z) * sm(-0.02, 0.02, y) * sm(0.21, 0.18, x)
+    t = np.maximum(strap, loops)
+    for i in np.where(t > 0)[0]:
+        q, n, _, _ = body.bvh_all.find_nearest(Vector(m.co[i]))
+        m.co[i] = m.co[i] + np.array(n) * ease * t[i]
+
+
 # ---------------------------------------------------------------- tailoring library garments
 # MHCLO copies a garment's offset from the skin: position and weights, not cut. This stage gives the cut.
 # Ease and cuff are girths in metres over the body; hem runs from the waist (0) to the crotch (1); sleeve runs from
 # the shoulder (0) through the elbow (1) to the wrist (2); neck is the opening's width.
 TYPES = {
     "fitted_tank": dict(chest=0.03, waist=0.05, cuff=None, hem=0.30, sleeve=None, neck=0.170),
-    "tshirt": dict(chest=0.11, waist=0.16, cuff=0.05, hem=0.90, sleeve=0.55, neck=0.186),
+    "tshirt": dict(chest=0.08, waist=0.085, cuff=0.04, hem=0.90, sleeve=0.55, neck=0.186, follow=(0.0, 0.65), side=0.020, cap=0.005),
     "shirt": dict(chest=0.12, waist=0.16, cuff=0.06, hem=0.95, sleeve=1.90, neck=0.170),
     "sweater": dict(chest=0.14, waist=0.18, cuff=0.05, hem=0.75, sleeve=1.88, neck=0.175),
     "hoodie": dict(chest=0.18, waist=0.22, cuff=0.08, hem=0.90, sleeve=1.90, neck=0.190),
@@ -1367,7 +1438,7 @@ def tailor(m, cut, body, rig, fit):
                 per_i = table[:, j0] * (1 - fr) + table[:, (j0 + 1) % 16] * fr
                 skin_r = float(np.interp(max(at, 0), stations, per_i))
                 cuff_r = float(np.interp(max(at, 0), stations, plain)) + cut["cuff"] / (2 * math.pi)
-                gap = 0.008 - 0.005 * float(sm(0.3, 1.0, f))
+                gap = cut.get("cap", 0.008) - (cut.get("cap", 0.008) - 0.003) * float(sm(0.3, 1.0, f))
                 r = max(skin_r + gap, (skin_r + gap) * (1 - sm(0.3, 1.0, f)) + cuff_r * sm(0.3, 1.0, f))
                 base = A["pts"][k] + A["u"][k] * (at - k * L0)
                 new = base + off + rel / max(np.linalg.norm(rel), 1e-9) * r
@@ -1406,7 +1477,12 @@ def tailor(m, cut, body, rig, fit):
         target = max(target, g_body + 0.04)
         front = max(cy - hp[:, 1].min() + 0.008, hang_front * float(sm(chest + 0.14, chest + 0.04, z)))
         back = max(hp[:, 1].max() - cy + 0.008, hang_back * float(sm(chest + 0.10, chest, z)))
-        lo, hi = float(np.abs(hp[:, 0]).max()) + 0.006, 0.30
+        # a fitted cut leaves the straight drop below the chest and follows the body, so that the waist reads
+        drop = float(sm(chest - 0.01, waist + 0.03, z))
+        front += (hp[:, 1].min() * -1 + cy + 0.012 - front) * drop * cut.get("follow", (0, 0))[0]
+        back += (hp[:, 1].max() - cy + 0.012 - back) * drop * cut.get("follow", (0, 0))[1]
+        lo = float(np.abs(hp[:, 0]).max()) + 0.006
+        hi = 0.30 + (lo + cut.get("side", 0.3) - 0.30) * drop * ("side" in cut)   # or the girth all goes sideways
         for _ in range(24):
             mid = (lo + hi) / 2
             lo, hi = (lo, mid) if girth_of(mid, front, back) > target else (mid, hi)
@@ -1512,6 +1588,20 @@ def tailor(m, cut, body, rig, fit):
 
     # real edges: turned hem and cuffs, a neck binding
     loops, nb = loops_of(m)
+    # the hull's chord across the back reads as a flat plate with corners: round it off, still clear of the skin
+    co = np.array(m.co)
+    low = 0.6 * sm(waist + 0.16, waist + 0.08, co[:, 2]) * sm(0.0, 0.05, co[:, 1] - cy) * torso_w[:len(co)]
+    relax(m, body, cut.get("lumbar", 0.0165), 30, pinned=[i for l in loops for i in l], weight=low)
+    normals = m.normals()
+    co = np.array(m.co)                                        # an even rim before it is turned: no kink, no nick
+    for l in loops:
+        for _ in range(6):
+            co[l] = 0.5 * co[l] + 0.25 * (co[np.roll(l, 1)] + co[np.roll(l, -1)])
+            for i in l:
+                q, n, _, d = body.bvh_all.find_nearest(Vector(co[i]))
+                if (Vector(co[i]) - q).dot(n) < 0.006:
+                    co[i] = np.array(q + n * 0.006)
+    m.co = list(co)
     normals = m.normals()
     turned = [(0.0010, 0.0002), (0.0016, -0.0012), (-0.007, -0.0022)]
     binding = [(0.0022, 0.0036), (0.0080, 0.0030), (0.0046, 0.0002)]
@@ -1561,14 +1651,17 @@ def to_metric_uv(m):
         m.uv[k] = [(a * s, b * s) for a, b in m.uv[k]]
 
 
+KNIT = (0.0022, 0.0033)                                       # one knit cell, metres, on every jersey
+
+
 def knit_paint(m, info, trees, size=1024, colour="7C7F84", thread="73767B", heather=0.11, rough=0.72, hem=0.020):
     """Generic jersey or knit: mottled colour, fine grain and a stitch row inside every opening."""
     A = Atlas(m, size, [vertex_ao(m, trees)], rgb(colour))
     U, V = A.U, A.V
-    knit = noise(U, V, 1.7 * A.mpx, 2.6 * A.mpx, 21)
+    knit = noise(U, V, *KNIT, 21)
     mottle = noise(U, V, 2.0 * A.mpx, 3.0 * A.mpx, 22)
     A.H += (0.00004 * knit).astype(np.float32)
-    A.C *= (1 + 0.04 * knit + heather * mottle)[..., None]
+    A.C *= (1 + 0.022 * knit + heather * mottle)[..., None]
     edges = {}
     for f, u, name in zip(m.faces, m.uv, m.isl):
         if name == "band":

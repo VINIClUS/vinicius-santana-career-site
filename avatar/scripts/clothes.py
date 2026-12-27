@@ -20,7 +20,6 @@ from wardrobe import *
 
 PROPS = dict(head_seat=(0.0, -0.030, 1.537))
 AUTHOR = "avatar project"                                  # written into our own .mhclo files and manifests
-BLIND = 0.0025                                              # pixel and ray tests ignore skin this close to an opening
 NECK = 815                                                  # base-mesh vertex the headphones follow
 SLOTS = ("upper_inner", "upper_outer", "lower", "feet", "neck", "head")
 WORK = ROOT / "work" / "clothes"
@@ -157,173 +156,6 @@ def mesh_object(name, co, faces, mats, face_mat=None):
     return o
 
 
-# ---------------------------------------------------------------- tests
-def run_tests(A, C, G_list, subset, render=False):
-    """Six poses for the garments in `subset`. Returns {pose: numbers}."""
-    body, rig = C["body"], C["rig"]
-    items = sorted((g for g in G_list if g["id"] in subset), key=lambda g: g["layer"])
-    n = len(body.co)
-    covered = np.zeros(n, bool)
-    feet = C["feet"] if C["sneakers"] else np.zeros(n, bool)
-    hidden = feet.copy()
-    for g in items:
-        covered |= g["covered"]; hidden |= g["hidden"]
-    masks = [g["hidden"] for g in items] + [feet]
-    red, grey = flat("CL_red", (1, 0, 0)), flat("CL_grey", (0.35, 0.35, 0.35))
-    mag, dark = flat("CL_mag", (1, 0, 1)), flat("CL_dark", (0.02, 0.02, 0.02))
-    fmat = np.array([1 if all(covered[v] for v in f) else 0 for f in body.faces])
-    # a face goes only when one item hides all of it, exactly as the split body parts do
-    shown = np.array([not any(all(m[v] for v in f) for m in masks) for f in body.faces])
-    full_o = mesh_object("CL_full", body.co, body.faces, [grey, red], fmat)
-    cull_o = mesh_object("CL_cull", body.co, [f for f, s_ in zip(body.faces, shown) if s_], [grey, red], fmat[shown])
-    cloth = []
-    for i, g in enumerate(items):
-        under = np.zeros(len(g["m"].co), bool)
-        for up in items[i + 1:]:
-            tree = BVHTree.FromPolygons([Vector(p) for p in up["m"].co], up["m"].faces)
-            under |= covered_by(g["m"].co, vnormals(g["m"].co, g["m"].faces), tree, up["m"])
-        fm = [1 if all(under[v] for v in f) else 0 for f in g["m"].faces]
-        cloth.append((g, mesh_object("CL_px_" + g["id"], g["m"].co, g["m"].faces, [dark, mag], fm), under))
-    shoes = []
-    for o in C["shoes"]:
-        c = o.copy(); c.data = o.data.copy(); c.name = "CL_px_" + o.name
-        bpy.context.scene.collection.objects.link(c)
-        c.data.materials.clear(); c.data.materials.append(dark)
-        shoes.append((o, c, np.array([v.co for v in o.data.vertices]) + np.array(o.location)))
-        c.location = (0, 0, 0)
-    temp = [full_o, cull_o] + [c for _, c, _ in cloth] + [c for _, c, _ in shoes]
-    state = {o.name: o.hide_render for o in bpy.context.scene.objects}
-    results = {}
-    hi = float(body.co[:, 2].max())
-    for pname, pose in [("rest", {})] + list(POSES.items()):
-        G = rig.matrices(pose)
-        M = vertex_matrices(rig.W, G)
-        bco = skin(body.co, M)
-        bn = vnormals(bco, body.faces)
-        set_co(full_o, bco); set_co(cull_o, bco)
-        posed = []
-        for g, o, under in cloth:
-            delta = g["delta"].get(pname)
-            co = skin(np.array(g["m"].co) + (0 if delta is None else delta), vertex_matrices(g["W"], G))
-            set_co(o, co)
-            posed.append(co)
-        for src, c, rest in shoes:
-            T = G[rig.bones.index("foot." + src.name[-1])]
-            set_co(c, rest @ T[:3, :3].T + T[:3, 3])
-        r = {}
-        # diagnostic rays, 80 mm deep: covered skin that is outside every garment with cloth beneath it
-        trees = [BVHTree.FromPolygons([Vector(p) for p in co], g["m"].faces) for co, (g, _, _) in zip(posed, cloth)]
-        deep = near = 0
-        for i in np.where(covered & ~feet)[0]:
-            p, d = Vector(bco[i]), Vector(bn[i])
-            if any(t.ray_cast(p - d * 0.0005, d, 0.08)[0] is not None for t in trees):
-                continue
-            hits = [t.ray_cast(p, -d, 0.08) for t in trees]
-            if any(h[0] is not None and h[3] > 0.001 for h in hits):
-                deep += bool(hidden[i]); near += not hidden[i]
-        r["rays_masked_skin"], r["rays_near_openings"] = deep, near
-        lower = [(t_, i) for i, (t_, (_, _, under)) in enumerate(zip(trees, cloth)) if under.any()]
-        # pixels: what a camera really sees
-        for o in bpy.context.scene.objects:
-            o.hide_render = o.type == "MESH" and o not in temp
-        centre = (0, -0.1 if pname in ("sit", "squat") else 0, hi * 0.56)
-        for key, body_o, other in (("visible", cull_o, full_o), ("uncut", full_o, cull_o)):
-            body_o.hide_render, other.hide_render = False, True
-            faces_ = [tuple(p.vertices) for p in body_o.data.polygons]
-            skin_tree = BVHTree.FromPolygons([Vector(p) for p in bco], faces_)
-
-            def is_poke(origin, direction):
-                """The skin at this pixel is outside every garment, with cloth just beneath it."""
-                p, _, f, _ = skin_tree.ray_cast(origin, direction, 8)
-                if p is None:
-                    return False
-                out = sum((Vector(bn[v]) for v in faces_[f]), Vector()).normalized()
-                if any(t.ray_cast(p - out * 0.0005, out, 0.08)[0] is not None for t in trees):
-                    return False                                # cloth outside it: seen through an opening
-                hits = [t.ray_cast(p, -out, 0.03) for t in trees]
-                return any(h[0] is not None for h in hits)
-            def is_through(origin, direction):
-                """A lower-layer pixel is a fault when the upper cloth lies just beneath it, not when it is only
-                showing past the upper garment's edge."""
-                for tree, i in lower:
-                    p, n, _, _ = tree.ray_cast(origin, direction, 8)
-                    if p is None:
-                        continue
-                    if n.dot(direction) > 0:
-                        n = -n
-                    above = trees[i + 1:]
-                    if any(t.ray_cast(p - n * 0.0005, n, 0.08)[0] is not None for t in above):
-                        continue
-                    if any(t.ray_cast(p, -n, 0.03)[0] is not None for t in above):
-                        return True
-                return False
-            poke_px, mag_px, open_px, shown_px = pixel_count(8, centre, hi * 1.35, is_poke, is_through)
-            r["skin_px_poke_" + key] = poke_px
-            if key == "visible":
-                r["lower_through_upper_px"], r["skin_px_opening"] = mag_px, open_px
-                r["lower_past_edge_px"] = shown_px
-        results[pname] = r
-        if render:
-            folder = A.out / "renders" / (A.tag or "last")
-            folder.mkdir(parents=True, exist_ok=True)
-            keep = [o.hide_render for o in temp]
-            for o in bpy.context.scene.objects:
-                o.hide_render = state.get(o.name, True)
-            body_skin = [material("CL_skin", "E0A07C", 0.6)]
-            view = mesh_object("CL_view", bco, [f for f, s_ in zip(body.faces, shown) if s_], body_skin)
-            dressed = []
-            for (g, _, _), co in zip(cloth, posed):
-                d = g["o"].copy(); d.data = g["o"].data.copy(); set_co(d, co); d.name = "CL_dress"
-                bpy.context.scene.collection.objects.link(d); dressed.append(d)
-                g["o"].hide_render = True
-            for o in temp:
-                o.hide_render = True
-            for _, c, _ in shoes:
-                c.hide_render = True
-            for src, c, _ in shoes:
-                v = src.copy(); v.data = src.data.copy(); v.location = (0, 0, 0); set_co(v, [p.co for p in c.data.vertices])
-                bpy.context.scene.collection.objects.link(v); dressed.append(v)
-                src.hide_render = True
-            if "AV_Body" in bpy.data.objects:
-                bpy.data.objects["AV_Body"].hide_render = True
-            moved = []                                         # eyes, brows and headphones ride on the head and neck
-            for o in bpy.context.scene.objects:
-                if o.type == "MESH" and not o.hide_render and o.name.startswith("AV_") and not o.name.startswith("AV_Body") \
-                        and o not in dressed and o is not view:
-                    bone = "neck01" if o.name == "AV_Headphones" else "head"
-                    moved.append((o, o.matrix_world.copy()))
-                    o.matrix_world = Matrix(G[rig.bones.index(bone)].tolist()) @ o.matrix_world
-            studio.setup(bpy.context.scene, samples=24)
-            shoot(folder / ("pose_%s_a.png" % pname), (0, centre[1], hi * 0.55), (0.62, -0.78, 0.12), hi * 1.28, (640, 800))
-            if pname == "reference":                           # arms down: how clothes will be seen
-                for o in dressed + [view]:
-                    o.name = "PV_" + o.name[3:] if o.name.startswith("CL_") else o.name   # set_mode skips CL_ helpers
-                for mode in ("color", "clay"):
-                    set_mode(mode)
-                    for view_, to in (("front", (0, -1, 0.03)), ("34", (0.62, -0.78, 0.08))):
-                        shoot(folder / ("down_%s_%s.png" % (mode, view_)), (0, 0, hi * 0.57), to, hi * 1.02, (640, 900))
-                set_mode("color")
-            for o, m_ in moved:
-                o.matrix_world = m_
-            for o in dressed + [view]:
-                bpy.data.objects.remove(o)
-            for g, _, _ in cloth:
-                g["o"].hide_render = False
-            for src, _, _ in shoes:
-                src.hide_render = False
-    for o in temp:
-        bpy.data.objects.remove(o)
-    for o in bpy.context.scene.objects:
-        o.hide_render = state.get(o.name, False)
-    return results
-
-
-def flat(name, rgb_):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    m.diffuse_color = (*rgb_, 1)
-    return m
-
-
 # ---------------------------------------------------------------- one garment
 def seat_extras(m, base):
     """Pockets, loops and buttons: where each vertex sits on the garment proper (face, weights, height above)."""
@@ -411,6 +243,8 @@ def dress(A, C, gid):
             C["stats"].setdefault("bake", {}).update(bake([(spec, m, info, o)], design, lambda s_: target))
         m.co = list(fit.to_body(np.array(m.co)))
         clear_skin(m, body)
+        if spec.LAYER >= 20:
+            shoulder_ease(m, body, fit)
         clear_shoes(m, C["shoes"])                             # last, on the body it will be worn on
         set_co(o, m.co)
         target.mkdir(parents=True, exist_ok=True)
@@ -420,80 +254,15 @@ def dress(A, C, gid):
     co = np.array(m.co)
     W = correct_weights(mpfb_weights(o, rig, mhclo), fit.to_design(co), rig, base, m,
                         forearm=getattr(spec, "FOREARM", False), hold=getattr(spec, "WAIST_HOLD", WAIST_HOLD))
+    if spec.LAYER >= 20:
+        W = follow_skin(W, co, fit.to_design(co), body, rig)
+        if not getattr(spec, "SLEEVES", False):
+            W = even_armholes(W, fit.to_design(co), m)
     normals = vnormals(body.co, body.faces)
     skin_ids = range(len(body.co)) if getattr(spec, "SLEEVES", False) else C["candidates"]   # arms under sleeves
     hidden = covered_mask(body.co, normals, m, base, skin_ids, HIDE_INSIDE)
-    covered = covered_mask(body.co, normals, m, base, skin_ids, BLIND)
-    g = dict(id=gid, spec=spec, o=o, m=m, W=W, base=base, hidden=hidden, covered=covered, delta={},
-             layer=spec.LAYER, target=target, mhclo=mhclo)
-    if not A.no_pose:
-        if not A.no_correctives:
-            correctives(C, g)
+    g = dict(id=gid, spec=spec, o=o, m=m, W=W, base=base, hidden=hidden, layer=spec.LAYER, target=target, mhclo=mhclo)
     return g
-
-
-def correctives(C, g):
-    body, rig, spec, m = C["body"], C["rig"], g["spec"], g["m"]
-    co = np.array(m.co)
-    design_z = C["fit"].to_design(co)[:, 2]
-    anchor = [None] * len(co)
-    for side in (1, -1):                                      # a leg is anchored on its own leg
-        pool = body.faces if getattr(spec, "SLEEVES", False) else body.torso_faces
-        faces = [f for f, c in zip(pool, [body.co[list(f)].mean(0) for f in pool])
-                 if c[0] * side > -0.004]
-        idx = np.where((co[:, 0] * side > 0) if side > 0 else (co[:, 0] * side >= 0))[0]
-        for i, a in zip(idx, anchors(co[idx], body.co, faces)):
-            anchor[i] = a
-    nb, _ = m.neighbours()
-    lo, up = spec.gaps(design_z)
-    skin_ids = np.where(g["covered"] & ~C["feet"])[0]
-    for pname in spec.CORRECTIVES:
-        G = rig.matrices(POSES[pname])
-        M = vertex_matrices(g["W"], G)
-        bco = skin(body.co, vertex_matrices(rig.W, G))
-        bn = vnormals(bco, body.faces)
-        g["delta"][pname] = corrective(co, skin(co, M), M, anchor, bco, bn, m.faces, nb, lo, up, skin_ids)
-        if getattr(spec, "OVER_LOWER", None):
-            trunk = rig.W[:, rig.like(ARM)].sum(1) < 0.3       # hands hang at hem height: not hips
-            g["delta"][pname] = over_lower(co, g["delta"][pname], M, bco, bn, m.faces, C["design"].co, spec.OVER_LOWER, trunk)
-
-
-def over_lower(rest, delta, M, bco, bn, faces, design_co, room, trunk):
-    """A long hem moves over hips and thighs that are below it at rest: keep the posed cloth `room` outside them, so
-    that whatever the lower slot wears fits underneath. Uses the body only, never another garment."""
-    p = skin(rest + delta, M)
-    ids = np.where((design_co[:, 2] > 0.70) & (design_co[:, 2] < 1.06) & trunk)[0]
-    pts, out = bco[ids] + bn[ids] * room, bn[ids]
-    for _ in range(8):
-        tree = BVHTree.FromPolygons([Vector(v) for v in p], faces)
-        add = np.zeros_like(p)
-        for q, n in zip(pts, out):
-            q, n = Vector(q), Vector(n)
-            if tree.ray_cast(q - n * 0.0005, n, 0.08)[0] is not None:
-                continue
-            hit, hn, f, dist = tree.ray_cast(q, -n, 0.05)
-            if hit is None or hn.dot(n) < 0.2:                 # only the near wall of the garment
-                continue
-            for v in faces[f]:
-                if dist + 0.0015 > np.linalg.norm(add[v]):
-                    add[v] = np.array(n) * (dist + 0.0015)
-        if not add.any():
-            break
-        p = p + add
-    back = np.linalg.solve(M[:, :, :3], (p - M[:, :, 3])[..., None])[..., 0]
-    d = back - rest
-    d[np.linalg.norm(d, axis=1) > 0.08] = 0
-    return d
-
-
-def add_shape_keys(g):
-    o = g["o"]
-    o.shape_key_add(name="Basis", from_mix=False)
-    co = np.array(g["m"].co)
-    for name, delta in g["delta"].items():
-        key = o.shape_key_add(name=name, from_mix=False)
-        key.data.foreach_set("co", (co + delta).astype(np.float32).ravel())
-        key.value = 0.0                                        # correctives are driven by the pose, never on at rest
 
 
 def manifest(C, g, checks):
@@ -507,7 +276,7 @@ def manifest(C, g, checks):
         "blend": gid + ".blend", "base": g["base"], "offset_mm": spec.OFFSET_MM, "tuck": spec.TUCK,
         "hides": hides, "hides_file": "hidden.npz", "ease_cm": spec.EASE_CM,
         "materials": {spec.MATERIAL: {k: "textures/cloth_%s_%s.png" % (gid, k) for k in ("color", "normal", "orm")}},
-        "variants": {"default": {}}, "correctives": sorted(g["delta"]), "lods": {"0": m.tris()},
+        "variants": {"default": {}}, "correctives": sorted(k.name for k in g["o"].data.shape_keys.key_blocks[1:]) if g["o"].data.shape_keys else [], "lods": {"0": m.tris()},
         "budget": spec.BUDGET,
         "source": source_of(spec),
         "checks": {"date": datetime.date.today().isoformat(), "poses": checks, "glb": "not tested"}}
@@ -610,25 +379,19 @@ def main():
             bpy.data.objects.remove(p)
         if not A.refit and not A.own:
             np.savez_compressed(WARDROBE / "sneakers" / "hidden.npz", hidden=C["feet"])
-    if not A.no_pose:
-        render = not A.no_render and (not A.views or A.views == "none")
-        stats["poses"] = run_tests(A, C, garments, ids, render)
-        stats["alone"] = {g: run_tests(A, C, garments, [g]) for g in ids} if len(ids) > 1 else {}
-    if not A.no_render and not A.no_pose and not A.views:
-        sheet(folder, A.out / "sheet.png", A.mode)
     stats["props"] = {"AV_Headphones": [round(v, 4) for v in seat],
                       "AV_Shoe_L": [round(v, 4) for v in bpy.data.objects["AV_Shoe_L"].location]}
     rig.remove()
 
     if not A.no_save:
         for g in garments:
-            add_shape_keys(g)
+            garment_keys(g["o"], C["rig"], g["W"], np.array(g["m"].co), g["m"].faces, C["body"], g["layer"] >= 20)
             set_groups(g["o"], C["rig"], g["W"])
         if not A.refit and A.stage == "full":
             for g in garments:
                 if g["spec"] is None:
                     continue
-                man = manifest(C, g, stats.get("alone", {}).get(g["id"]) or stats.get("poses", {}))
+                man = manifest(C, g, {})                      # wardrobe_test.py --write records the poses
                 save_garment(g["spec"], g["o"], g["target"], man)
         for g in garments:                                    # image paths are relative to the garment folder
             for slot in g["o"].material_slots:
@@ -690,8 +453,7 @@ def library_lower(C, mhclo):
     m = mesh_of(o)
     W = correct_weights(mpfb_weights(o, rig, mhclo), C["fit"].to_design(co), rig, None, m)
     hidden = covered_mask(body.co, normals, m, None, C["candidates"], HIDE_INSIDE)
-    covered = covered_mask(body.co, normals, m, None, C["candidates"], BLIND)
-    return dict(id="library_lower", spec=None, o=o, m=m, W=W, base=None, hidden=hidden, covered=covered, delta={},
+    return dict(id="library_lower", spec=None, o=o, m=m, W=W, base=None, hidden=hidden, 
                 layer=10, target=None, mhclo=mhclo)
 
 
