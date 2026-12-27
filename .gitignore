@@ -15,3 +15,6 @@ dist/
 avatar/work/
 avatar/**/__pycache__/
 *.blend1
+
+# MetaHuman files and anything derived from them: local only while the repository is public
+avatar/local/
