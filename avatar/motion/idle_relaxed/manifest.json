@@ -1,0 +1,182 @@
+{
+ "id": "idle_relaxed",
+ "version": 1,
+ "skeleton": "AV_Rig@1",
+ "skeleton_hash": "7c114460b93e08d7",
+ "fps": 30,
+ "frames": 240,
+ "loop": true,
+ "root_motion": false,
+ "speed_mps": 0.0,
+ "tags": [
+  "idle",
+  "relaxed",
+  "standing"
+ ],
+ "source": {
+  "name": "Quaternius Universal Animation Library (free tier): Idle_Loop",
+  "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+  "files": {
+   "AnimationLibrary_Godot_Standard.gltf": {
+    "url": "https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/e24c23cf2a1323488a3faa226ea7ea21f644b73e/glTF/AnimationLibrary_Godot_Standard.gltf",
+    "sha256": "0ff075c7ad6855c5c2c37a171592ee8f0d6ab2f58259e2be77a9b63dd8027765"
+   },
+   "AnimationLibrary_Godot_Standard.bin": {
+    "url": "https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/e24c23cf2a1323488a3faa226ea7ea21f644b73e/glTF/AnimationLibrary_Godot_Standard.bin",
+    "sha256": "6e65377d81558333c4093dbb144a48fd19019343d82b1a3a7992a98ec0e0543c"
+   }
+  },
+  "licence": "CC0-1.0",
+  "licence_text": "avatar/motion/licences/CC0-1.0.txt",
+  "attribution": null,
+  "modified": "retargeted and retimed; legs, feet, pelvis height and sway, fingers and the added layers are defined by the recipe in retarget.py, not taken from the source"
+ },
+ "contacts": [
+  {
+   "part": "foot_l",
+   "from": 0,
+   "to": 240
+  },
+  {
+   "part": "foot_r",
+   "from": 0,
+   "to": 240
+  }
+ ],
+ "phase0": "start of inhale",
+ "secondary": "none",
+ "props": [],
+ "notes": {
+  "pelvis_height_mm": 964.1
+ },
+ "checks": {
+  "skeleton": {
+   "pass": true,
+   "bones": 63,
+   "hash": "7c114460b93e08d7"
+  },
+  "range": {
+   "pass": true,
+   "action": [
+    0,
+    240
+   ]
+  },
+  "loop": {
+   "pass": true,
+   "deg": 0.0,
+   "mm": 0.0,
+   "seam_velocity_gap": 0.0
+  },
+  "sliding": {
+   "pass": true,
+   "per_frame_mm": 0.0,
+   "per_stance_mm": 0.0
+  },
+  "sole_points": {
+   "pass": true,
+   "per_frame_mm": 0.0,
+   "accumulated_mm": 0.0
+  },
+  "belt_speed": {
+   "pass": true,
+   "measured_mps": 0.0,
+   "declared": 0.0
+  },
+  "ground": {
+   "pass": true,
+   "contact_mm": [
+    -0.0,
+    0.0
+   ],
+   "lowest_mm": -0.0,
+   "unsupported_mm": 0.0
+  },
+  "joints": {
+   "pass": true,
+   "outside_used": [],
+   "over_hard": [],
+   "count": 0,
+   "range_deg": {
+    "neck_yaw": [
+     -2.3,
+     2.3
+    ],
+    "spine_yaw": [
+     -0.0,
+     0.0
+    ],
+    "shoulder_flex.l": [
+     0.5,
+     3.5
+    ],
+    "hip_flex.l": [
+     0.2,
+     2.2
+    ],
+    "elbow.l": [
+     15.0,
+     17.9
+    ],
+    "knee.l": [
+     3.9,
+     6.9
+    ],
+    "ankle.l": [
+     3.4,
+     5.0
+    ],
+    "toe.l": [
+     -0.0,
+     0.0
+    ],
+    "shoulder_flex.r": [
+     2.2,
+     4.8
+    ],
+    "hip_flex.r": [
+     0.2,
+     8.2
+    ],
+    "elbow.r": [
+     19.0,
+     20.0
+    ],
+    "knee.r": [
+     3.9,
+     19.2
+    ],
+    "ankle.r": [
+     3.4,
+     11.3
+    ],
+    "toe.r": [
+     -0.0,
+     -0.0
+    ]
+   }
+  },
+  "jitter": {
+   "pass": true,
+   "spikes": 0,
+   "worst": []
+  },
+  "self_collision": {
+   "pass": true,
+   "depth_mm": 0.0,
+   "frame": 0
+  },
+  "balance": {
+   "pass": true,
+   "margin_mm": 45.8
+  },
+  "garment": {
+   "pass": null,
+   "note": "not applicable yet: placeholder garments, hidden skin culled"
+  },
+  "springs": {
+   "pass": null,
+   "note": "not applicable yet: no spring bones"
+  }
+ }
+}

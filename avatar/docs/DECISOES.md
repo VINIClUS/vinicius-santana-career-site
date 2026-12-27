@@ -72,3 +72,15 @@ Base de volume, mechas grandes modeladas, poucas *hair cards* nas bordas e detal
 | LOD0 | até 150 mil | Animação e modelo principal |
 | LOD1 | até 60 mil | Web |
 | LOD2 | até 15 mil | Distância |
+
+## Movimento: ferramentas adotadas na primeira versão
+
+- **Retarget:** script próprio curto (`retarget.py`), porque o add-on avaliado falhou em modo headless.
+- **Controles:** Rigify. **Exportação:** exportador glTF do Blender.
+- **Fonte:** Quaternius UAL1 (CC0), baixado do espelho J-Ponzo (CC0) com sha256 fixado.
+- **Em teste:** 100STYLE (captura real, CC BY 4.0, exige crédito) para o andar, porque na primeira versão as pernas ficaram em grande parte procedurais.
+- **Esqueleto:** 63 ossos, provisório até o corpo ser congelado.
+
+## Licença das roupas próprias
+
+Ainda não escolhida. As fichas usam `LicenseRef-Avatar-Project` até o dono do projeto decidir; CC0 é difícil de desfazer depois de publicado.
