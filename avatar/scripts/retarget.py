@@ -26,6 +26,9 @@ FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 CURL = {"thumb": (6, 12, 10), "index": (12, 22, 13), "middle": (15, 27, 16), "ring": (18, 31, 18), "pinky": (21, 33, 19)}
 
 CLIPS = {
+    "walk_capture": dict(kind="capture", source="style100", action="Neutral_FW", frames=40, speed=0.0,
+                         tags=["locomotion", "capture"], phase0="left heel strike", arm_clear=4.0625,
+                         tune=dict(h_thr=0.025, v_thr=0.425, dz=0.0, ease=0.8188, start_l=1, end_l=0, start_r=1, end_r=0, x_l=-0.0037, y_l=0.0062, x_r=0.0075, y_r=0.0025, reach=1.0, lift=0.0029)),
     "typing_seated": dict(kind="typing", source="quaternius_ual1", action="Sitting_Idle_Loop", frames=240, speed=0.0,
                           cycles=2, tags=["typing", "seated"], phase0="hands on the home row"),
     "wave_right": dict(kind="wave", source="quaternius_ual1", action="Idle_Loop", frames=75, speed=0.0, loop=False,
@@ -953,6 +956,212 @@ def build_mocap_walk(rig, source, c):
     return frames, contacts, notes
 
 
+# ---------------------------------------------------------------- the captured walk at its own speed
+def capture_fk(rig, source, c):
+    """The capture on AV_Rig by rotations alone: limbs take the captured bone directions, trunk, head and feet the
+    captured turns from the T-pose. Only the sizes are the rig's. Returns per frame (G, pelvis position) and the scale."""
+    N = c["frames"]
+    A = {}
+    for s, _ in SIDES:
+        for a, b in (("upperarm", "lowerarm"), ("lowerarm", "hand"), ("thigh", "calf"), ("calf", "foot")):
+            n, m = "%s_%s" % (a, s), "%s_%s" % (b, s)
+            to = (rig.H[m] - rig.H[n]).normalized()
+            frm = (source.rest_pos[m] - source.rest_pos[n]).normalized()
+            A[n] = frm.rotation_difference(to).inverted().to_matrix()
+        A["hand_" + s] = A["lowerarm_" + s]
+
+    def leg(pos):
+        return (pos["thigh_l"] - pos["calf_l"]).length + (pos["calf_l"] - pos["foot_l"]).length
+
+    scale = leg(rig.H) / leg(source.rest_pos)
+    times = [f * source.n / N for f in range(N)]
+    hips = np.array([source.pos(t, "pelvis") for t in times]) * scale
+    centre = np.array((hips[:, 0].mean(), hips[:, 1].mean() - rig.H["pelvis"].y, 0.0))     # in place: a constant only
+    out = []
+    for f, t in enumerate(times):
+        G = {n: source.delta(t, n) @ A.get(n, Matrix.Identity(3)) @ rig.T[n] for n in source.map}
+        out.append((G, Vector(hips[f] - centre)))
+    return out, scale
+
+
+def build_capture(rig, source, c):
+    """capture_fk plus the least that makes the feet hold the floor: one pelvis height offset, and leg IK that moves
+    each ankle to a no-slip stance. The correction in swing is blended between stances; foot rotation, trunk, arms and
+    timing stay as captured."""
+    N = c["frames"]
+    fk, scale = capture_fk(rig, source, c)
+    for G, _ in fk:                        # this body is wider than the actor's: a constant outward turn clears it
+        for s, side in SIDES:
+            out = Matrix.Rotation(rad(-side * c.get("arm_clear", 0.0)), 3,
+                                  (G["spine_03"] @ rig.T["spine_03"].inverted()) @ Vector((0, 1, 0)))
+            for n in ("upperarm_", "lowerarm_", "hand_"):
+                G[n + s] = out @ G[n + s]
+    speed = source.picked["speed"] * scale
+    c["speed"] = round(speed, 3)
+    v = c["speed"] / FPS
+    tune = c.get("tune", {})
+    feet = {s: Foot(rig, s, side, 0) for s, side in SIDES}
+    offset = {}
+    for n in rig.order:
+        p = rig.parent[n]
+        if p:
+            offset[n] = rig.T[p].to_3x3().inverted() @ (rig.H[n] - rig.H[p])
+
+    ankles, hips, knees, soles, G_full = {"l": [], "r": []}, {"l": [], "r": []}, {"l": [], "r": []}, {"l": [], "r": []}, []
+    for G, P in fk:
+        full = solve_frame(rig, G, {})[0]
+        pos = {"pelvis": P}
+        for n in rig.order:
+            par = rig.parent[n]
+            if par in pos:
+                pos[n] = pos[par] + full[par] @ offset[n]
+        G_full.append(full)
+        for s, _ in SIDES:
+            foot = feet[s]
+            Df = np.array(full["foot_" + s] @ rig.T["foot_" + s].inverted())
+            Db = np.array(full["ball_" + s] @ rig.T["ball_" + s].inverted())
+            pf = (foot.co - foot.A0) @ Df.T
+            pb = (foot.B0 - foot.A0) @ Df.T + (foot.co - foot.B0) @ Db.T
+            soles[s].append(pf * (1 - foot.wb) + pb * foot.wb)            # shoe vertices about the ankle
+            ankles[s].append(np.array(pos["foot_" + s]))
+            knees[s].append(pos["calf_" + s])
+            hips[s].append(pos["thigh_" + s])
+    ankles = {s: np.array(a) for s, a in ankles.items()}
+    low = {s: np.array([-p[:, 2].min() for p in soles[s]]) for s in "lr"}     # ankle height that puts the sole down
+
+    # contact: the lowest sole point is near the floor and moves with the belt
+    contact = {}
+    for s, _ in SIDES:
+        height = ankles[s][:, 2] - low[s]
+        floor = np.percentile(height, 25)
+        slip = np.zeros(N)
+        for f in range(N):
+            world = [ankles[s][(f + d) % N] + soles[s][(f + d) % N] for d in (-1, 1)]
+            near = soles[s][f][:, 2] <= soles[s][f][:, 2].min() + 0.004
+            step = np.median((world[1] - world[0])[near], axis=0) / 2
+            slip[f] = math.hypot(step[0], step[1] - v)
+        on = (height < floor + tune.get("h_thr", 0.025)) & (slip * FPS < tune.get("v_thr", 0.35))
+        for f in range(N):                                             # close one-frame holes
+            on[f] = on[f] or (on[(f - 1) % N] and on[(f + 1) % N])
+        runs = []
+        for f in range(N):
+            if on[f] and not on[(f - 1) % N]:
+                e = f
+                while on[(e + 1) % N] and e - f < N - 2:
+                    e += 1
+                runs.append((e - f, f, e))
+        _, a, b = max(runs)
+        a += int(tune.get("start_" + s, 0))
+        b += int(tune.get("end_" + s, 0))
+        contact[s] = (a % N, a % N + (b - a) % N)
+
+    # one height offset for the whole clip: the median of what the stance soles are off the floor
+    off = [ankles[s][f % N, 2] - low[s][f % N] for s in "lr" for f in range(contact[s][0], contact[s][1] + 1)]
+    captured_ankles = ankles
+    dz = median = -float(np.median(off))
+    for attempt in range(2):
+        ankles = {s: a + (0.0, 0.0, dz) for s, a in captured_ankles.items()}
+        wanted = {}
+        for s, _ in SIDES:
+            a, b = contact[s]
+            path = [np.zeros(2)]
+            clash = []                      # frames where the vertices on the floor move further apart than xy can fix
+            for f in range(a, b):                                    # no slip: what touches the floor moves with the belt
+                pa, pb = soles[s][f % N], soles[s][(f + 1) % N]
+                h = (pa[:, 2] - pa[:, 2].min() + pb[:, 2] - pb[:, 2].min()) / 2
+                move = (pb - pa)[h <= h.min() + 0.002]
+                move = np.median(move[:, :2], axis=0)                     # what the sole as a whole does
+                each = (pb - pa)[np.maximum(pa[:, 2] - pa[:, 2].min(), pb[:, 2] - pb[:, 2].min()) < 0.002][:, :2]
+                if len(each):                                              # and no single vertex on the floor slides
+                    lo, hi = each.max(0) - 0.0018, each.min(0) + 0.0018
+                    if (lo > hi).any() or (np.abs(np.clip(move, lo, hi) - move) > 0.0018).any():
+                        clash.append(f % N)                 # keep the whole sole's motion, the vertices come up
+                    else:
+                        move = np.clip(move, lo, hi)
+                path.append(path[-1] + np.array((0.0, v)) - move)
+            path = np.array(path)
+            fkxy = np.array([ankles[s][f % N, :2] for f in range(a, b + 1)])
+            path += (fkxy - path).mean(0) + (tune.get("x_" + s, 0.0), tune.get("y_" + s, 0.0))
+            C = np.full((N, 3), np.nan)
+            for k, f in enumerate(range(a, b + 1)):
+                i = f % N
+                C[i, :2] = path[k] - ankles[s][i, :2]
+                C[i, 2] = low[s][i] - ankles[s][i, 2]
+            # swing: carry the offset from toe-off to the next contact, velocity kept at both ends
+            c0, c1 = C[b % N], C[a % N]
+            m0, m1 = c0 - C[(b - 1) % N], C[(a + 1) % N] - c1
+            T = a + N - b
+            ease = tune.get("ease", 0.5)
+            for k in range(1, T):
+                u = k / T
+                u2, u3 = u * u, u * u * u
+                C[(b + k) % N] = ((2 * u3 - 3 * u2 + 1) * c0 + (u3 - 2 * u2 + u) * T * m0 * ease
+                                  + (-2 * u3 + 3 * u2) * c1 + (u3 - u2) * T * m1 * ease)
+            want = ankles[s] + C
+            k = 0.004                                                      # soft floor: no sole under the ground
+            floor = low[s]
+            want[:, 2] = (want[:, 2] + floor + np.sqrt((want[:, 2] - floor) ** 2 + np.where(
+                (np.arange(N) - a) % N <= b - a, 0.0, k * k))) / 2
+            for f in clash:                  # those come up by a hair instead, out of the floor's reach
+                for d, w in ((-1, 0.4), (0, 1.0), (1, 1.0), (2, 0.4)):
+                    i = (f + d) % N
+                    want[i, 2] = max(want[i, 2], floor[i] + w * tune.get("lift", 0.0015))
+            wanted[s] = want
+        if attempt == 0:          # no stance ankle may be out of the leg's reach: lower the pelvis as far as that needs
+            for s in "lr":
+                reach = (rig.length("thigh_" + s, "calf_" + s) + rig.length("calf_" + s, "foot_" + s)) * 0.9998
+                for f in range(contact[s][0], contact[s][1] + 1):
+                    i = f % N
+                    across = math.hypot(*(wanted[s][i, :2] - np.array(hips[s][i])[:2]))
+                    dz = min(dz, wanted[s][i, 2] + math.sqrt(max(reach ** 2 - across ** 2, 0.01)) - hips[s][i].z)
+            # how much of that drop to take: the rest is a sole a few mm short of the floor at the ends of stance
+            dz = median + tune.get("reach", 1.0) * (dz - median) + tune.get("dz", 0.0)
+
+    frames, dev_knee, dev_hip, moved = [], [], [], []
+    for f, (G0, P0) in enumerate(fk):
+        G = dict(G0)
+        P = P0 + Vector((0, 0, dz))
+        for s, _ in SIDES:
+            full = G_full[f]
+            hip = hips[s][f] + Vector((0, 0, dz))
+            knee0 = knees[s][f] + Vector((0, 0, dz))
+            ankle0 = Vector(ankles[s][f])
+            ankle = Vector(wanted[s][f])
+            upper, lower = rig.length("thigh_" + s, "calf_" + s), rig.length("calf_" + s, "foot_" + s)
+            line = (ankle0 - knee0) + (knee0 - hip)
+            bend = (knee0 - hip) - line * ((knee0 - hip).dot(line) / line.length_squared)
+            bend += Vector((0, -0.004, 0))                    # a straight captured leg still has a front
+            bend = line.rotation_difference(ankle - hip) @ bend
+            r = (ankle - hip).length / (upper + lower)
+            r0, r1 = 0.990, 0.9995               # ease into full extension: a clamped leg locks straight and then snaps
+            if r > r0:
+                ankle = hip + (ankle - hip) * ((r0 + (r1 - r0) * math.tanh((r - r0) / (r1 - r0))) / r)
+            knee, _ = two_bone(hip, ankle, upper, lower, bend)                  # bends the way it was captured
+            ankle = knee + (ankle - knee).normalized() * lower
+            d0, d1 = (knee0 - hip).normalized(), (knee - hip).normalized()
+            s0, s1 = (ankle0 - knee0).normalized(), (ankle - knee).normalized()
+            G["thigh_" + s] = d0.rotation_difference(d1).to_matrix() @ full["thigh_" + s]      # twist kept
+            G["calf_" + s] = s0.rotation_difference(s1).to_matrix() @ full["calf_" + s]
+            dev_knee.append(math.degrees(d1.angle(s1) - d0.angle(s0)))
+            dev_hip.append(math.degrees(d0.angle(d1)))
+            moved.append((ankle - ankle0).length * 1000)
+        basis = {}
+        for s, _ in SIDES:
+            basis.update(finger_basis(rig, s, -WALK_CURL))
+        basis.update(twist_bones(rig, G, basis))
+        frames.append((solve_frame(rig, G, basis)[1], P))
+    contacts = [{"part": "foot_" + s, "from": contact[s][0] % N, "to": contact[s][1] % N} for s, _ in SIDES]
+    notes = {"capture_cycle": source.picked, "leg_scale": round(scale, 4), "speed_mps": c["speed"],
+             "stride_mm": round(c["speed"] * N / FPS * 1000), "pelvis_offset_mm": round(dz * 1000, 1),
+             "arm_clear_deg": c.get("arm_clear", 0.0),
+             "ankle_moved_mm": {"mean": round(float(np.mean(moved)), 1), "max": round(float(np.max(moved)), 1)},
+             "knee_change_deg": {"rms": round(float(np.sqrt(np.mean(np.square(dev_knee)))), 2),
+                                 "max": round(float(np.max(np.abs(dev_knee))), 1)},
+             "thigh_change_deg": {"rms": round(float(np.sqrt(np.mean(np.square(dev_hip)))), 2),
+                                  "max": round(float(np.max(dev_hip)), 1)}}
+    return frames, contacts, notes
+
+
 # ---------------------------------------------------------------- idle
 def build_idle(rig, source, c, overlay=None, out_frames=0):
     """overlay(f, G, basis, chest) turns the loop into a one-shot: the body holds idle frame 0 and it changes what it needs."""
@@ -1269,6 +1478,8 @@ MODIFIED = {
             "weight shift",
     "mocap_walk": "retargeted and retimed to 1.2 m/s; feet placed by IK for contact, heel lift and swing adjusted",
     "wave": "only the idle's first pose comes from the source; arm, head and weight keys are authored in retarget.py",
+    "capture": "one captured cycle at its own cadence, scaled by leg length; one pelvis height offset and leg IK for "
+               "foot contact; upper arms turned out by a constant few degrees to clear the torso; relaxed fingers added",
     "typing": "only the small torso and head motion comes from the source; sitting pose, arms and fingers are built by "
               "typing_clip.py",
 }
@@ -1291,7 +1502,7 @@ def main():
     if a.raw:
         frames, contacts, notes = build_raw(rig, source)
     else:
-        frames, contacts, notes = {"walk": build_walk, "mocap_walk": build_mocap_walk, "idle": build_idle, "wave": build_wave, "typing": build_typing}[c["kind"]](rig, source, c)
+        frames, contacts, notes = {"walk": build_walk, "mocap_walk": build_mocap_walk, "idle": build_idle, "wave": build_wave, "typing": build_typing, "capture": build_capture}[c["kind"]](rig, source, c)
     source.remove()
 
     clip_id = a.clip + ("_raw" if a.raw else "")

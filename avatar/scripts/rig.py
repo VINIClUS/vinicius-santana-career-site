@@ -245,6 +245,29 @@ def rigid(o, bone, order):
     return C
 
 
+NAPE_Z, NAPE_Y, NAPE_BLEND = 1.68, -0.02, 0.015
+
+
+def hair_weights(o, body, C_body, order):
+    """Cards and base under the back of the head move with the skin they lie on (head alone leaves it by up to 18 mm):
+    below NAPE_Z and behind NAPE_Y (the fade lies in front of it) they take AV_Body's weights at the nearest surface point, faded into `head` over
+    NAPE_BLEND so no crease shows."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    bco = coords(body)
+    faces = [list(p.vertices) for p in body.data.polygons]
+    tree = BVHTree.FromPolygons(bco.tolist(), faces)
+    co = coords(o)
+    C = rigid(o, "head", order)
+    t = np.clip((NAPE_Z - co[:, 2]) / NAPE_BLEND, 0, 1) * np.clip((co[:, 1] - NAPE_Y) / NAPE_BLEND + 1, 0, 1)
+    t = t * t * (3 - 2 * t)
+    for i in np.nonzero(t)[0]:
+        q, _, f, _ = tree.find_nearest(Vector(co[i]))
+        w = np.array(poly_3d_calc([Vector(bco[v]) for v in faces[f]], q))
+        C[i] = (1 - t[i]) * C[i] + t[i] * (w @ C_body[faces[f]])
+    return limit4(C)
+
+
 def shoe_weights(o, side, B, order):
     """Foot and ball blended across a 40 mm band at the ball joint, so the toe can roll."""
     head, tail = B["foot_" + side][1], B["ball_" + side][1]
@@ -329,11 +352,12 @@ def corrective_weights(rig, frames):
         for name, c in table.items():
             q = rig.pose.bones[c["bone"]].matrix_basis.to_quaternion()
             twist = 2 * math.atan2(q.y, q.w)
-            if c["axis"] == "Y":
-                a = twist
+            if c["axis"] == "Y":                             # as the SWING_TWIST_Y driver reads it, in (-180, 180]
+                a = (twist + math.pi) % (2 * math.pi) - math.pi
             else:
                 swing = q @ Quaternion((math.cos(twist / 2), 0, -math.sin(twist / 2), 0))
-                a = swing.to_exponential_map()["XYZ".index(c["axis"])]
+                v = swing["WXYZ".index(c["axis"])] * (1 if swing.w >= 0 else -1)
+                a = 2 * math.asin(max(-1.0, min(1.0, v)))
             w = min(max((math.degrees(a) - c["start"]) / (c["full"] - c["start"]), 0.0), 1.0)
             out.setdefault(name, []).append([f, round(w, 3)])
     return {k: v for k, v in out.items() if any(w for _, w in v)}
@@ -365,14 +389,18 @@ def build(body, maps, out, skeleton, freeze=False):
                      and not os.path.exists(bpy.path.abspath(i.filepath)))
     if missing:                       # relative paths break when the body is copied somewhere else
         report["MISSING_TEXTURES"] = missing
+    skin_obj = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] == "AV_Body")
+    C_skin = body_weights(skin_obj, B, order)
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         o.hide_set(False)
         o.hide_render = o.hide_viewport = False
         n = o.name.split(".")[0]                             # Blender's .001 suffix is not part of the name
         if n == "AV_Body":
-            Cw, report["body_weights"] = body_weights(o, B, order), "AV_Body vertex groups"
+            Cw, report["body_weights"] = C_skin, "AV_Body vertex groups"
         elif n.startswith("AV_Eye_"):
             Cw = rigid(o, "eye_" + n[-1].lower(), order)
+        elif n in ("AV_Hair_Cards", "AV_Hair_Base"):
+            Cw = hair_weights(o, skin_obj, C_skin, order)
         elif n.startswith(("AV_Hair", "AV_Brows", "AV_Lashes", "AV_Mole", "AV_Teeth", "AV_Tongue")):
             Cw = rigid(o, "head", order)
         elif n.startswith("AV_Headphones"):
@@ -382,6 +410,8 @@ def build(body, maps, out, skeleton, freeze=False):
         else:
             Cw = nearest_weights(coords(o), styled[:N_BODY], C[:N_BODY])
         skin(o, Cw, order, rig)
+    import correctives                                       # body.blend is frozen without the cor_* keys
+    correctives.apply()
     driven = corrective_drivers(rig)
     bones, digest = skeleton_record(rig)
     rig["av_skeleton_hash"] = digest
