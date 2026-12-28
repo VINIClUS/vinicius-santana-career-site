@@ -1,6 +1,7 @@
 # Decisões de ferramentas e estilo
 
-Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência ficam fora do repositório.
+Registro das escolhas do avatar 3D, em ordem de decisão. Medidas pessoais e fotos de referência ficam fora do
+repositório. As seções até "Andar" tratam da versão MPFB; a última registra a troca para o MetaHuman.
 
 ## Estilo: *stylized realism*
 
@@ -29,13 +30,11 @@ Registro das escolhas do avatar 3D. Medidas pessoais e fotos de referência fica
 | Escultura no Blender | Adotada no master | Detalhe para o modelo de ~1M de triângulos e para os mapas |
 | MB-Lab | Rejeitado | Descontinuado em 2024; personagens exportados ficam sob AGPL, segundo as fontes consultadas |
 | `mcp-for-blender` (comunidade) | Rejeitado | Conflita em porta e nome com o oficial |
-
-| Human Base Meshes da Blender Studio | Adotado como alvo do corpo | Corpo escaneado marcado como CC0 nos metadados; licença a confirmar na fonte primária antes da entrega |
+| Human Base Meshes da Blender Studio | Adotado como alvo do corpo | Corpo escaneado; CC0 na página de arquivos de demonstração do blender.org e nos metadados |
 | trimesh (`nricp_amberg`) | Adotado | Ajuste não rígido entre malhas; licença MIT |
 | Roupas do MPFB/MakeHuman (MHCLO) | Adotado | Encaixe e pesos das roupas; só peças CC0, com verificação por arquivo, pois três peças dos pacotes trazem texto AGPL |
 | Tecido do Blender (Cloth) | Uso pontual | Fonte de dobras em malhas leves; costurar moldes planos não fechou e o jeans simulado perdeu as dobras da barra |
 | Marvelous Designer | Rejeitado | No Linux, só na versão corporativa, segundo a pesquisa do auditor |
-
 | Esqueleto padrão do MPFB, reduzido a 63 ossos | Adotado | Pesos CC0; um só esqueleto para corpo, roupas, cabelo e LODs |
 | Rigify | Adotado | Controles de animação, nativo do Blender; os movimentos são gravados no esqueleto de exportação |
 | Biblioteca Quaternius | Primeira fonte de movimentos | CC0 |
@@ -94,3 +93,15 @@ Ainda não escolhida. As fichas usam `LicenseRef-Avatar-Project` até o dono do 
 ## Andar: captura real no lugar da versão procedural
 
 O auditor comparou as duas no mesmo esqueleto: captura 7, procedural 5,5. A captura do 100STYLE (CC BY 4.0, crédito a Ian Mason obrigatório) foi mantida na velocidade própria, 0,94 m/s. A meta anterior de 1,2 m/s era nossa e foi retirada, porque esticar o ciclo o estragava. Não há mistura das duas versões.
+
+## MetaHuman no lugar do corpo MPFB (27/12/2026)
+
+- **Decisão:** a versão atual usa MetaHuman, porque o corpo e as roupas da versão MPFB continuavam estranhos. O teste
+  exigia pálpebras, andar e digitação corretos no Blender, e passou. A versão MPFB fica como alternativa.
+- **Fora do git:** nada do MetaHuman, nem o que deriva dele, é versionado enquanto o repositório for público.
+- **Roupas:** camiseta da Microsoft Rocketbox (MIT) e jeans por molde costurado com FashionCraft (MIT), método previsto
+  para as próximas peças. Substitui a modelagem à mão.
+- **Cabelo:** cartões do MetaHuman guiados pelas mechas que já tínhamos; o cabelo pronto não chegava ao corte.
+- **Expressões:** gravadas em arquivo de poses, porque o add-on MetaHuman for Blender zera chaves próprias a cada atualização.
+- **Luz:** luz de retrato própria e transformação *Standard*; a do estúdio antigo estourava a pele.
+- **Encerramento:** ajustes finos parados aqui. Ver limites e licenças em `METAHUMAN.md`.

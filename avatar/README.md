@@ -1,10 +1,18 @@
-# Avatar 3D (rascunho)
+# Avatar 3D
 
-Personagem estilizado para animação e ilustração. Cada módulo tem o seu documento; a montagem só os junta.
+Personagem estilizado para animação e ilustração. **Não é usado pelas páginas do site.** Há duas versões:
+
+| Versão | Onde está | Estado |
+|---|---|---|
+| **MetaHuman** | só no computador do dono (`avatar/local/`, ignorado pelo git) | atual; ver `docs/METAHUMAN.md` |
+| **MakeHuman/MPFB** | neste diretório | alternativa aberta, sem novos ajustes; é dela que trata o resto deste arquivo |
+
+Os arquivos do MetaHuman ficam fora do git enquanto o repositório for público. Fotos de referência nunca entram aqui.
+Cada módulo tem o seu documento; a montagem só os junta.
 
 ## Do clone limpo até a montagem
 
-Só `avatar/work/` fica fora do git. Gere nesta ordem, da raiz do repositório (`B=avatar/scripts/blender.sh`).
+`avatar/work/` e os `.glb` das roupas ficam fora do git (`wardrobe_glb.py` refaz os segundos). Gere nesta ordem, da raiz do repositório (`B=avatar/scripts/blender.sh`).
 **A sequência ainda não foi rodada num clone limpo**; ela vem da leitura dos scripts.
 
 1. **MPFB 2.0.18 no perfil isolado.** `blender.sh` usa `avatar/work/blender_user`. Baixe o zip da extensão e instale:
@@ -36,7 +44,7 @@ B=avatar/scripts/blender.sh
 $B --python avatar/scripts/build.py                                   # avatar/work/assembly/avatar.blend
 $B --python avatar/scripts/build.py -- --outfit tshirt --out avatar/work/assembly/avatar_tshirt.blend
 $B --python avatar/scripts/render_sheet.py                            # pose parada de data/poses/relaxed.json
-$B --python avatar/work/assembly/check.py                             # checks.json (fora do git)
+$B --python avatar/scripts/check_assembly.py                          # avatar/work/assembly/checks.json
 ```
 
 Exportar o GLB (clipes e corretivos incluídos, pele escondida apagada, malhas já trianguladas; o `.blend` não muda):
@@ -77,4 +85,14 @@ three.js desenha as normais como estão.
 
 ## Documentos
 
-`docs/BODY.md`, `FACE.md`, `HAIR.md`, `WARDROBE.md`, `CLOTHES.md`, `MOTION.md`, `CORRECTIVES.md`, `DECISOES.md`.
+| Documento | Assunto |
+|---|---|
+| `docs/DECISOES.md` | por que cada ferramenta e estilo foi escolhido |
+| `docs/METAHUMAN.md` | versão atual, só local |
+| `docs/BODY.md`, `docs/CORRECTIVES.md`, `docs/MASTER.md` | corpo, corretivos de pose, malha de alta resolução |
+| `docs/FACE.md`, `docs/HAIR.md` | rosto e cabelo |
+| `docs/WARDROBE.md`, `docs/CLOTHES.md` | contrato do guarda-roupa e as peças |
+| `docs/MOTION.md`, `motion/licences/` | animações e créditos |
+
+Os documentos dos módulos descrevem a versão MPFB. Alguns citam arquivos de `avatar/work/` (testes e avaliações) que
+não foram guardados.

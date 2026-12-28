@@ -15,6 +15,8 @@ dist/
 avatar/work/
 avatar/**/__pycache__/
 *.blend1
+# rebuilt by avatar/scripts/wardrobe_glb.py
+avatar/wardrobe/**/*.glb
 
 # MetaHuman files and anything derived from them: local only while the repository is public
 avatar/local/

@@ -1,6 +1,6 @@
 # Master de escultura (corpo e cabeça) e mapas do LOD0
 
-Responde à ordem 5 do `judge6`: braços lisos como tubos. `body.blend`, `AV_Body` e os hashes do corpo não mudam.
+Feito porque os braços pareciam tubos lisos. `body.blend`, `AV_Body` e os hashes do corpo não mudam.
 
 ## Reconstrução
 
@@ -18,7 +18,7 @@ Entradas: `avatar/work/body/{body.blend, body_maps.npz}` e `avatar/work/body/sha
 | `avatar/textures/body_ao.png` | oclusão de curto alcance (25 mm), 1024 |
 | `avatar/textures/body_tint.png` | camada RGBA de cor para cotovelos e nós dos dedos (alfa até 0,30), 1024 |
 
-O `COMMON.md` não fixa limite de textura. Os três arquivos somam cerca de 2,7 MB.
+Os três arquivos somam cerca de 2,7 MB.
 
 ## Método
 
