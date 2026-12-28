@@ -26,6 +26,7 @@ feitas, mas **a versão final não foi julgada de novo**.
 | `head7/` | cabeça e cabelo finais, `expressions.json` |
 | `outfit5/` | camiseta, jeans, tênis e fone finais |
 | `head/headF.blend` | cabelo sólido usado pelos desenhos |
+| `arms4/outfit4.blend` | roupa anterior, usada só para gravar os movimentos |
 
 Os scripts e as fontes ficam em `~/UnrealEngine/MH`, também fora do git.
 
@@ -46,6 +47,9 @@ passam no `validate_glb.mjs`. LOD1 e LOD2 têm menos visemas.
 ~/UnrealEngine/MH/scripts/final/render.sh               # vídeos
 python3 avatar/local/metahuman/art/art.py               # imagens 2D
 ```
+
+A exportação, a montagem e os desenhos (duas das 17 imagens) foram testados sem os arquivos antigos. As versões
+intermediárias foram apagadas, então a cabeça e a roupa são o ponto de partida: não há como refazê-las do zero.
 
 Para usar o GLB em three.js: aplique as expressões **depois** de `mixer.update()` e desligue `receiveShadow` nos dentes.
 
