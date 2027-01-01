@@ -3,7 +3,8 @@
   avatar/scripts/blender.sh --python avatar/scripts/motion_check.py -- --clip avatar/motion/<id> [...] [--write]
   ... -- --self-test        a clean fixture must pass and five broken ones must fail the right check
 
---rig is the rigged body (default avatar/work/motion/build/rig.blend); --write stores the result in manifest.json.
+--rig is the rigged body (default avatar/work/motion/build/rig.blend); --skeleton the bone list that rig must match
+(default avatar/data/skeleton.json); --write stores the result in manifest.json.
 Exit 1 when a check fails. Thresholds come from the motion sheet (avatar/docs/MOTION.md)."""
 import argparse, json, math, os, sys
 import bpy
@@ -239,7 +240,7 @@ def typing_checks(manifest, body, add):
     add("props", not hits, intersections=hits)
 
 
-def check(manifest, rig):
+def check(manifest, rig, skeleton):
     N, fps = manifest["frames"], manifest["fps"]
     speed = manifest["speed_mps"]
     body = Body(rig)
@@ -249,7 +250,7 @@ def check(manifest, rig):
     def add(name, ok, **info):
         results[name] = dict(pass_=bool(ok), **info)
 
-    skel = json.load(open(SKELETON))
+    skel = json.load(open(skeleton))
     names = [b.name for b in rig.data.bones]
     add("skeleton", manifest["skeleton_hash"] == skel["hash"] == rig.get("av_skeleton_hash")
         and names == [b["name"] for b in skel["bones"]] and len(names) == 63, bones=len(names), hash=skel["hash"])
@@ -433,7 +434,7 @@ def report(name, results):
 
 
 # ---------------------------------------------------------------- fixtures
-def fixture(rig_file, broken):
+def fixture(rig_file, broken, skeleton):
     """A standing clip made by hand: rest pose with knees and elbows just off straight, then one defect."""
     bpy.ops.wm.open_mainfile(filepath=rig_file)
     rig = bpy.data.objects["AV_Rig"]
@@ -474,7 +475,7 @@ def fixture(rig_file, broken):
                 q = turn(5)
             p.rotation_quaternion = q
             p.keyframe_insert("rotation_quaternion", frame=f)
-    skel = json.load(open(SKELETON))
+    skel = json.load(open(skeleton))
     manifest = {"id": "fixture", "frames": N, "fps": 30, "speed_mps": 0.0, "skeleton_hash": skel["hash"],
                 "contacts": [{"part": "foot_" + s, "from": 0, "to": N} for s in "lr"]}
     return manifest, rig
@@ -484,6 +485,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clip", nargs="+", default=[])
     ap.add_argument("--rig", default=os.path.join(ROOT, "avatar/work/motion/build/rig.blend"))
+    ap.add_argument("--skeleton", default=SKELETON)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -491,14 +493,14 @@ def main():
     if a.self_test:
         for broken, expect in ((None, None), ("ground", "ground"), ("sliding", "sliding"), ("jitter", "jitter"),
                                ("loop", "loop"), ("collision", "self_collision")):
-            failed = report("fixture:%s" % (broken or "clean"), check(*fixture(os.path.abspath(a.rig), broken)))
+            failed = report("fixture:%s" % (broken or "clean"), check(*fixture(os.path.abspath(a.rig), broken, a.skeleton), a.skeleton))
             ok = not failed if expect is None else expect in failed
             print("SELFTEST", broken or "clean", "ok" if ok else "WRONG")
             bad += not ok
     for d in a.clip:
         d = os.path.abspath(d)
         manifest, rig = open_clip(os.path.abspath(a.rig), d)
-        results = check(manifest, rig)
+        results = check(manifest, rig, a.skeleton)
         bad += bool(report(manifest["id"], results))
         if a.write:
             manifest["checks"] = {k: {("pass" if x == "pass_" else x): y for x, y in v.items()} for k, v in results.items()}

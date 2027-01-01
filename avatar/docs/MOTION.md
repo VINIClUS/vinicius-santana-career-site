@@ -6,6 +6,8 @@ Tudo parte do corpo (`--body ARQUIVO`, com `body_maps.npz` ao lado): as articula
 avatar/motion/rebuild.sh avatar/work/body/body.blend      # cerca de 3 min; para na primeira falha
 ```
 
+Sem `--freeze`, o esqueleto provisório vai para `avatar/work/motion/build/skeleton.json` e `data/skeleton.json` não muda; os clipes em `avatar/motion/` são regravados mesmo assim.
+
 Use o `body.blend` no lugar em que foi gerado: as texturas têm caminho relativo, e `rig.py` avisa (`MISSING_TEXTURES`) quando elas se perdem. Gera o rig, os quatro clipes, as prévias, roda os testes e valida os GLB. **Quando o corpo muda, o hash do esqueleto muda e todos os clipes precisam ser refeitos.**
 
 | Arquivo | Função |
