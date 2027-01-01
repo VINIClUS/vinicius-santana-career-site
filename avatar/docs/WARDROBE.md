@@ -112,6 +112,8 @@ Opções: `--wardrobe DIR`, `--outfit`, `--step`, `--only`, `--render` (imagens)
 atravessando a de cima a mais de 12 mm de uma borda. Saídas em `work/clothes/posetest` (`report_*.json`,
 `where_*.npz`, `through_*.json`). O `clothes.py` não testa poses.
 
+**Lacuna:** os `checks.clips` de `jeans_blue`, `tank_black` e `tshirt_grey` guardam hashes de versões antigas de `idle_relaxed` e `wave_right` (o aceno registrado é uma versão mais curta, de 75 quadros, testada só até o quadro 73). As versões atuais desses dois clipes não foram testadas com as peças: rode de novo `wardrobe_test.py -- --write`.
+
 ## Manifesto (`schema` 1)
 
 `id`, `object`, `slot`, `layer`, `body{topology, built_on, refit}`, `blend`, `base`, `offset_mm`, `tuck`, `hides`,

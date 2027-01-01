@@ -111,7 +111,7 @@ def clips(step, snapshot):
         man = json.loads((path.parent / "manifest.json").read_text())
         data = path.read_bytes()
         (snapshot / (path.parent.name + ".blend")).write_bytes(data)
-        last = man["frames"] if man["loop"] else man["frames"] - 1
+        last = man["frames"] if man["loop"] else man["frames"] + 1
         frames = sorted(set(range(0, last, step)) | {last - 1})
         out.append((path.parent.name, frames, hashlib.sha256(data).hexdigest()[:12]))
     return out
