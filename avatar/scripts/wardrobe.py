@@ -141,11 +141,23 @@ class Mesh:
 
     def normals(self):
         n = np.zeros((len(self.co), 3))
-        for f in self.faces:
-            p = [self.co[i] for i in f]
-            fn = sum(np.cross(p[i], p[(i + 1) % len(p)]) for i in range(len(p)))
-            for i in f:
-                n[i] += fn
+        # np.cross works in the precision of each pair of rows (float32 for two rows taken from a Vector);
+        # stacking rows of mixed dtypes would promote them all, so those keep the per-face loop
+        if not isinstance(self.co, np.ndarray) and len({np.asarray(p).dtype for p in self.co}) > 1:
+            for f in self.faces:
+                p = [self.co[i] for i in f]
+                fn = sum(np.cross(p[i], p[(i + 1) % len(p)]) for i in range(len(p)))
+                for i in f:
+                    n[i] += fn
+        else:
+            co = np.asarray(self.co).reshape(-1, 3)
+            a = np.array([i for f in self.faces for i in f], int)                   # corners, in face order
+            b = np.array([f[(k + 1) % len(f)] for f in self.faces for k in range(len(f))], int)
+            face = np.repeat(np.arange(len(self.faces)), [len(f) for f in self.faces])
+            c = np.cross(co[a], co[b])
+            fn = np.zeros((len(self.faces), 3), c.dtype)
+            np.add.at(fn, face, c)                                                  # unbuffered: sums in that order
+            np.add.at(n, a, fn[face])
         return n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
 
 
