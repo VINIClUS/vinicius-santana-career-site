@@ -1779,7 +1779,9 @@ def save_clip(rig_obj, manifest, out, sparse=False):
             f.write("\n")
     export_glb(os.path.join(out, "clip.glb"), [rig_obj], sparse)
     bpy.ops.outliner.orphans_purge(do_recursive=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "clip.blend"), compress=True, copy=True)
+    # a partial write: a saved .blend keeps this machine's paths and the Blender UI
+    bpy.data.libraries.write(os.path.join(out, "clip.blend"), {rig_obj, bpy.data.actions[manifest["id"]]},
+                             path_remap="NONE", compress=True, fake_user=True)
 
 
 # ---------------------------------------------------------------- preview

@@ -79,6 +79,8 @@ Clipes animados à mão não são refeitos por `rebuild.sh`: grave de novo quand
 avatar/motion/<id>/  manifest.json  clip.blend (só AV_Rig)  clip.glb (só animação)  preview.png
 ```
 
+Os quatro `clip.blend` versionados foram gravados pelo método antigo (`save_as_mainfile`, que guarda caminhos absolutos da máquina e a interface do Blender) e precisam ser regravados. Isso muda o sha256 deles: depois, rode de novo `wardrobe_test.py -- --write`.
+
 | Campo | Significado |
 |---|---|
 | `id`, `version`, `skeleton`, `skeleton_hash` | identificação e esqueleto exigido |
