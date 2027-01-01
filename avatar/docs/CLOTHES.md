@@ -6,7 +6,7 @@ Peças do guarda-roupa. Comandos, estrutura, testes e licenças: ver [WARDROBE.m
 |---|---|---|---:|---:|---|
 | `jeans_blue` | `AV_Jeans` | própria | 13.476 | 18.000 | cor e normal 2048, ORM 1024 |
 | `tank_black` | `AV_Tank` | própria | 7.064 | 10.000 | cor e normal 1024, ORM 512 |
-| `tshirt_grey` | `AV_TShirt` | CC0, Elvaerwyn | 2.068 | 10.500 | cor e normal 1024, ORM 512 |
+| `tshirt_grey` | `AV_TShirt` | CC0, Elvaerwyn | 9.784 | 10.500 | cor e normal 1024, ORM 512 |
 
 Conjuntos: `default` (regata) e `tshirt` (camiseta), ambos com jeans, tênis e fone.
 
