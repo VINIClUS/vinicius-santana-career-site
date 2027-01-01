@@ -5,6 +5,9 @@ Needed only to re-make the shape (body.py just reads the npz). Run from the repo
 
 The FaceBuilder mesh is only read. The npz holds per-vertex offsets on MPFB topology, a few points measured on the
 result (eyes, brows, mole) and MPFB vertex loops; no FaceBuilder vertex or face.
+
+The npz lacks the fit fields (fit, fit_*) that --refine needs: a full fit writes them to the local, git-ignored
+avatar/work/head/head_shape_fit.npz.
 """
 import collections, json, os, subprocess, sys
 import numpy as np
@@ -12,6 +15,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 OUT = os.path.join(ROOT, "avatar/data/head_shape.npz")
 WORK = os.path.join(ROOT, "avatar/work/head")
+FIT = os.path.join(WORK, "head_shape_fit.npz")
 N_BODY = 13380
 
 # FaceBuilder (metres, origin between the eye corners) -> avatar
@@ -228,7 +232,7 @@ def self_hidden(V, N, T, idx, reach=0.012):
 
 
 # ---------------------------------------------------------------- portrait refinement (numpy only)
-# Art direction over the fit (avatar/docs/FACE.md). Always applied to the stored fit, so it never stacks:
+# Art direction over the fit (avatar/docs/FACE.md). Always applied to the stored fit (FIT), so it never stacks:
 #     python3 avatar/scripts/head_shape.py --refine [--out FILE]
 EYE_MORE = 0.028                # eyes and lids scaled again (EYE_GROW * this stays within 8 %)
 BASE_OBJ = os.path.join(ROOT, "avatar/work/blender_user/extensions/user_default/mpfb/data/3dobjs/base.obj")
@@ -416,17 +420,21 @@ def refine(S, fit):
     return P, new
 
 
-def apply_refinement(path=OUT, out=None):
-    S = dict(np.load(path))
-    if "fit" not in S:                                   # first time: keep the plain fit beside the result
-        sys.exit("head_shape: %s has no stored fit; run --store-fit <body_maps.npz> once, or re-fit" % path)
+def apply_refinement(out=None):
+    S = dict(np.load(FIT)) if os.path.exists(FIT) else {}
+    missing = [k for k in ["fit", "offset_fit"] + ["fit_" + k for k in POINTS] if k not in S]
+    if missing:
+        sys.exit("head_shape: %s is missing or incomplete (no %s). The versioned head_shape.npz does not carry the "
+                 "fit fields; --refine needs this local file, made by a full fit (head_shape.py without --refine)."
+                 % (FIT, ", ".join(missing)))
     fit = S["fit"].astype(float)
     for k in [k for k in S if k.startswith("fit_")]:     # the points as fitted
         S[k[4:]] = S[k]
     P, new = refine(S, fit)
     new["offset"] = (S["offset_fit"] + (P - fit)).astype(np.float32)
-    np.savez_compressed(out or path, **new)
-    print("refined", out or path, "max move mm", round(float(np.abs(P - fit).max()) * 1000, 2))
+    out = out or OUT
+    np.savez_compressed(out, **{k: v for k, v in new.items() if not (k == "fit" or k.startswith("fit_"))})
+    print("refined", out, "max move mm", round(float(np.abs(P - fit).max()) * 1000, 2))
 
 
 POINTS = ("eye", "eye_radius", "brow_inner", "brow_outer", "brow_lower", "nasion", "nose_tip", "subnasale",
@@ -434,12 +442,16 @@ POINTS = ("eye", "eye_radius", "brow_inner", "brow_outer", "brow_lower", "nasion
 
 
 def store_fit(path, full):
-    """Keep the plain fit (offsets, full positions, points) inside the npz, the input of every refinement."""
+    """Keep the plain fit (offsets, full positions, points) of the npz at `path` in FIT, the input of every
+    refinement. `path` is only read."""
     S = dict(np.load(path))
+    if "offset_fit" in S:
+        sys.exit("head_shape: %s is already refined; storing it as the fit would stack refinements." % path)
     S["offset_fit"], S["fit"] = S["offset"], full.astype(np.float32)
     for k in POINTS:
         S["fit_" + k] = S[k]
-    np.savez_compressed(path, **S)
+    os.makedirs(os.path.dirname(FIT), exist_ok=True)
+    np.savez_compressed(FIT, **S)
 
 
 # ---------------------------------------------------------------- fit
@@ -448,7 +460,7 @@ def main():
         store_fit(OUT, np.load(sys.argv[sys.argv.index("--store-fit") + 1])["styled_full"])
         return
     if "--refine" in sys.argv:
-        apply_refinement(OUT, sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
+        apply_refinement(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
         return
     import scipy.sparse as sp
     from scipy.sparse.linalg import spsolve
@@ -749,7 +761,7 @@ def main():
         wing=int(d["wing"]))
     np.save(os.path.join(WORK, "fit_target.npy"), S[::6])
     store_fit(OUT, full)
-    apply_refinement(OUT)
+    apply_refinement()
     print("eye centre", c_l.round(4), "radius", round(R, 4), "eye_in", len(eye_in), "mouth_in", len(mouth_in))
     print("top %.4f chin %.4f half width %.4f" % (X[:, 2].max(), X[menton, 2], np.abs(X[X[:, 2] > 1.55, 0]).max()))
     print("saved", OUT, os.path.getsize(OUT), "bytes")

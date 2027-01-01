@@ -15,13 +15,15 @@ info = face.build_face(body_obj, dict(base_full=base, styled_full=final))
 `body_obj` pode ter qualquer subdivisão e qualquer corte de faces: tudo é definido nos vértices base do MPFB.
 Se o corpo já tiver UVs (layout do MPFB), elas são mantidas.
 
-Para mudar só a forma (sem FaceBuilder, fotos ou scipy):
+Para mudar só a forma (sem FaceBuilder, fotos ou scipy, mas com o arquivo local do ajuste):
 
 ```sh
 python3 avatar/scripts/head_shape.py --refine
 ```
 
-`refine()` parte sempre do ajuste guardado no npz (`fit`, `offset_fit`, `fit_*`), então pode ser repetido sem acumular.
+`--refine` precisa de `avatar/work/head/head_shape_fit.npz`, um arquivo local (fora do git) criado pelo ajuste completo
+(`head_shape.py` sem `--refine`). O `head_shape.npz` versionado não tem os campos do ajuste (`fit`, `fit_*`).
+`refine()` parte sempre do ajuste guardado nesse arquivo, então pode ser repetido sem acumular.
 
 ## Partes e materiais
 
