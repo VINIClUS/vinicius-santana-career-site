@@ -29,7 +29,7 @@ def bake_keys(scene, rig, meshes):
     clip on the rig and on each mesh; same name, so glTF merges them. Keys a clip leaves alone keep the calm face."""
     clips = sorted((a for a in bpy.data.actions if (MOTION / a.name / "manifest.json").exists()), key=lambda a: a.name)
     assert clips, "no library clip among the actions"
-    faces = {a.name: {k: v for k, v in json.loads((MOTION / a.name / "manifest.json").read_text())["morphs"].items()
+    faces = {a.name: {k: v for k, v in json.loads((MOTION / a.name / "manifest.json").read_text()).get("morphs", {}).items()
                       if not k.startswith("cor_")} for a in clips}          # cor_* come from the drivers, as posed
     moving = {}                                   # mesh -> names of the keys to animate
     for o in meshes:
