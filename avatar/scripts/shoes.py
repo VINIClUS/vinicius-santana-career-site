@@ -17,7 +17,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from headphones import (PROPS, MeshBuilder, check_clean, health, lerp, loft,  # noqa: E402
-                        material, render_views, resample_turn, round_rect, script_args, smooth,
+                        material, render_views, resample_turn, script_args, smooth,
                         tri_count, unwrap)
 
 DARK, LIGHT, MID = 0, 1, 2

@@ -10,7 +10,7 @@ The garments' own pose keys (sit, stride, ...) are kept at 0: nothing drives the
 
 Needs the outputs of body.py (work/body), hair.py (work/hair), shoes.py and headphones.py (work/props); those
 files are only read. Textures are linked by relative path."""
-import argparse, hashlib, json, math, os, shutil, sys
+import argparse, hashlib, json, math, shutil, sys
 from pathlib import Path
 
 import bpy

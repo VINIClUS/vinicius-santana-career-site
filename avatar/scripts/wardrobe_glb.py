@@ -6,7 +6,7 @@ RIG.blend is rig.py's rigged copy of the body the wardrobe was built on; it must
 Writes wardrobe/<id>/<id>.glb (with the corrective morphs), <id>_lod1.glb, <id>_lod2.glb, and records them in the
 manifest. Weights are the ones saved with each garment (the body's own, through the .mhclo, plus the named
 corrections), folded onto the 63 bones by rig.py's table."""
-import argparse, json, math, os, sys
+import argparse, json, math, sys
 from pathlib import Path
 
 import bpy

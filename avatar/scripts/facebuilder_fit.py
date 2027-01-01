@@ -15,7 +15,6 @@ Image coordinates are top-left origin, after un-mirroring photos 4 and 5.
 import argparse
 import heapq
 import json
-import os
 import sys
 from pathlib import Path
 

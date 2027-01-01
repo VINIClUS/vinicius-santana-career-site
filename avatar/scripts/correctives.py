@@ -273,8 +273,6 @@ def lab():
         return np.array(T), np.array(owner)
 
 
-    TRI, OWN = fan(sfaces)
-    FACE_V = np.zeros(len(sfaces), int)
     NF = np.array([len(f) for f in sfaces])
     FLAT = np.concatenate([np.array(f) for f in sfaces])
     FSTART = np.r_[0, np.cumsum(NF)[:-1]]

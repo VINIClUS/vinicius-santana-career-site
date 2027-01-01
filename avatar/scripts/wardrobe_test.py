@@ -15,7 +15,7 @@ the upper one. Exit code 1 when any frame has either.
   --keys saved|none|transfer    saved keys (default), no garment keys, or keys sampled from the body now
   --out DIR          default avatar/work/clothes/posetest
   --write            record the results in each manifest (checks.poses)"""
-import argparse, hashlib, json, math, os, sys
+import argparse, hashlib, json, math, sys
 from pathlib import Path
 
 import bmesh

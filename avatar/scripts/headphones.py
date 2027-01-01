@@ -14,7 +14,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -418,11 +418,6 @@ def lathe(mb, centre, axis, profile, seg):
     b = axis.cross(a)
     mb.add(*loft([[centre + axis * h + (a * math.cos(t) + b * math.sin(t)) * r
                    for t in (i * math.tau / seg for i in range(seg))] for r, h in profile]))
-
-
-def bez(p0, p1, p2, p3, t):
-    return (p0 * (1 - t) ** 3 + p1 * (3 * t * (1 - t) ** 2)
-            + p2 * (3 * t * t * (1 - t)) + p3 * t ** 3)
 
 
 def resample(pts, n):

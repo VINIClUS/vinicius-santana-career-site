@@ -1115,12 +1115,6 @@ def anchors(points, body_co, faces):
 
 
 # ---------------------------------------------------------------- pixel test
-def _flat(name, rgb_):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    m.diffuse_color = (*rgb_, 1)
-    return m
-
-
 def pixel_count(views, centre, size, is_poke, is_through=None):
     """Render flat ID colours without anti-aliasing from `views` cameras. Returns [skin poking through the cloth,
     lower layer through upper, skin seen through an opening, lower layer seen past an edge] in pixels;

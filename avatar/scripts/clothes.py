@@ -12,7 +12,7 @@ import argparse, datetime, hashlib, json, os, re, shutil, sys
 from pathlib import Path
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

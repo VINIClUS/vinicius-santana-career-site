@@ -35,7 +35,7 @@ O `body_maps.npz` precisa estar ao lado do corpo (ou em `--maps`). Precisa do MP
 
 1. **Procure antes uma peça CC0** nos pacotes do MakeHuman. Leia os arquivos: há pacotes "CC0" com peças AGPL.
 2. Crie `wardrobe/<id>/garment.py` com: `ID`, `OBJECT`, `MATERIAL`, `SLOT`, `LAYER`, `BUDGET`, `COLOUR`, `ROUGH`,
-   `SHADER`, `LICENCE`, `TUCK`, `EASE_CM`, `OFFSET_MM`, `gaps(z)`, `build(body, shoes)` e
+   `SHADER`, `LICENCE`, `TUCK`, `EASE_CM`, `OFFSET_MM`, `build(body, shoes)` e
    `paint(mesh, info, trees)`.
 3. `build` devolve `(Mesh, info)`. Trabalhe no **quadro de projeto** (abaixo), só a partir do corpo, nunca de outra
    peça. `info["base"] = (vértices, faces)` marca a peça propriamente dita quando há remendos soltos; se os remendos

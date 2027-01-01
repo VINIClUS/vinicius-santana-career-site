@@ -1,5 +1,4 @@
 """Grey jersey T-shirt: a CC0 MakeHuman shirt, cut by the wardrobe's tailoring stage from its type table."""
-import numpy as np
 from wardrobe import *
 
 LICENCE = "CC0"
@@ -17,7 +16,3 @@ def paint(m, info, trees):
 ID, OBJECT, MATERIAL, SLOT, LAYER, BUDGET = "tshirt_grey", "AV_TShirt", "AVM_TShirt", "upper_inner", 20, 10500
 COLOUR, ROUGH, SHADER = "7C7F84", 0.72, dict(spec=0.25, sheen=0.3)
 TUCK, EASE_CM, OFFSET_MM = "over", {"chest": 6.6, "waist": 14.9, "cuff": 4.0}, {"free": 7.0, "over_lower": 9.5, "max": 60}
-
-
-def gaps(z):
-    return np.where(z < 1.07, 0.0085, 0.004), np.full(len(z), 1.0)

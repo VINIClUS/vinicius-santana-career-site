@@ -2,7 +2,6 @@
 import math
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 from wardrobe import *
 
 P = dict(
@@ -284,8 +283,3 @@ def build(body, shoes):
     return build_tank(body)
 
 TUCK, EASE_CM, OFFSET_MM = "over", {"chest": 3.0, "waist": 5.0, "hem": 5.9}, {"free": 6.5, "over_lower": 9.0, "max": 16}
-
-
-def gaps(z):
-    """Smallest and largest distance from the skin a posed vertex may have, by rest height (design frame)."""
-    return np.where(z < 1.07, 0.0085, 0.004), np.full(len(z), 1.0)

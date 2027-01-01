@@ -329,9 +329,6 @@ def build_jeans(body, shoes):
     return m, info
 
 
-POCKET = ((-0.064, 0.0), (0.0, 0.004), (0.064, 0.0), (0.058, -0.104), (0.0, -0.142), (-0.058, -0.104))
-
-
 def lift_over(m, patch, faces, tree, clear=0.0034):
     """Move a back patch outwards (+y) until the cloth beneath stays `clear` under every part of its faces."""
     at = {v: n for n, v in enumerate(patch)}
@@ -628,7 +625,3 @@ def build(body, shoes):
 
 TUCK, EASE_CM, OFFSET_MM = "under", {"waist": 3.0, "hip": 4.0, "thigh": 8.0, "knee": 13.0, "hem": 29.0}, \
     {"free": 9.5, "under_upper": 6.0, "max": 45}
-
-
-def gaps(z):
-    return np.full(len(z), 0.003), np.where(z > 0.985, 0.0065, 1.0)

@@ -648,12 +648,10 @@ def make_locks(H, under_base):
 # Only at the borders, two deep: they feather the hem of the base and the ends of the locks. Each card is a strip
 # along a short path, curved across, dense at the root (hidden) and thinning in the atlas alpha towards the tip.
 
-CARD_SEG = 4
 # taper cards, one row each: (tip mm above the hem, length mm, lift mm); row 0 runs past the hem instead
 CARD_ROWS = [(0.0, 5.0, 0.15), (-2.0, 9.0, 0.2), (4.0, 12.0, 0.25), (9.0, 15.0, 0.3), (15.0, 19.0, 0.35),
              (26.0, 19.0, 0.4), (39.0, 20.0, 0.45)]
 FRINGE = ("L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8")
-OTHER_TIPS = ("L6", "R6", "CL", "CR", "TL", "TR", "B1", "B2", "B3", "B4", "B5", "B6")
 # flyaways, (root az, el, tip az, el, lift mm at the tip): wisps that stay close to the outline
 FLY = [(160, 70, 130, 62, 3), (-150, 72, -118, 66, 3), (178, 56, 160, 44, 5), (-168, 44, -150, 34, 3),
        (120, 76, 88, 70, 3), (-100, 78, -70, 70, 3),                                                    # crown
