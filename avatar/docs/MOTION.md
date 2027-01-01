@@ -67,7 +67,7 @@ Cria `avatar/work/motion/build/control.blend` com `AV_Control` (metarig do MPFB 
 
 ### Animado à mão
 
-1. Copie `control.blend` para `avatar/work/motion/authoring/` (o original é sobrescrito) e anime o `AV_Control` numa Action. Em laços, o último quadro repete o primeiro; num clipe de uma só vez (como `wave_right`), use `--once` no passo 2.
+1. Copie `control.blend` para `avatar/work/motion/authoring/` (o original é sobrescrito) e anime o `AV_Control` numa Action. Em laços, o último quadro repete o primeiro; num clipe de uma só vez (como `wave_right`), use `--once` no passo 2. A cena deve ficar em 30 fps (base 1): o `--bake` recusa outra taxa, e mudar só a taxa muda a velocidade, então reposicione as chaves também.
 2. `rig.py -- --bake ARQUIVO.blend --action NOME --id <id>` cria `avatar/motion/<id>/`.
 3. Preencha `contacts`, `speed_mps`, `tags` e `loop` no manifesto e rode `motion_check.py --write`.
 

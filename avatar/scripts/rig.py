@@ -597,6 +597,9 @@ def control(out):
     ctrl, av, snap = build_control(out)
     test_action(ctrl)
     target = os.path.join(os.path.dirname(out), "control.blend")
+    import retarget as R
+    render = bpy.context.scene.render
+    render.fps, render.fps_base = R.FPS, 1                 # --bake keys one scene frame per clip frame
     bpy.ops.wm.save_as_mainfile(filepath=target, compress=True, copy=True)
     names = metarig_names()
     truth = []
@@ -643,12 +646,17 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     if a.bake:
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.bake))
+        import retarget as R
+        render = bpy.context.scene.render
+        if render.fps != R.FPS or render.fps_base != 1:      # one key per scene frame: another rate changes the speed
+            raise SystemExit("--bake: the scene runs at %g fps (fps %s, base %g); it must be %d fps with base 1. "
+                             "Changing only the scene rate changes the speed: retime the keys too."
+                             % (render.fps / render.fps_base, render.fps, render.fps_base, R.FPS))
         ctrl, av = bpy.data.objects["AV_Control"], bpy.data.objects["AV_Rig"]
         src = bpy.data.actions[a.action]
         ctrl.animation_data.action = src
         start, end = (round(v) for v in src.frame_range)
         bake(ctrl, av, a.id, start, end, not a.once)          # a loop is authored with key `end` = key `start`
-        import retarget as R
         manifest = {"id": a.id, "version": 1, "skeleton": VERSION, "skeleton_hash": av["av_skeleton_hash"],
                     "fps": bpy.context.scene.render.fps, "frames": end - start, "loop": not a.once, "root_motion": False,
                     "speed_mps": 0.0, "tags": [], "contacts": [], "secondary": "none", "props": [], "checks": {},
