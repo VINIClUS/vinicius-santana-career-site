@@ -90,7 +90,7 @@ def validate():
         if any(k in f.stem for k in ("tube_top_funky", "cortu_cargo", "cortu_jeans_shorts")):
             rejected[f.stem] = check_licence(asset_files(f.parent))
     probe = WORK / "licence_probe"
-    probe.mkdir(exist_ok=True)
+    probe.mkdir(parents=True, exist_ok=True)
     (probe / "x.mhclo").write_text("# license: \nname x\n")
     rejected["empty licence"] = check_licence(asset_files(probe))
     (probe / "x.mhclo").write_text("# license: %s\nname x\n" % OWN_LICENCE)
@@ -328,7 +328,7 @@ def main():
         ids = [i for i in ids if i in A.only.split(",")]
     if A.with_lower:
         ids = [i for i in ids if load_spec(i).SLOT != "lower"]
-    stats = {"mode": "refit" if A.refit else "build", "body": str(A.body.relative_to(ROOT.parent))}
+    stats = {"mode": "refit" if A.refit else "build", "body": str(A.body.relative_to(ROOT.parent) if A.body.is_relative_to(ROOT.parent) else A.body)}
     C = dict(fit=fit, rig=rig, body=body, design=design, full=full, design_shoes=design_shoes, shoes=shoe_objs,
              stats=stats, feet=design.co[:, 2] < 0.045,
              sneakers=any(i["id"] == "sneakers" for i in outfit["items"]),
