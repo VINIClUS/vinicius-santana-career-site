@@ -1,0 +1,27 @@
+{
+ "id": "default",
+ "items": [
+  {
+   "id": "jeans_blue",
+   "variant": "default"
+  },
+  {
+   "id": "tank_black",
+   "variant": "default"
+  },
+  {
+   "id": "sneakers"
+  },
+  {
+   "id": "headphones",
+   "fit": {
+    "offset_from_neck_m": [
+     0.0,
+     0.0423,
+     0.0414
+    ],
+    "rotation_x_deg": -1.5
+   }
+  }
+ ]
+}

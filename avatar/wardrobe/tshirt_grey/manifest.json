@@ -1,0 +1,875 @@
+{
+ "schema": 1,
+ "id": "tshirt_grey",
+ "object": "AV_TShirt",
+ "slot": "upper_inner",
+ "layer": 20,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "9af8602494537370a1158feac3d52be6f5ba0b0a22eabd6b6b89e9fcb9d602d5",
+  "refit": "tshirt_grey.mhclo"
+ },
+ "blend": "tshirt_grey.blend",
+ "base": null,
+ "offset_mm": {
+  "free": 7.0,
+  "over_lower": 9.5,
+  "max": 60
+ },
+ "tuck": "over",
+ "hides": [
+  "AV_Body_abdomen__tshirt_grey",
+  "AV_Body_back__tshirt_grey",
+  "AV_Body_chest__tshirt_grey",
+  "AV_Body_neck__tshirt_grey",
+  "AV_Body_pelvis__jeans_blue__tshirt_grey",
+  "AV_Body_pelvis__tshirt_grey",
+  "AV_Body_shoulder_L__tshirt_grey",
+  "AV_Body_shoulder_R__tshirt_grey",
+  "AV_Body_upperarm_L__tshirt_grey",
+  "AV_Body_upperarm_R__tshirt_grey"
+ ],
+ "hides_file": "hidden.npz",
+ "ease_cm": {
+  "chest": 6.6,
+  "waist": 14.9,
+  "cuff": 4.0
+ },
+ "materials": {
+  "AVM_TShirt": {
+   "color": "textures/cloth_tshirt_grey_color.png",
+   "normal": "textures/cloth_tshirt_grey_normal.png",
+   "orm": "textures/cloth_tshirt_grey_orm.png"
+  }
+ },
+ "variants": {
+  "default": {},
+  "navy": {
+   "AVM_TShirt": {
+    "color": "textures/cloth_tshirt_grey_color_navy.png"
+   }
+  }
+ },
+ "correctives": [
+  "cor_hip_l",
+  "cor_hip_r",
+  "cor_shoulder_fwd_l",
+  "cor_shoulder_fwd_r",
+  "cor_shoulder_side_l",
+  "cor_shoulder_side_r"
+ ],
+ "lods": {
+  "0": 9784,
+  "1": 4892,
+  "2": 1956
+ },
+ "budget": 10500,
+ "source": {
+  "kind": "library",
+  "author": "Elvaerwyn",
+  "url": "http://www.makehumancommunity.org/node/1416",
+  "licence": "CC0",
+  "credit": "Makehuman edited by Elvaerwyn"
+ },
+ "checks": {
+  "date": "2026-12-27",
+  "poses": {
+   "tshirt": {
+    "rest": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 1338
+    },
+    "reference": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 1405
+    },
+    "sit": {
+     "poke": 0,
+     "through": 8,
+     "opening": 2,
+     "past_edge": 196691
+    },
+    "arms_up": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 849
+    },
+    "stride": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 141591
+    },
+    "squat": {
+     "poke": 0,
+     "through": 746,
+     "opening": 91,
+     "past_edge": 256847
+    },
+    "twist": {
+     "poke": 0,
+     "through": 0,
+     "opening": 5,
+     "past_edge": 87873
+    },
+    "idle_relaxed:0": {
+     "poke": 0,
+     "through": 0,
+     "opening": 21,
+     "past_edge": 89414
+    },
+    "idle_relaxed:5": {
+     "poke": 0,
+     "through": 0,
+     "opening": 24,
+     "past_edge": 89579
+    },
+    "idle_relaxed:10": {
+     "poke": 0,
+     "through": 0,
+     "opening": 25,
+     "past_edge": 89607
+    },
+    "idle_relaxed:15": {
+     "poke": 0,
+     "through": 0,
+     "opening": 26,
+     "past_edge": 89299
+    },
+    "idle_relaxed:20": {
+     "poke": 0,
+     "through": 0,
+     "opening": 24,
+     "past_edge": 88928
+    },
+    "idle_relaxed:25": {
+     "poke": 0,
+     "through": 0,
+     "opening": 26,
+     "past_edge": 88422
+    },
+    "idle_relaxed:30": {
+     "poke": 0,
+     "through": 0,
+     "opening": 27,
+     "past_edge": 87927
+    },
+    "idle_relaxed:35": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 87296
+    },
+    "idle_relaxed:40": {
+     "poke": 0,
+     "through": 0,
+     "opening": 27,
+     "past_edge": 86777
+    },
+    "idle_relaxed:45": {
+     "poke": 0,
+     "through": 0,
+     "opening": 34,
+     "past_edge": 86419
+    },
+    "idle_relaxed:50": {
+     "poke": 0,
+     "through": 0,
+     "opening": 34,
+     "past_edge": 86341
+    },
+    "idle_relaxed:55": {
+     "poke": 0,
+     "through": 0,
+     "opening": 32,
+     "past_edge": 86643
+    },
+    "idle_relaxed:60": {
+     "poke": 0,
+     "through": 0,
+     "opening": 31,
+     "past_edge": 87203
+    },
+    "idle_relaxed:65": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 87914
+    },
+    "idle_relaxed:70": {
+     "poke": 0,
+     "through": 0,
+     "opening": 29,
+     "past_edge": 88631
+    },
+    "idle_relaxed:75": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 89042
+    },
+    "idle_relaxed:80": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 89160
+    },
+    "idle_relaxed:85": {
+     "poke": 0,
+     "through": 0,
+     "opening": 31,
+     "past_edge": 89018
+    },
+    "idle_relaxed:90": {
+     "poke": 0,
+     "through": 0,
+     "opening": 29,
+     "past_edge": 88419
+    },
+    "idle_relaxed:95": {
+     "poke": 0,
+     "through": 0,
+     "opening": 22,
+     "past_edge": 85897
+    },
+    "idle_relaxed:100": {
+     "poke": 0,
+     "through": 0,
+     "opening": 5,
+     "past_edge": 81301
+    },
+    "idle_relaxed:105": {
+     "poke": 0,
+     "through": 0,
+     "opening": 9,
+     "past_edge": 85741
+    },
+    "idle_relaxed:110": {
+     "poke": 0,
+     "through": 0,
+     "opening": 19,
+     "past_edge": 89444
+    },
+    "idle_relaxed:115": {
+     "poke": 0,
+     "through": 0,
+     "opening": 22,
+     "past_edge": 90659
+    },
+    "idle_relaxed:120": {
+     "poke": 0,
+     "through": 0,
+     "opening": 25,
+     "past_edge": 90304
+    },
+    "idle_relaxed:125": {
+     "poke": 0,
+     "through": 0,
+     "opening": 23,
+     "past_edge": 89344
+    },
+    "idle_relaxed:130": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 88432
+    },
+    "idle_relaxed:135": {
+     "poke": 0,
+     "through": 0,
+     "opening": 27,
+     "past_edge": 87917
+    },
+    "idle_relaxed:140": {
+     "poke": 0,
+     "through": 0,
+     "opening": 23,
+     "past_edge": 87755
+    },
+    "idle_relaxed:145": {
+     "poke": 0,
+     "through": 0,
+     "opening": 22,
+     "past_edge": 87835
+    },
+    "idle_relaxed:150": {
+     "poke": 0,
+     "through": 0,
+     "opening": 25,
+     "past_edge": 88074
+    },
+    "idle_relaxed:155": {
+     "poke": 0,
+     "through": 0,
+     "opening": 29,
+     "past_edge": 88239
+    },
+    "idle_relaxed:160": {
+     "poke": 0,
+     "through": 0,
+     "opening": 33,
+     "past_edge": 88441
+    },
+    "idle_relaxed:165": {
+     "poke": 0,
+     "through": 0,
+     "opening": 36,
+     "past_edge": 88319
+    },
+    "idle_relaxed:170": {
+     "poke": 0,
+     "through": 0,
+     "opening": 36,
+     "past_edge": 87972
+    },
+    "idle_relaxed:175": {
+     "poke": 0,
+     "through": 0,
+     "opening": 35,
+     "past_edge": 87632
+    },
+    "idle_relaxed:180": {
+     "poke": 0,
+     "through": 0,
+     "opening": 28,
+     "past_edge": 87496
+    },
+    "idle_relaxed:185": {
+     "poke": 0,
+     "through": 0,
+     "opening": 27,
+     "past_edge": 87539
+    },
+    "idle_relaxed:190": {
+     "poke": 0,
+     "through": 0,
+     "opening": 26,
+     "past_edge": 87729
+    },
+    "idle_relaxed:195": {
+     "poke": 0,
+     "through": 0,
+     "opening": 25,
+     "past_edge": 88076
+    },
+    "idle_relaxed:200": {
+     "poke": 0,
+     "through": 0,
+     "opening": 23,
+     "past_edge": 87546
+    },
+    "idle_relaxed:205": {
+     "poke": 0,
+     "through": 0,
+     "opening": 24,
+     "past_edge": 84596
+    },
+    "idle_relaxed:210": {
+     "poke": 0,
+     "through": 0,
+     "opening": 17,
+     "past_edge": 80883
+    },
+    "idle_relaxed:215": {
+     "poke": 0,
+     "through": 0,
+     "opening": 19,
+     "past_edge": 85373
+    },
+    "idle_relaxed:220": {
+     "poke": 0,
+     "through": 0,
+     "opening": 17,
+     "past_edge": 88168
+    },
+    "idle_relaxed:225": {
+     "poke": 0,
+     "through": 0,
+     "opening": 23,
+     "past_edge": 88810
+    },
+    "idle_relaxed:230": {
+     "poke": 0,
+     "through": 0,
+     "opening": 25,
+     "past_edge": 88986
+    },
+    "idle_relaxed:235": {
+     "poke": 0,
+     "through": 0,
+     "opening": 22,
+     "past_edge": 89233
+    },
+    "idle_relaxed:239": {
+     "poke": 0,
+     "through": 0,
+     "opening": 23,
+     "past_edge": 89344
+    },
+    "typing_seated:0": {
+     "poke": 0,
+     "through": 27,
+     "opening": 0,
+     "past_edge": 205334
+    },
+    "typing_seated:5": {
+     "poke": 0,
+     "through": 30,
+     "opening": 0,
+     "past_edge": 205274
+    },
+    "typing_seated:10": {
+     "poke": 0,
+     "through": 27,
+     "opening": 0,
+     "past_edge": 205243
+    },
+    "typing_seated:15": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 205113
+    },
+    "typing_seated:20": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 205060
+    },
+    "typing_seated:25": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204920
+    },
+    "typing_seated:30": {
+     "poke": 0,
+     "through": 24,
+     "opening": 2,
+     "past_edge": 204739
+    },
+    "typing_seated:35": {
+     "poke": 0,
+     "through": 23,
+     "opening": 0,
+     "past_edge": 204708
+    },
+    "typing_seated:40": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204765
+    },
+    "typing_seated:45": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204800
+    },
+    "typing_seated:50": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 204958
+    },
+    "typing_seated:55": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 204402
+    },
+    "typing_seated:60": {
+     "poke": 0,
+     "through": 30,
+     "opening": 0,
+     "past_edge": 203373
+    },
+    "typing_seated:65": {
+     "poke": 0,
+     "through": 30,
+     "opening": 0,
+     "past_edge": 203552
+    },
+    "typing_seated:70": {
+     "poke": 0,
+     "through": 29,
+     "opening": 0,
+     "past_edge": 203570
+    },
+    "typing_seated:75": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 203696
+    },
+    "typing_seated:80": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 205199
+    },
+    "typing_seated:85": {
+     "poke": 0,
+     "through": 29,
+     "opening": 0,
+     "past_edge": 205621
+    },
+    "typing_seated:90": {
+     "poke": 0,
+     "through": 29,
+     "opening": 0,
+     "past_edge": 205513
+    },
+    "typing_seated:95": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 205327
+    },
+    "typing_seated:100": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 205119
+    },
+    "typing_seated:105": {
+     "poke": 0,
+     "through": 28,
+     "opening": 0,
+     "past_edge": 205006
+    },
+    "typing_seated:110": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204799
+    },
+    "typing_seated:115": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204704
+    },
+    "typing_seated:120": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 204662
+    },
+    "typing_seated:125": {
+     "poke": 0,
+     "through": 23,
+     "opening": 0,
+     "past_edge": 204672
+    },
+    "typing_seated:130": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 204710
+    },
+    "typing_seated:135": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 204819
+    },
+    "typing_seated:140": {
+     "poke": 0,
+     "through": 27,
+     "opening": 0,
+     "past_edge": 204939
+    },
+    "typing_seated:145": {
+     "poke": 0,
+     "through": 24,
+     "opening": 0,
+     "past_edge": 205158
+    },
+    "typing_seated:150": {
+     "poke": 0,
+     "through": 23,
+     "opening": 0,
+     "past_edge": 205363
+    },
+    "typing_seated:155": {
+     "poke": 0,
+     "through": 27,
+     "opening": 0,
+     "past_edge": 203895
+    },
+    "typing_seated:160": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 203586
+    },
+    "typing_seated:165": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 204878
+    },
+    "typing_seated:170": {
+     "poke": 0,
+     "through": 35,
+     "opening": 0,
+     "past_edge": 207435
+    },
+    "typing_seated:175": {
+     "poke": 0,
+     "through": 36,
+     "opening": 0,
+     "past_edge": 208689
+    },
+    "typing_seated:180": {
+     "poke": 0,
+     "through": 34,
+     "opening": 0,
+     "past_edge": 208551
+    },
+    "typing_seated:185": {
+     "poke": 0,
+     "through": 33,
+     "opening": 0,
+     "past_edge": 208394
+    },
+    "typing_seated:190": {
+     "poke": 0,
+     "through": 31,
+     "opening": 0,
+     "past_edge": 208165
+    },
+    "typing_seated:195": {
+     "poke": 0,
+     "through": 34,
+     "opening": 0,
+     "past_edge": 209107
+    },
+    "typing_seated:200": {
+     "poke": 0,
+     "through": 30,
+     "opening": 0,
+     "past_edge": 208190
+    },
+    "typing_seated:205": {
+     "poke": 0,
+     "through": 31,
+     "opening": 0,
+     "past_edge": 205995
+    },
+    "typing_seated:210": {
+     "poke": 0,
+     "through": 23,
+     "opening": 0,
+     "past_edge": 203872
+    },
+    "typing_seated:215": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 203198
+    },
+    "typing_seated:220": {
+     "poke": 0,
+     "through": 27,
+     "opening": 0,
+     "past_edge": 203220
+    },
+    "typing_seated:225": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 203718
+    },
+    "typing_seated:230": {
+     "poke": 0,
+     "through": 26,
+     "opening": 0,
+     "past_edge": 205256
+    },
+    "typing_seated:235": {
+     "poke": 0,
+     "through": 25,
+     "opening": 0,
+     "past_edge": 205327
+    },
+    "typing_seated:239": {
+     "poke": 0,
+     "through": 28,
+     "opening": 0,
+     "past_edge": 205334
+    },
+    "walk_relaxed_inplace:0": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 121846
+    },
+    "walk_relaxed_inplace:5": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 119913
+    },
+    "walk_relaxed_inplace:10": {
+     "poke": 0,
+     "through": 0,
+     "opening": 14,
+     "past_edge": 98195
+    },
+    "walk_relaxed_inplace:15": {
+     "poke": 0,
+     "through": 0,
+     "opening": 26,
+     "past_edge": 103518
+    },
+    "walk_relaxed_inplace:20": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 126104
+    },
+    "walk_relaxed_inplace:25": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 120722
+    },
+    "walk_relaxed_inplace:30": {
+     "poke": 0,
+     "through": 0,
+     "opening": 4,
+     "past_edge": 97503
+    },
+    "walk_relaxed_inplace:35": {
+     "poke": 0,
+     "through": 0,
+     "opening": 11,
+     "past_edge": 101382
+    },
+    "walk_relaxed_inplace:39": {
+     "poke": 0,
+     "through": 0,
+     "opening": 0,
+     "past_edge": 119784
+    },
+    "wave_right:0": {
+     "poke": 0,
+     "through": 0,
+     "opening": 21,
+     "past_edge": 89414
+    },
+    "wave_right:5": {
+     "poke": 0,
+     "through": 0,
+     "opening": 24,
+     "past_edge": 89419
+    },
+    "wave_right:10": {
+     "poke": 0,
+     "through": 0,
+     "opening": 29,
+     "past_edge": 89241
+    },
+    "wave_right:15": {
+     "poke": 0,
+     "through": 0,
+     "opening": 36,
+     "past_edge": 89675
+    },
+    "wave_right:20": {
+     "poke": 0,
+     "through": 0,
+     "opening": 36,
+     "past_edge": 87402
+    },
+    "wave_right:25": {
+     "poke": 0,
+     "through": 0,
+     "opening": 40,
+     "past_edge": 85206
+    },
+    "wave_right:30": {
+     "poke": 0,
+     "through": 0,
+     "opening": 36,
+     "past_edge": 85969
+    },
+    "wave_right:35": {
+     "poke": 0,
+     "through": 0,
+     "opening": 31,
+     "past_edge": 86768
+    },
+    "wave_right:40": {
+     "poke": 0,
+     "through": 0,
+     "opening": 42,
+     "past_edge": 85880
+    },
+    "wave_right:45": {
+     "poke": 0,
+     "through": 0,
+     "opening": 39,
+     "past_edge": 87962
+    },
+    "wave_right:50": {
+     "poke": 0,
+     "through": 0,
+     "opening": 39,
+     "past_edge": 87673
+    },
+    "wave_right:55": {
+     "poke": 0,
+     "through": 0,
+     "opening": 40,
+     "past_edge": 87199
+    },
+    "wave_right:60": {
+     "poke": 0,
+     "through": 0,
+     "opening": 35,
+     "past_edge": 89775
+    },
+    "wave_right:65": {
+     "poke": 0,
+     "through": 0,
+     "opening": 30,
+     "past_edge": 89603
+    },
+    "wave_right:70": {
+     "poke": 0,
+     "through": 0,
+     "opening": 24,
+     "past_edge": 89535
+    },
+    "wave_right:73": {
+     "poke": 0,
+     "through": 0,
+     "opening": 26,
+     "past_edge": 89304
+    }
+   }
+  },
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19",
+  "rig": "AV_Rig",
+  "clips": {
+   "idle_relaxed": "43be0e4120e6",
+   "typing_seated": "d95031798a7d",
+   "walk_relaxed_inplace": "6c052808af20",
+   "wave_right": "5de087c232df"
+  }
+ },
+ "glb": {
+  "0": "tshirt_grey.glb",
+  "1": "tshirt_grey_lod1.glb",
+  "2": "tshirt_grey_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19"
+}

@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "id": "sneakers",
+ "object": "AV_Shoe_L, AV_Shoe_R",
+ "slot": "feet",
+ "layer": 10,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "",
+  "refit": ""
+ },
+ "offset_mm": {},
+ "tuck": "none",
+ "hides": [],
+ "ease_cm": {},
+ "materials": {},
+ "variants": {
+  "default": {}
+ },
+ "correctives": [],
+ "lods": {
+  "0": 8956,
+  "1": 4476,
+  "2": 1773
+ },
+ "budget": 14000,
+ "source": {
+  "kind": "own",
+  "author": "avatar project",
+  "url": "",
+  "licence": "LicenseRef-Avatar-Project",
+  "credit": "",
+  "note": "licence not chosen yet"
+ },
+ "checks": {
+  "date": "",
+  "poses": {},
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
+ },
+ "hides_file": "hidden.npz",
+ "glb": {
+  "0": "sneakers.glb",
+  "1": "sneakers_lod1.glb",
+  "2": "sneakers_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19"
+}

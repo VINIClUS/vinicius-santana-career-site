@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "id": "headphones",
+ "object": "AV_Headphones",
+ "slot": "neck",
+ "layer": 40,
+ "body": {
+  "topology": "mpfb-hm08",
+  "built_on": "",
+  "refit": ""
+ },
+ "offset_mm": {},
+ "tuck": "none",
+ "hides": [],
+ "ease_cm": {},
+ "materials": {},
+ "variants": {
+  "default": {}
+ },
+ "correctives": [],
+ "lods": {
+  "0": 6272,
+  "1": 3136,
+  "2": 1254
+ },
+ "budget": 8000,
+ "source": {
+  "kind": "own",
+  "author": "avatar project",
+  "url": "",
+  "licence": "LicenseRef-Avatar-Project",
+  "credit": "",
+  "note": "licence not chosen yet"
+ },
+ "checks": {
+  "date": "",
+  "poses": {},
+  "glb": "validate_glb.mjs PASS on every GLB (clips, loop, height skipped), AV_Rig 93918b2c02a76d19"
+ },
+ "glb": {
+  "0": "headphones.glb",
+  "1": "headphones_lod1.glb",
+  "2": "headphones_lod2.glb"
+ },
+ "skeleton": "93918b2c02a76d19",
+ "outfit_glb": {
+  "default": "headphones.glb",
+  "tshirt": "headphones_tshirt.glb"
+ }
+}

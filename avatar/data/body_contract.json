@@ -1,0 +1,252 @@
+{
+ "body_version": "2.1.0",
+ "hash_topology": "60a4ba90c8bf248f",
+ "hash_index": "717bb9936d4a17b0",
+ "hash_weights": "e74d9be6368d0e7d",
+ "hash_coords": "31dabd8a8506b83a",
+ "hash_joined": "8a14e8245364861e",
+ "neck_widening": {
+  "target_z_w": [
+   [
+    1.53,
+    1.575
+   ],
+   [
+    0.118,
+    0.129
+   ]
+  ],
+  "stiffness": 0.087,
+  "depth": 0.66,
+  "jaw_line_y_z": [
+   [
+    -0.12,
+    -0.06,
+    0.0
+   ],
+   [
+    1.56,
+    1.578,
+    1.612
+   ]
+  ],
+  "nape_line_y_z": [
+   [
+    0.0,
+    0.02,
+    0.05
+   ],
+   [
+    1.596,
+    1.592,
+    1.6
+   ]
+  ],
+  "side_top": 1.622
+ },
+ "neck_ring": {
+  "ring_y": [
+   -0.09,
+   -0.04
+  ],
+  "ring_z": [
+   1.54,
+   1.56
+  ],
+  "reach": 1.44,
+  "half_width": 0.13
+ },
+ "counts": {
+  "mpfb_vertices": 19158,
+  "skin_vertices": 13380,
+  "skin_faces": 13378,
+  "subdivided_faces": 5258,
+  "hidden_vertices": 4271
+ },
+ "landmarks_left": {
+  "axilla_front": [
+   8100,
+   [
+    175.6,
+    -62.8,
+    1334.4
+   ]
+  ],
+  "nipple": [
+   8486,
+   [
+    75.4,
+    -151.0,
+    1315.3
+   ]
+  ],
+  "navel": [
+   4121,
+   [
+    0.0,
+    -139.7,
+    1083.5
+   ]
+  ],
+  "hip_side": [
+   11023,
+   [
+    193.0,
+    -41.3,
+    875.2
+   ]
+  ],
+  "crotch": [
+   4372,
+   [
+    0.0,
+    -60.4,
+    889.8
+   ]
+  ],
+  "patella": [
+   11250,
+   [
+    126.2,
+    -57.3,
+    504.5
+   ]
+  ],
+  "heel": [
+   12453,
+   [
+    153.1,
+    89.7,
+    31.5
+   ]
+  ],
+  "c7": [
+   1467,
+   [
+    0.0,
+    42.8,
+    1503.5
+   ]
+  ],
+  "notch": [
+   1528,
+   [
+    0.0,
+    -96.6,
+    1446.7
+   ]
+  ],
+  "acromion": [
+   8235,
+   [
+    208.8,
+    -9.5,
+    1476.7
+   ]
+  ],
+  "elbow_tip": [
+   10012,
+   [
+    354.7,
+    23.1,
+    1247.0
+   ]
+  ],
+  "ulna": [
+   10216,
+   [
+    549.4,
+    -44.8,
+    1046.0
+   ]
+  ],
+  "outer_ankle": [
+   11444,
+   [
+    188.3,
+    36.4,
+    76.5
+   ]
+  ]
+ },
+ "right_side": "hm08.mirror of the left id",
+ "measurements_mm": {
+  "height": 1798.9,
+  "neck": 371.3,
+  "shoulder_joint_z": 1445.3,
+  "biacromial_joints": 415.0,
+  "crotch_z": 884.0,
+  "chest": 1128.5,
+  "chest_w": 418.8,
+  "chest_d": 247.6,
+  "chest_z": 1344.0,
+  "waist": 814.2,
+  "waist_w": 303.3,
+  "waist_d": 199.3,
+  "waist_z": 1134.0,
+  "hip": 1012.1,
+  "hip_w": 377.5,
+  "hip_d": 222.7,
+  "hip_z": 904.0,
+  "upperarm": 376.4,
+  "elbow": 280.6,
+  "forearm": 296.9,
+  "wrist": 170.6,
+  "thigh": 605.9,
+  "knee": 359.2,
+  "calf": 382.4,
+  "ankle": 222.1,
+  "knee_z": 502.4,
+  "upperarm_len": 275.5,
+  "forearm_len": 262.5,
+  "head": 233.5,
+  "hand": 198.6,
+  "foot": 271.0,
+  "deltoid_width": 534.1,
+  "shoulder_top_z200": 1476.7,
+  "trapezius_slope_deg": 23.5,
+  "arm_angle_deg": 39.9,
+  "elbow_bend_deg": 12.0,
+  "ankle_gap": 299.5,
+  "knee_joint_depth_pct": 54.6,
+  "back_length_c7_waist": 369.5,
+  "arm_c7_acromion_wrist": 776.7,
+  "crotch_depth": 250.0,
+  "inseam": 884.0
+ },
+ "cuff_heights_m": {
+  "jean_hem": 0.025,
+  "ankle": 0.091,
+  "mid_calf": 0.335,
+  "knee": 0.509,
+  "short": 0.629,
+  "low_waist": 1.014,
+  "natural_waist": 1.146
+ },
+ "regions": [
+  "neck",
+  "chest",
+  "back",
+  "abdomen",
+  "pelvis",
+  "shoulder_L",
+  "shoulder_R",
+  "upperarm_L",
+  "upperarm_R",
+  "elbow_L",
+  "elbow_R",
+  "forearm_L",
+  "forearm_R",
+  "hand_L",
+  "hand_R",
+  "thigh_L",
+  "thigh_R",
+  "knee_L",
+  "knee_R",
+  "shin_L",
+  "shin_R",
+  "foot_L",
+  "foot_R",
+  "head"
+ ]
+}

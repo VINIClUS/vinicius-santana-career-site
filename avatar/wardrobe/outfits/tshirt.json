@@ -1,0 +1,27 @@
+{
+ "id": "tshirt",
+ "items": [
+  {
+   "id": "jeans_blue",
+   "variant": "default"
+  },
+  {
+   "id": "tshirt_grey",
+   "variant": "default"
+  },
+  {
+   "id": "sneakers"
+  },
+  {
+   "id": "headphones",
+   "fit": {
+    "offset_from_neck_m": [
+     0.0,
+     0.0393,
+     0.0429
+    ],
+    "rotation_x_deg": 0.0
+   }
+  }
+ ]
+}
