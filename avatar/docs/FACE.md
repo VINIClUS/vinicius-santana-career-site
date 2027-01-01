@@ -22,7 +22,7 @@ python3 avatar/scripts/head_shape.py --refine
 ```
 
 `--refine` precisa de `avatar/work/head/head_shape_fit.npz`, um arquivo local (fora do git) criado pelo ajuste completo
-(`head_shape.py` sem `--refine`). O `head_shape.npz` versionado não tem os campos do ajuste (`fit`, `fit_*`).
+(`head_shape.py` sem `--refine`). O `head_shape.npz` versionado não tem os campos do ajuste (`fit`, `offset_fit`, `fit_*`).
 `refine()` parte sempre do ajuste guardado nesse arquivo, então pode ser repetido sem acumular.
 
 ## Partes e materiais

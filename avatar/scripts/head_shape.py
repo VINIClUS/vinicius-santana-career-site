@@ -6,7 +6,7 @@ Needed only to re-make the shape (body.py just reads the npz). Run from the repo
 The FaceBuilder mesh is only read. The npz holds per-vertex offsets on MPFB topology, a few points measured on the
 result (eyes, brows, mole) and MPFB vertex loops; no FaceBuilder vertex or face.
 
-The npz lacks the fit fields (fit, fit_*) that --refine needs: a full fit writes them to the local, git-ignored
+The npz lacks the fit fields (fit, offset_fit, fit_*) that --refine needs: a full fit writes them to the local, git-ignored
 avatar/work/head/head_shape_fit.npz.
 """
 import collections, json, os, subprocess, sys
@@ -433,7 +433,7 @@ def apply_refinement(out=None):
     P, new = refine(S, fit)
     new["offset"] = (S["offset_fit"] + (P - fit)).astype(np.float32)
     out = out or OUT
-    np.savez_compressed(out, **{k: v for k, v in new.items() if not (k == "fit" or k.startswith("fit_"))})
+    np.savez_compressed(out, **{k: v for k, v in new.items() if not (k in ("fit", "offset_fit") or k.startswith("fit_"))})
     print("refined", out, "max move mm", round(float(np.abs(P - fit).max()) * 1000, 2))
 
 
@@ -441,12 +441,8 @@ POINTS = ("eye", "eye_radius", "brow_inner", "brow_outer", "brow_lower", "nasion
           "stomion", "chin")
 
 
-def store_fit(path, full):
-    """Keep the plain fit (offsets, full positions, points) of the npz at `path` in FIT, the input of every
-    refinement. `path` is only read."""
-    S = dict(np.load(path))
-    if "offset_fit" in S:
-        sys.exit("head_shape: %s is already refined; storing it as the fit would stack refinements." % path)
+def store_fit(S, full):
+    """Keep the plain fit (offsets, full positions, points) of the dict `S` in FIT, the input of every refinement."""
     S["offset_fit"], S["fit"] = S["offset"], full.astype(np.float32)
     for k in POINTS:
         S["fit_" + k] = S[k]
@@ -457,8 +453,7 @@ def store_fit(path, full):
 # ---------------------------------------------------------------- fit
 def main():
     if "--store-fit" in sys.argv:
-        store_fit(OUT, np.load(sys.argv[sys.argv.index("--store-fit") + 1])["styled_full"])
-        return
+        sys.exit("head_shape: --store-fit was removed; only a full fit (no option) writes %s." % FIT)
     if "--refine" in sys.argv:
         apply_refinement(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
         return
@@ -751,8 +746,8 @@ def main():
 
     brow = {k: (style(L["brow_%s_L" % k]) + style(L["brow_%s_R" % k]) * (-1, 1, 1)) / 2 for k in ("inner", "outer", "lower")}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    np.savez_compressed(
-        OUT, offset=(full - body).astype(np.float32), eye=c_l, eye_radius=R,
+    plain = dict(
+        offset=(full - body).astype(np.float32), eye=c_l, eye_radius=R,
         brow_inner=brow["inner"], brow_outer=brow["outer"], brow_lower=brow["lower"],
         nasion=X[nasion], nose_tip=X[nose_tip], subnasale=X[subnasale], stomion=X[contact_up][np.argmin(np.abs(X[contact_up, 0]))],
         chin=X[menton], lid_up=np.array(lid_up), lid_lo=np.array(lid_lo), contact_up=np.array(contact_up),
@@ -760,7 +755,7 @@ def main():
         eye_inside=np.array(sorted(eye_in)), mouth_inside=np.array(sorted(mouth_in)), ears=np.array(sorted(ear_all)),
         wing=int(d["wing"]))
     np.save(os.path.join(WORK, "fit_target.npy"), S[::6])
-    store_fit(OUT, full)
+    store_fit(plain, full)
     apply_refinement()
     print("eye centre", c_l.round(4), "radius", round(R, 4), "eye_in", len(eye_in), "mouth_in", len(mouth_in))
     print("top %.4f chin %.4f half width %.4f" % (X[:, 2].max(), X[menton, 2], np.abs(X[X[:, 2] > 1.55, 0]).max()))
